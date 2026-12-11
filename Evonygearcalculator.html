@@ -4,183 +4,486 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Evony Gear Loadout Comparator</title>
+<title>[VHM] Gear Loadout Comparator</title>
+<link rel="icon" type="image/png" href="VHM-logo.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
 <style>
   :root {
-    --bg: #0e1218; --panel: #161c26; --panel-2: #1d2533; --border: #2b374b;
-    --text: #e8eef7; --muted: #93a2ba; --gold: #eab949; --gold-dim: rgba(234,185,73,0.16);
-    --blue: #5bd6ff; --blue-dim: rgba(91,214,255,0.15);
-    --green: #4ade80; --green-dim: rgba(74,222,128,0.10); --red: #f87171;
+    --vhm-logo: none;
+    --bg-obsidian: #070709;
+    --panel-bg: rgba(16, 16, 21, 0.88);
+    --panel-inner: rgba(10, 10, 14, 0.92);
+    --sticky-bg: #101015;
+    --sticky-head: #15141b;
+    --gold: #d4af37;
+    --gold-bright: #f3d27a;
+    --gold-dim: rgba(212, 175, 55, 0.22);
+    --border: rgba(212, 175, 55, 0.25);
+    --border-soft: rgba(212, 175, 55, 0.14);
+    --text: #f3efe6;
+    --muted: #a39b8b;
+    --blue: #5bd6ff;
+    --blue-dim: rgba(91, 214, 255, 0.14);
+    --green: #4ade80;
+    --green-dim: rgba(74, 222, 128, 0.10);
+    --red: #f87171;
   }
+
   * { box-sizing: border-box; }
+
   body {
-    margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
-    background: var(--bg); color: var(--text); line-height: 1.4;
+    margin: 0;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    background-color: var(--bg-obsidian);
+    color: var(--text);
+    line-height: 1.45;
+    font-variant-numeric: tabular-nums;
+    min-height: 100vh;
+    position: relative;
   }
-  header {
-    background: var(--panel); border-bottom: 1px solid var(--border); padding: 12px 16px;
-    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
-    position: sticky; top: 0; z-index: 40;
+
+  /* Matching VHM Watermark & Vignette */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -2;
+    background-image: var(--vhm-logo);
+    background-position: center center;
+    background-size: cover;
+    background-repeat: no-repeat;
+    filter: contrast(1.08) brightness(0.36);
   }
-  .brand h1 { margin: 0; font-size: 1.08rem; color: var(--gold); }
-  .brand span { font-size: 0.78rem; color: var(--muted); display: block; }
-  .toolbar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+
+  body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background: radial-gradient(circle at center, rgba(10, 10, 14, 0.48) 0%, rgba(5, 5, 7, 0.94) 85%);
+    pointer-events: none;
+  }
+
+  /* Sub-Header Bar */
+  .tool-header {
+    background: linear-gradient(135deg, rgba(22, 20, 26, 0.95), rgba(10, 10, 14, 0.97));
+    border-bottom: 1px solid rgba(212, 175, 55, 0.28);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(243, 210, 122, 0.14);
+    backdrop-filter: blur(10px);
+    padding: 12px 16px;
+    position: sticky;
+    top: 0;
+    z-index: 40;
+  }
+
+  .tool-header-inner {
+    max-width: 1560px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .brand h1 {
+    margin: 0;
+    font-family: 'Cinzel', Georgia, serif;
+    font-size: clamp(1rem, 2.2vw, 1.3rem);
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    background: linear-gradient(180deg, #fff5d6 0%, #d4af37 55%, #9c7422 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    line-height: 1.2;
+  }
+
+  .brand span {
+    display: block;
+    margin-top: 2px;
+    font-size: 0.74rem;
+    color: var(--muted);
+    letter-spacing: 0.06em;
+  }
+
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+
   button, select, input {
-    font: inherit; color: var(--text); background: var(--panel-2);
-    border: 1px solid var(--border); border-radius: 7px; padding: 7px 10px;
+    font: inherit;
+    color: var(--text);
+    background: var(--panel-inner);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 7px 11px;
+    transition: all 0.15s ease;
   }
-  button { cursor: pointer; transition: 0.15s border-color, 0.15s background; }
-  button:hover:not(:disabled) { border-color: var(--gold); }
+
+  button { cursor: pointer; }
+  button:hover:not(:disabled) {
+    background: rgba(45, 42, 54, 0.96);
+    border-color: var(--gold);
+  }
   button:disabled { opacity: 0.45; cursor: not-allowed; }
-  button.primary { background: var(--gold-dim); border-color: var(--gold); color: var(--gold); font-weight: 600; }
-  button.danger { border-color: rgba(248,113,113,0.45); color: var(--red); }
-  button.sm { padding: 4px 9px; font-size: 0.78rem; }
+
+  button.cta {
+    background: linear-gradient(180deg, #d4af37, #9e781f);
+    color: #110e07;
+    border: 1px solid #f3d27a;
+    font-weight: 700;
+  }
+  button.cta:hover:not(:disabled) {
+    background: linear-gradient(180deg, #e5c14d, #b18828);
+    box-shadow: 0 0 14px rgba(212, 175, 55, 0.35);
+  }
+
+  button.danger { border-color: rgba(248, 113, 113, 0.45); color: var(--red); }
+  button.danger:hover:not(:disabled) { border-color: var(--red); background: rgba(248, 113, 113, 0.12); }
+  button.sm { padding: 5px 10px; font-size: 0.78rem; }
+
+  .import-label {
+    cursor: pointer;
+    border: 1px solid var(--border);
+    background: var(--panel-inner);
+    padding: 5px 10px;
+    border-radius: 8px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--gold-bright);
+    transition: all 0.15s ease;
+  }
+  .import-label:hover { border-color: var(--gold); background: rgba(45, 42, 54, 0.96); }
+
+  /* VHM Style Navigation Tabs */
+  .nav-wrap {
+    max-width: 1560px;
+    margin: 14px auto 0;
+    padding: 0 16px;
+  }
+
   .tabs {
-    display: flex; flex-wrap: nowrap; overflow-x: auto; gap: 6px; padding: 10px 16px 0;
-    border-bottom: 1px solid var(--border); background: var(--panel);
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-bottom: 4px;
   }
-  .tab {
-    padding: 8px 14px; border-radius: 7px 7px 0 0; border: 1px solid transparent; border-bottom: none;
-    background: transparent; color: var(--muted); font-weight: 600; white-space: nowrap;
+  .tabs::-webkit-scrollbar { display: none; }
+
+  .tab-btn {
+    background: var(--panel-inner);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 15px;
+    font-family: 'Cinzel', Georgia, serif;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    white-space: nowrap;
   }
-  .tab.active { background: var(--bg); color: var(--gold); border-color: var(--border); }
-  main { padding: 14px 16px 40px; max-width: 1760px; margin: 0 auto; }
+
+  .tab-btn.active {
+    background: linear-gradient(135deg, rgba(212, 175, 55, 0.25), rgba(22, 20, 26, 0.96));
+    border-color: var(--gold);
+    color: var(--gold-bright);
+    box-shadow: 0 0 14px rgba(212, 175, 55, 0.22);
+  }
+
+  main {
+    padding: 12px 16px 44px;
+    max-width: 1560px;
+    margin: 0 auto;
+  }
   .hidden { display: none !important; }
 
-  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 14px; margin-bottom: 14px; }
+  /* Glassmorphic Cards matching VHM Hub */
+  .card {
+    background: var(--panel-bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 14px;
+    backdrop-filter: blur(10px);
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
+  }
+
   .card-title {
-    margin: 0 0 10px; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.5px; color: var(--gold);
-    display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: center;
+    margin: 0 0 12px;
+    font-family: 'Cinzel', Georgia, serif;
+    font-size: 0.94rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--gold-bright);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: space-between;
+    align-items: center;
   }
 
-  /* Quick Jump & Context Pills */
-  .pill-bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  /* Context Pills */
+  .pill-bar { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
   .ctx-btn {
-    padding: 6px 11px; border-radius: 999px; font-size: 0.8rem; font-weight: 600;
-    background: var(--panel-2); border: 1px solid var(--border); color: var(--muted);
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-family: 'Cinzel', Georgia, serif;
+    font-size: 0.76rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    background: var(--panel-inner);
+    border: 1px solid var(--border);
+    color: var(--muted);
   }
-  .ctx-btn.active { background: var(--gold-dim); border-color: var(--gold); color: var(--gold); }
+  .ctx-btn.active {
+    background: linear-gradient(135deg, rgba(212, 175, 55, 0.25), rgba(22, 20, 26, 0.96));
+    border-color: var(--gold);
+    color: var(--gold-bright);
+    box-shadow: 0 0 12px rgba(212, 175, 55, 0.18);
+  }
 
-  /* Mobile Setup Switcher (hidden on PC) */
+  /* Mobile Setup Switcher */
   .mobile-setup-bar {
-    display: none; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 10px;
+    display: none;
+    gap: 7px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-bottom: 10px;
   }
+  .mobile-setup-bar::-webkit-scrollbar { display: none; }
   .mob-tab {
-    padding: 7px 12px; border-radius: 999px; font-size: 0.82rem; font-weight: 600; white-space: nowrap;
-    background: var(--panel-2); border: 1px solid var(--border); color: var(--muted);
+    padding: 7px 13px;
+    border-radius: 8px;
+    font-family: 'Cinzel', Georgia, serif;
+    font-size: 0.78rem;
+    font-weight: 700;
+    white-space: nowrap;
+    background: var(--panel-inner);
+    border: 1px solid var(--border);
+    color: var(--muted);
   }
-  .mob-tab.active { background: var(--gold-dim); border-color: var(--gold); color: var(--gold); }
+  .mob-tab.active {
+    background: linear-gradient(135deg, rgba(212, 175, 55, 0.25), rgba(22, 20, 26, 0.96));
+    border-color: var(--gold);
+    color: var(--gold-bright);
+  }
 
-  /* Loadout Grid */
-  .setup-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(305px, 1fr)); gap: 12px; align-items: start; margin-bottom: 16px; }
-  .setup-col { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
-  .setup-col.mine { border-color: rgba(234,185,73,0.6); }
+  /* Setup Columns Grid */
+  .setup-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(305px, 1fr));
+    gap: 14px;
+    align-items: start;
+    margin-bottom: 14px;
+  }
+
+  .setup-col {
+    background: var(--panel-bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+    backdrop-filter: blur(10px);
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
+  }
+  .setup-col.mine {
+    border-color: var(--gold);
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.6), 0 0 16px rgba(212, 175, 55, 0.12);
+  }
+
   .setup-head {
-    display: flex; justify-content: space-between; align-items: center; gap: 6px;
-    margin-bottom: 8px; padding-bottom: 8px; border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 9px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border-soft);
   }
-  .setup-name-input {
-    font-weight: 700; font-size: 0.95rem; color: var(--gold); background: transparent;
-    border: 1px solid transparent; padding: 3px 6px; width: 170px;
-  }
-  .setup-name-input:focus { background: var(--bg); border-color: var(--gold); outline: none; }
-  .setup-actions { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 10px; align-items: center; }
 
-  /* Slot Card */
-  .slot-box { background: var(--panel-2); border: 1px solid var(--border); border-radius: 8px; padding: 9px; margin-bottom: 8px; }
+  .setup-name-input {
+    font-family: 'Cinzel', Georgia, serif;
+    font-weight: 700;
+    font-size: 0.94rem;
+    letter-spacing: 0.04em;
+    color: var(--gold-bright);
+    background: transparent;
+    border: 1px solid transparent;
+    padding: 3px 6px;
+    width: 175px;
+  }
+  .setup-name-input:focus { background: var(--panel-inner); border-color: var(--gold); outline: none; }
+
+  .setup-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-bottom: 10px;
+    align-items: center;
+  }
+
+  /* Gear Slot Box */
+  .slot-box {
+    background: var(--panel-inner);
+    border: 1px solid var(--border-soft);
+    border-radius: 8px;
+    padding: 9px;
+    margin-bottom: 8px;
+  }
   .slot-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; }
-  .slot-lbl { font-size: 0.74rem; font-weight: 700; text-transform: uppercase; color: var(--muted); letter-spacing: 0.5px; }
+  .slot-lbl {
+    font-family: 'Cinzel', Georgia, serif;
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--gold);
+    letter-spacing: 0.06em;
+  }
   .slot-btns { display: flex; gap: 4px; }
-  .slot-select { width: 100%; background: var(--bg); font-size: 0.85rem; padding: 6px 8px; margin-bottom: 7px; }
+  .slot-select { width: 100%; background: #070709; font-size: 0.84rem; padding: 6px 8px; margin-bottom: 7px; }
 
   .star-row { display: flex; align-items: center; gap: 6px; margin-top: 5px; }
   .star-row-lbl { font-size: 0.72rem; font-weight: 600; width: 52px; flex-shrink: 0; color: var(--muted); }
   .star-row-lbl.blue { color: var(--blue); }
   .star-group { display: flex; gap: 3px; flex: 1; }
   .star-btn {
-    flex: 1; padding: 5px 2px; font-size: 0.76rem; font-weight: 600; border-radius: 5px;
-    background: var(--bg); border: 1px solid var(--border); color: var(--muted); text-align: center;
+    flex: 1;
+    padding: 5px 2px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    border-radius: 5px;
+    background: #070709;
+    border: 1px solid var(--border-soft);
+    color: var(--muted);
+    text-align: center;
   }
-  .star-btn.gold.on { color: var(--gold); border-color: var(--gold); background: var(--gold-dim); }
+  .star-btn.gold.on { color: var(--gold-bright); border-color: var(--gold); background: var(--gold-dim); }
   .star-btn.blue.on { color: var(--blue); border-color: var(--blue); background: var(--blue-dim); }
 
-  .piece-pills { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 7px; padding-top: 6px; border-top: 1px dashed var(--border); }
-  .pill { display: inline-block; font-size: 0.72rem; padding: 2px 7px; border-radius: 999px; background: var(--bg); border: 1px solid var(--border); }
-  .pill.gold { color: var(--gold); border-color: rgba(234,185,73,0.45); }
-  .pill.green { color: var(--green); border-color: rgba(74,222,128,0.35); }
-  .pill.blue { color: var(--blue); border-color: rgba(91,214,255,0.35); }
+  .piece-pills { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 7px; padding-top: 6px; border-top: 1px dashed var(--border-soft); }
+  .pill { display: inline-block; font-size: 0.71rem; padding: 2px 7px; border-radius: 999px; background: #070709; border: 1px solid var(--border-soft); }
+  .pill.gold { color: var(--gold-bright); border-color: rgba(212, 175, 55, 0.45); }
+  .pill.green { color: var(--green); border-color: rgba(74, 222, 128, 0.35); }
+  .pill.blue { color: var(--blue); border-color: rgba(91, 214, 255, 0.35); }
 
-  /* Snapshot Summary Grid */
-  .snap-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
-  .snap-card { background: var(--panel-2); border: 1px solid var(--border); border-radius: 8px; padding: 10px; }
-  .snap-card.mine { border-color: rgba(234,185,73,0.55); }
-  .snap-title { font-weight: 700; color: var(--gold); margin-bottom: 5px; display: flex; justify-content: space-between; align-items: center; }
+  /* Snapshot Cards */
+  .snap-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(225px, 1fr)); gap: 10px; }
+  .snap-card { background: var(--panel-inner); border: 1px solid var(--border-soft); border-radius: 9px; padding: 11px; }
+  .snap-card.mine { border-color: rgba(212, 175, 55, 0.55); }
+  .snap-title {
+    font-family: 'Cinzel', Georgia, serif;
+    font-weight: 700;
+    font-size: 0.88rem;
+    color: var(--gold-bright);
+    margin-bottom: 6px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
 
   /* Comparison Tables */
-  .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; border-radius: 8px; border: 1px solid var(--border); }
-  table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
-  th, td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: right; vertical-align: middle; }
-  th:first-child, td:first-child {
-    text-align: left; position: sticky; left: 0; background: var(--panel); z-index: 2;
-    border-right: 1px solid var(--border); min-width: 145px;
+  .table-wrap {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    border-radius: 9px;
+    border: 1px solid var(--border-soft);
+    background: rgba(8, 8, 12, 0.72);
   }
-  thead th { background: var(--panel-2); color: var(--muted); font-weight: 700; font-size: 0.74rem; text-transform: uppercase; }
-  thead th:first-child { background: var(--panel-2); z-index: 3; }
-  tr.group-row td { background: rgba(255,255,255,0.03); font-weight: 700; color: var(--gold); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.5px; }
-  tr.group-row td:first-child { background: #1a212e; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+  th, td { padding: 8px 10px; border-bottom: 1px solid var(--border-soft); text-align: right; vertical-align: middle; }
+  th:first-child, td:first-child {
+    text-align: left;
+    position: sticky;
+    left: 0;
+    background: var(--sticky-bg);
+    z-index: 2;
+    border-right: 1px solid var(--border);
+    min-width: 150px;
+  }
+  thead th {
+    background: var(--sticky-head);
+    color: var(--gold);
+    font-family: 'Cinzel', Georgia, serif;
+    font-weight: 700;
+    font-size: 0.74rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  thead th:first-child { background: var(--sticky-head); z-index: 3; }
+  tr.group-row td {
+    background: rgba(212, 175, 55, 0.06);
+    font-family: 'Cinzel', Georgia, serif;
+    font-weight: 700;
+    color: var(--gold-bright);
+    font-size: 0.76rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  tr.group-row td:first-child { background: #19171e; }
   tr:last-child td { border-bottom: none; }
-  .col-mine-bg { background: rgba(234,185,73,0.04); }
+  .col-mine-bg { background: rgba(212, 175, 55, 0.05); }
   .best-cell { background: var(--green-dim); }
   .main-val { font-weight: 700; font-size: 0.9rem; display: block; }
   .delta-val { font-size: 0.73rem; font-weight: 600; display: block; margin-top: 1px; }
   .val-pos { color: var(--green); }
   .val-neg { color: var(--blue); }
   .val-bad { color: var(--red); }
-  .val-zero { color: #5c6a82; font-weight: 500; }
-  .best-tag { font-size: 0.64rem; color: var(--green); text-transform: uppercase; letter-spacing: 0.4px; margin-left: 4px; }
+  .val-zero { color: #676156; font-weight: 500; }
+  .best-tag { font-size: 0.65rem; color: var(--gold-bright); margin-left: 4px; }
   .muted { color: var(--muted); font-size: 0.78rem; }
 
-  .passive-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(245px, 1fr)); gap: 8px; }
-  .passive-item { background: var(--panel-2); border: 1px solid var(--border); border-radius: 7px; padding: 9px; font-size: 0.82rem; }
+  .passive-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(245px, 1fr)); gap: 9px; }
+  .passive-item { background: var(--panel-inner); border: 1px solid var(--border-soft); border-radius: 8px; padding: 10px; font-size: 0.82rem; }
   .passive-item label { display: flex; align-items: flex-start; gap: 7px; cursor: pointer; }
   .db-table td, .db-table th { text-align: left; vertical-align: top; }
 
-  /* Mobile Optimizations */
   @media (max-width: 860px) {
+    .tool-header { padding: 10px 12px; }
+    .nav-wrap { padding: 0 10px; margin-top: 10px; }
     main { padding: 10px 10px 36px; }
-    header { padding: 10px 12px; }
     .mobile-setup-bar { display: flex; }
     .setup-grid { display: block; }
     .setup-col { display: none; }
     .setup-col.mob-active { display: block; }
     .star-btn { padding: 7px 2px; font-size: 0.8rem; }
     th, td { padding: 7px 8px; font-size: 0.8rem; }
-    th:first-child, td:first-child { min-width: 122px; max-width: 145px; white-space: normal; font-size: 0.78rem; }
+    th:first-child, td:first-child { min-width: 125px; max-width: 148px; white-space: normal; font-size: 0.77rem; }
     .main-val { font-size: 0.85rem; }
   }
 </style>
 </head>
 <body>
 
-<header>
-  <div class="brand">
-    <h1>Evony Gear Loadout Comparator</h1>
-    <span>Compare Your Loadout against up to 4 Styles</span>
-  </div>
-  <div class="toolbar">
-    <button class="sm primary" id="addStyleBtn" onclick="addStyle()">+ Add Style (2/4)</button>
-    <button class="sm primary" onclick="exportJSON()">Export</button>
-    <label class="sm" style="cursor:pointer; border:1px solid var(--border); background:var(--panel-2); padding:4px 9px; border-radius:6px;">
-      Import
-      <input type="file" id="importFile" accept=".json,application/json" style="display:none" onchange="importJSON(event)" />
-    </label>
+<header class="tool-header">
+  <div class="tool-header-inner">
+    <div class="brand">
+      <h1 class="notranslate">Gear Loadout Comparator</h1>
+      <span>Your Loadout + Up to 4 Styles &bull; 26 Sets &bull; 219 Pieces</span>
+    </div>
+    <div class="toolbar">
+      <button class="sm cta" id="addStyleBtn" onclick="addStyle()">+ Add Style (2/4)</button>
+      <button class="sm" onclick="exportJSON()">Export JSON</button>
+      <label class="import-label">
+        Import JSON
+        <input type="file" id="importFile" accept=".json,application/json" style="display:none" onchange="importJSON(event)" />
+      </label>
+    </div>
   </div>
 </header>
 
-<div class="tabs">
-  <button class="tab active" onclick="switchTab('compare', this)">Comparator</button>
-  <button class="tab" onclick="switchTab('passives', this)">Civ Ownership &amp; Star Atlas</button>
-  <button class="tab" onclick="switchTab('database', this)">Gear Database (219)</button>
+<div class="nav-wrap">
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('compare', this)">Comparator</button>
+    <button class="tab-btn" onclick="switchTab('passives', this)">Civ Ownership &amp; Star Atlas</button>
+    <button class="tab-btn" onclick="switchTab('database', this)">Gear Database (219)</button>
+  </div>
 </div>
 
 <main>
@@ -189,8 +492,8 @@
     <div class="card">
       <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px;">
         <div>
-          <strong style="color:var(--gold); font-size:0.9rem;">1. Build Your Loadout &amp; Comparison Styles</strong>
-          <div class="muted">Gold Stars (0–5&#9733;) apply to all gear. Blue Stars (0–5&#9733;) appear automatically on Civilization gear only.</div>
+          <strong style="font-family:'Cinzel',Georgia,serif; color:var(--gold-bright); font-size:0.88rem; letter-spacing:0.04em; text-transform:uppercase;">1. Build Your Loadout &amp; Styles</strong>
+          <div class="muted">Gold Stars (0–5&#9733;) apply to all gear. Blue Stars (0–5&#9733;) appear only on Civilization gear sets.</div>
         </div>
         <button class="sm" id="toggleEditorBtn" onclick="toggleEditor()">Hide Gear Editor</button>
       </div>
@@ -238,7 +541,7 @@
     <div class="card">
       <h2 class="card-title">
         3. Troop Buffs Comparison (%)
-        <span class="muted" style="text-transform:none; font-weight:400;" id="troopContextHint">Showing Attacking (PvP) total buffs</span>
+        <span class="muted" style="font-family:'Inter',sans-serif; text-transform:none; font-weight:400;" id="troopContextHint">Showing Attacking (PvP) total buffs</span>
       </h2>
       <div class="table-wrap"><table id="troopCompareTable"></table></div>
     </div>
@@ -247,7 +550,7 @@
     <div class="card">
       <h2 class="card-title">
         4. Enemy Debuffs Comparison (%)
-        <span class="muted" style="text-transform:none; font-weight:400;">More negative = stronger debuff</span>
+        <span class="muted" style="font-family:'Inter',sans-serif; text-transform:none; font-weight:400;">More negative = stronger debuff</span>
       </h2>
       <div class="table-wrap"><table id="debuffCompareTable"></table></div>
     </div>
@@ -300,6 +603,20 @@
 </main>
 
 <script>
+// Auto-detect VHM logo for matching background watermark if present in the same directory
+(function probeLogo() {
+  const candidates = ['VHM-logo.png', 'vhm-logo.png', 'VHM-logo.jpg', 'vhm-logo.jpg', 'VHM-logo.webp'];
+  let i = 0;
+  function next() {
+    if (i >= candidates.length) return;
+    const img = new Image();
+    img.onload = () => document.documentElement.style.setProperty('--vhm-logo', `url('${candidates[i]}')`);
+    img.onerror = () => { i++; next(); };
+    img.src = candidates[i];
+  }
+  next();
+})();
+
 const GEAR_DATA = {
   "mechanics": {
     "diamondAmplifyCosts": [
@@ -747,13 +1064,11 @@ function renderSetups() {
   addBtn.textContent = `+ Add Style (${stylesCount}/4)`;
   addBtn.disabled = stylesCount >= 4;
 
-  // Mobile Setup Switcher Bar
   document.getElementById("mobileSetupBar").innerHTML = setups.map((st, i) => `
     <button class="mob-tab ${i === activeMobileSetupIdx ? "active" : ""}" onclick="selectMobileSetup(${i})">${st.name}</button>
   `).join("");
 
   document.getElementById("setupsContainer").innerHTML = setups.map((st, idx) => {
-    const calc = calculateSetup(st.slots, false);
     const hasCivEquipped = SLOTS.some(s => isCivPiece(piecesById[st.slots[s].pieceId]));
 
     const slotsHtml = SLOTS.map(slot => {
@@ -843,9 +1158,7 @@ function renderComparisonTables() {
   const showDelta = document.getElementById("showDeltaToggle").checked;
   const hideZero = document.getElementById("hideZeroRowsToggle").checked;
   const calcs = setups.map(st => calculateSetup(st.slots, includePassives));
-  const mine = calcs[0];
 
-  // 1. Snapshot Cards
   document.getElementById("snapshotGrid").innerHTML = calcs.map((c, i) => {
     const st = setups[i];
     const setList = c.activeSets.length
@@ -897,7 +1210,6 @@ function renderComparisonTables() {
     return `<tr><td><strong>${label}</strong></td>${cells}</tr>`;
   }
 
-  // 2. Troop Buffs Table
   const ctxHintMap = {
     attacking: "Showing Attacking (PvP) total buffs",
     inCity: "Showing In-City (Wall Defense) total buffs",
@@ -932,7 +1244,6 @@ function renderComparisonTables() {
     ? `<thead><tr><th>Troop Stat</th>${headers}</tr></thead><tbody>${troopBody}</tbody>`
     : `<tbody><tr><td class="muted" style="text-align:center; padding:16px;">All troop buffs are 0%. Equip gear above or uncheck "Hide 0% Rows".</td></tr></tbody>`;
 
-  // 3. Enemy Debuffs Table
   const dTargets = [["ground", "Enemy Ground"], ["ranged", "Enemy Ranged"], ["mounted", "Enemy Mounted"], ["siege", "Enemy Siege"]];
   let debuffBody = "";
   for (const [tk, tLbl] of dTargets) {
@@ -952,7 +1263,6 @@ function renderComparisonTables() {
     ? `<thead><tr><th>Enemy Debuff</th>${headers}</tr></thead><tbody>${debuffBody}</tbody>`
     : `<tbody><tr><td class="muted" style="text-align:center; padding:16px;">No active enemy debuffs equipped.</td></tr></tbody>`;
 
-  // 4. Utility, Flat & Special Stats Table
   const utilKeys = new Set([
     "march_size", "rally_capacity", "reinforcement_capacity", "march_speed", "march_speed_monsters",
     "siege_range", "monster_double_drop", "monster_exp", "monster_attack_debuff", "monster_defense_debuff",
@@ -1052,9 +1362,9 @@ function renderPassives() {
     const star = Object.entries(s.starAtlasBonus || {}).map(([k, v]) => `${formatStatName(k)} ${formatStatVal(k, v)}`).join(", ");
     return `
       <div class="passive-item">
-        <div style="font-weight:700; color:var(--gold); margin-bottom:5px">${s.name}</div>
+        <div style="font-family:'Cinzel',Georgia,serif; font-weight:700; color:var(--gold-bright); margin-bottom:6px">${s.name}</div>
         <label><input type="checkbox" ${ownedCivSets.has(s.id) ? "checked" : ""} onchange="togglePassive('ownership','${s.id}',this.checked)" /><span><strong>Ownership:</strong> <span class="muted">${own}</span></span></label>
-        <label style="margin-top:5px"><input type="checkbox" ${starAtlasCivSets.has(s.id) ? "checked" : ""} onchange="togglePassive('starAtlas','${s.id}',this.checked)" /><span><strong>Star Atlas:</strong> <span class="muted">${star}</span></span></label>
+        <label style="margin-top:6px"><input type="checkbox" ${starAtlasCivSets.has(s.id) ? "checked" : ""} onchange="togglePassive('starAtlas','${s.id}',this.checked)" /><span><strong>Star Atlas:</strong> <span class="muted">${star}</span></span></label>
       </div>`;
   }).join("");
 }
@@ -1102,7 +1412,7 @@ function renderDatabase() {
           <td>${fmtObj(p.stats0Star)}</td>
           <td>${fmtObj(p.stats5Star)}</td>
           <td>${fmtObj(p.ampPerDiamond)}</td>
-          <td><button class="sm" onclick="equipFromDb('${p.id}')">Equip</button></td>
+          <td><button class="sm cta" onclick="equipFromDb('${p.id}')">Equip</button></td>
         </tr>
       `).join("")}
     </tbody>`;
@@ -1115,14 +1425,14 @@ function equipFromDb(pieceId) {
   setups[idx].slots[slot].pieceId = pieceId;
   if (!isCivPiece(p)) setups[idx].slots[slot].blueStars = 0;
   activeMobileSetupIdx = idx;
-  switchTab("compare", document.querySelector(".tab"));
+  switchTab("compare", document.querySelector(".tab-btn"));
   renderAll();
 }
 
 function switchTab(name, btn) {
   document.querySelectorAll("main > section").forEach(el => el.classList.add("hidden"));
   document.getElementById(`tab-${name}`).classList.remove("hidden");
-  document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+  document.querySelectorAll(".tab-btn").forEach(t => t.classList.remove("active"));
   btn.classList.add("active");
 }
 
@@ -1136,7 +1446,7 @@ function exportJSON() {
   const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
-  a.download = `evony-gear-comparison-${new Date().toISOString().slice(0, 10)}.json`;
+  a.download = `vhm-gear-comparison-${new Date().toISOString().slice(0, 10)}.json`;
   a.click();
   URL.revokeObjectURL(a.href);
 }
