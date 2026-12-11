@@ -4,86 +4,160 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Evony Gear Loadout Comparator (Your Loadout + Up to 4 Styles)</title>
+<title>Evony Gear Loadout Comparator</title>
 <style>
   :root {
-    --bg: #0f131a; --panel: #171d27; --panel-2: #1e2633; --border: #2c374b;
-    --text: #e6ecf5; --muted: #8f9db5; --gold: #e5b84b; --gold-dim: rgba(229,184,75,0.16);
-    --diamond: #5bd6ff; --diamond-dim: rgba(91,214,255,0.14);
-    --green: #4ade80; --red: #f87171; --accent: #3b82f6;
+    --bg: #0e1218; --panel: #161c26; --panel-2: #1d2533; --border: #2b374b;
+    --text: #e8eef7; --muted: #93a2ba; --gold: #eab949; --gold-dim: rgba(234,185,73,0.16);
+    --blue: #5bd6ff; --blue-dim: rgba(91,214,255,0.15);
+    --green: #4ade80; --green-dim: rgba(74,222,128,0.10); --red: #f87171;
   }
   * { box-sizing: border-box; }
-  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif; background: var(--bg); color: var(--text); line-height: 1.4; }
-  header {
-    background: var(--panel); border-bottom: 1px solid var(--border); padding: 12px 18px;
-    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
-    position: sticky; top: 0; z-index: 30;
+  body {
+    margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    background: var(--bg); color: var(--text); line-height: 1.4;
   }
-  .brand h1 { margin: 0; font-size: 1.1rem; color: var(--gold); }
-  .brand span { font-size: 0.78rem; color: var(--muted); }
-  .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  header {
+    background: var(--panel); border-bottom: 1px solid var(--border); padding: 12px 16px;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    position: sticky; top: 0; z-index: 40;
+  }
+  .brand h1 { margin: 0; font-size: 1.08rem; color: var(--gold); }
+  .brand span { font-size: 0.78rem; color: var(--muted); display: block; }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
   button, select, input {
-    font: inherit; color: var(--text); background: var(--panel-2); border: 1px solid var(--border);
-    border-radius: 6px; padding: 6px 10px;
+    font: inherit; color: var(--text); background: var(--panel-2);
+    border: 1px solid var(--border); border-radius: 7px; padding: 7px 10px;
   }
   button { cursor: pointer; transition: 0.15s border-color, 0.15s background; }
-  button:hover { border-color: var(--gold); }
+  button:hover:not(:disabled) { border-color: var(--gold); }
+  button:disabled { opacity: 0.45; cursor: not-allowed; }
   button.primary { background: var(--gold-dim); border-color: var(--gold); color: var(--gold); font-weight: 600; }
   button.danger { border-color: rgba(248,113,113,0.45); color: var(--red); }
-  button.sm { padding: 3px 7px; font-size: 0.76rem; }
-  .tabs { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 18px 0; border-bottom: 1px solid var(--border); background: var(--panel); }
-  .tab { padding: 8px 14px; border-radius: 6px 6px 0 0; border: 1px solid transparent; border-bottom: none; background: transparent; color: var(--muted); font-weight: 600; }
+  button.sm { padding: 4px 9px; font-size: 0.78rem; }
+  .tabs {
+    display: flex; flex-wrap: nowrap; overflow-x: auto; gap: 6px; padding: 10px 16px 0;
+    border-bottom: 1px solid var(--border); background: var(--panel);
+  }
+  .tab {
+    padding: 8px 14px; border-radius: 7px 7px 0 0; border: 1px solid transparent; border-bottom: none;
+    background: transparent; color: var(--muted); font-weight: 600; white-space: nowrap;
+  }
   .tab.active { background: var(--bg); color: var(--gold); border-color: var(--border); }
-  main { padding: 16px 18px; max-width: 1760px; margin: 0 auto; }
+  main { padding: 14px 16px 40px; max-width: 1760px; margin: 0 auto; }
   .hidden { display: none !important; }
-  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 14px; margin-bottom: 16px; }
+
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 14px; margin-bottom: 14px; }
   .card-title {
     margin: 0 0 10px; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.5px; color: var(--gold);
     display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: center;
   }
-  .controls-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
-  .setup-grid {
-    display: grid; grid-template-columns: repeat(auto-fit, minmax(305px, 1fr)); gap: 14px; align-items: start;
+
+  /* Quick Jump & Context Pills */
+  .pill-bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .ctx-btn {
+    padding: 6px 11px; border-radius: 999px; font-size: 0.8rem; font-weight: 600;
+    background: var(--panel-2); border: 1px solid var(--border); color: var(--muted);
   }
+  .ctx-btn.active { background: var(--gold-dim); border-color: var(--gold); color: var(--gold); }
+
+  /* Mobile Setup Switcher (hidden on PC) */
+  .mobile-setup-bar {
+    display: none; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 10px;
+  }
+  .mob-tab {
+    padding: 7px 12px; border-radius: 999px; font-size: 0.82rem; font-weight: 600; white-space: nowrap;
+    background: var(--panel-2); border: 1px solid var(--border); color: var(--muted);
+  }
+  .mob-tab.active { background: var(--gold-dim); border-color: var(--gold); color: var(--gold); }
+
+  /* Loadout Grid */
+  .setup-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(305px, 1fr)); gap: 12px; align-items: start; margin-bottom: 16px; }
   .setup-col { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
-  .setup-col.mine { border-color: rgba(229,184,75,0.55); }
-  .setup-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 8px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
-  .setup-name-input { font-weight: 700; font-size: 0.92rem; color: var(--gold); background: transparent; border: 1px solid transparent; padding: 2px 6px; width: 165px; }
+  .setup-col.mine { border-color: rgba(234,185,73,0.6); }
+  .setup-head {
+    display: flex; justify-content: space-between; align-items: center; gap: 6px;
+    margin-bottom: 8px; padding-bottom: 8px; border-bottom: 1px solid var(--border);
+  }
+  .setup-name-input {
+    font-weight: 700; font-size: 0.95rem; color: var(--gold); background: transparent;
+    border: 1px solid transparent; padding: 3px 6px; width: 170px;
+  }
   .setup-name-input:focus { background: var(--bg); border-color: var(--gold); outline: none; }
-  .setup-actions { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 8px; align-items: center; }
-  .slot-box { background: var(--panel-2); border: 1px solid var(--border); border-radius: 7px; padding: 8px; margin-bottom: 7px; }
-  .slot-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
-  .slot-lbl { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; color: var(--muted); letter-spacing: 0.5px; }
-  .slot-btns { display: flex; gap: 3px; }
-  .slot-select { width: 100%; background: var(--bg); font-size: 0.8rem; padding: 4px 6px; margin-bottom: 5px; }
-  .stars-row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px; }
-  .star-group { display: flex; gap: 2px; }
-  .star-btn { padding: 1px 5px; font-size: 0.7rem; border-radius: 4px; background: var(--bg); border: 1px solid var(--border); color: var(--muted); }
+  .setup-actions { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 10px; align-items: center; }
+
+  /* Slot Card */
+  .slot-box { background: var(--panel-2); border: 1px solid var(--border); border-radius: 8px; padding: 9px; margin-bottom: 8px; }
+  .slot-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; }
+  .slot-lbl { font-size: 0.74rem; font-weight: 700; text-transform: uppercase; color: var(--muted); letter-spacing: 0.5px; }
+  .slot-btns { display: flex; gap: 4px; }
+  .slot-select { width: 100%; background: var(--bg); font-size: 0.85rem; padding: 6px 8px; margin-bottom: 7px; }
+
+  .star-row { display: flex; align-items: center; gap: 6px; margin-top: 5px; }
+  .star-row-lbl { font-size: 0.72rem; font-weight: 600; width: 52px; flex-shrink: 0; color: var(--muted); }
+  .star-row-lbl.blue { color: var(--blue); }
+  .star-group { display: flex; gap: 3px; flex: 1; }
+  .star-btn {
+    flex: 1; padding: 5px 2px; font-size: 0.76rem; font-weight: 600; border-radius: 5px;
+    background: var(--bg); border: 1px solid var(--border); color: var(--muted); text-align: center;
+  }
   .star-btn.gold.on { color: var(--gold); border-color: var(--gold); background: var(--gold-dim); }
-  .star-btn.diamond.on { color: var(--diamond); border-color: var(--diamond); background: var(--diamond-dim); }
-  .set-summary { margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--border); font-size: 0.76rem; }
-  .pill { display: inline-block; font-size: 0.72rem; padding: 2px 7px; border-radius: 999px; background: var(--bg); border: 1px solid var(--border); margin: 2px 3px 2px 0; }
-  .pill.gold { color: var(--gold); border-color: rgba(229,184,75,0.4); }
+  .star-btn.blue.on { color: var(--blue); border-color: var(--blue); background: var(--blue-dim); }
+
+  .piece-pills { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 7px; padding-top: 6px; border-top: 1px dashed var(--border); }
+  .pill { display: inline-block; font-size: 0.72rem; padding: 2px 7px; border-radius: 999px; background: var(--bg); border: 1px solid var(--border); }
+  .pill.gold { color: var(--gold); border-color: rgba(234,185,73,0.45); }
   .pill.green { color: var(--green); border-color: rgba(74,222,128,0.35); }
-  .pill.blue { color: var(--diamond); border-color: rgba(91,214,255,0.35); }
-  .table-wrap { overflow-x: auto; }
-  table { width: 100%; border-collapse: collapse; font-size: 0.81rem; }
-  th, td { padding: 6px 8px; border-bottom: 1px solid var(--border); text-align: right; white-space: nowrap; }
-  th:first-child, td:first-child { text-align: left; position: sticky; left: 0; background: var(--panel); z-index: 2; }
-  thead th:first-child { z-index: 3; }
-  th { color: var(--muted); font-weight: 600; font-size: 0.72rem; text-transform: uppercase; }
+  .pill.blue { color: var(--blue); border-color: rgba(91,214,255,0.35); }
+
+  /* Snapshot Summary Grid */
+  .snap-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+  .snap-card { background: var(--panel-2); border: 1px solid var(--border); border-radius: 8px; padding: 10px; }
+  .snap-card.mine { border-color: rgba(234,185,73,0.55); }
+  .snap-title { font-weight: 700; color: var(--gold); margin-bottom: 5px; display: flex; justify-content: space-between; align-items: center; }
+
+  /* Comparison Tables */
+  .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; border-radius: 8px; border: 1px solid var(--border); }
+  table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+  th, td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: right; vertical-align: middle; }
+  th:first-child, td:first-child {
+    text-align: left; position: sticky; left: 0; background: var(--panel); z-index: 2;
+    border-right: 1px solid var(--border); min-width: 145px;
+  }
+  thead th { background: var(--panel-2); color: var(--muted); font-weight: 700; font-size: 0.74rem; text-transform: uppercase; }
+  thead th:first-child { background: var(--panel-2); z-index: 3; }
+  tr.group-row td { background: rgba(255,255,255,0.03); font-weight: 700; color: var(--gold); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.5px; }
+  tr.group-row td:first-child { background: #1a212e; }
   tr:last-child td { border-bottom: none; }
-  .val-pos { color: var(--green); font-weight: 600; }
-  .val-neg { color: var(--diamond); font-weight: 600; }
-  .val-bad { color: var(--red); font-weight: 600; }
-  .val-zero { color: #56637a; }
-  .delta { font-size: 0.72rem; margin-left: 4px; font-weight: 600; }
+  .col-mine-bg { background: rgba(234,185,73,0.04); }
+  .best-cell { background: var(--green-dim); }
+  .main-val { font-weight: 700; font-size: 0.9rem; display: block; }
+  .delta-val { font-size: 0.73rem; font-weight: 600; display: block; margin-top: 1px; }
+  .val-pos { color: var(--green); }
+  .val-neg { color: var(--blue); }
+  .val-bad { color: var(--red); }
+  .val-zero { color: #5c6a82; font-weight: 500; }
+  .best-tag { font-size: 0.64rem; color: var(--green); text-transform: uppercase; letter-spacing: 0.4px; margin-left: 4px; }
   .muted { color: var(--muted); font-size: 0.78rem; }
-  .passive-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(235px, 1fr)); gap: 8px; }
-  .passive-item { background: var(--panel-2); border: 1px solid var(--border); border-radius: 6px; padding: 8px; font-size: 0.8rem; }
-  .passive-item label { display: flex; align-items: flex-start; gap: 6px; cursor: pointer; }
-  .db-table td, .db-table th { white-space: normal; text-align: left; vertical-align: top; }
-  .col-mine-bg { background: rgba(229, 184, 75, 0.05); }
+
+  .passive-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(245px, 1fr)); gap: 8px; }
+  .passive-item { background: var(--panel-2); border: 1px solid var(--border); border-radius: 7px; padding: 9px; font-size: 0.82rem; }
+  .passive-item label { display: flex; align-items: flex-start; gap: 7px; cursor: pointer; }
+  .db-table td, .db-table th { text-align: left; vertical-align: top; }
+
+  /* Mobile Optimizations */
+  @media (max-width: 860px) {
+    main { padding: 10px 10px 36px; }
+    header { padding: 10px 12px; }
+    .mobile-setup-bar { display: flex; }
+    .setup-grid { display: block; }
+    .setup-col { display: none; }
+    .setup-col.mob-active { display: block; }
+    .star-btn { padding: 7px 2px; font-size: 0.8rem; }
+    th, td { padding: 7px 8px; font-size: 0.8rem; }
+    th:first-child, td:first-child { min-width: 122px; max-width: 145px; white-space: normal; font-size: 0.78rem; }
+    .main-val { font-size: 0.85rem; }
+  }
 </style>
 </head>
 <body>
@@ -91,75 +165,96 @@
 <header>
   <div class="brand">
     <h1>Evony Gear Loadout Comparator</h1>
-    <span id="metaInfo">26 Sets &bull; 219 Pieces &bull; Your Loadout + Up to 4 Styles</span>
+    <span>Compare Your Loadout against up to 4 Styles</span>
   </div>
   <div class="toolbar">
     <button class="sm primary" id="addStyleBtn" onclick="addStyle()">+ Add Style (2/4)</button>
-    <button class="sm primary" onclick="exportJSON()">Export JSON</button>
-    <label class="sm" style="cursor:pointer; border:1px solid var(--border); background:var(--panel-2); padding:4px 8px; border-radius:6px;">
-      Import JSON
+    <button class="sm primary" onclick="exportJSON()">Export</button>
+    <label class="sm" style="cursor:pointer; border:1px solid var(--border); background:var(--panel-2); padding:4px 9px; border-radius:6px;">
+      Import
       <input type="file" id="importFile" accept=".json,application/json" style="display:none" onchange="importJSON(event)" />
     </label>
   </div>
 </header>
 
 <div class="tabs">
-  <button class="tab active" onclick="switchTab('compare', this)">Loadout Comparator</button>
+  <button class="tab active" onclick="switchTab('compare', this)">Comparator</button>
   <button class="tab" onclick="switchTab('passives', this)">Civ Ownership &amp; Star Atlas</button>
-  <button class="tab" onclick="switchTab('database', this)">Gear Database (219 Pieces)</button>
+  <button class="tab" onclick="switchTab('database', this)">Gear Database (219)</button>
 </div>
 
 <main>
-  <!-- TAB 1: MULTI-STYLE COMPARATOR -->
+  <!-- TAB 1: COMPARATOR -->
   <section id="tab-compare">
     <div class="card">
-      <div class="controls-bar">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px;">
         <div>
-          <strong style="color:var(--gold); text-transform:uppercase; font-size:0.88rem;">Loadout Builder &amp; Style Slots</strong>
-          <div class="muted">Enter <strong>Your Loadout</strong> on the left and compare it side-by-side against up to <strong>4 alternative styles</strong>. Deltas (&Delta;) compare each style against Your Loadout.</div>
+          <strong style="color:var(--gold); font-size:0.9rem;">1. Build Your Loadout &amp; Comparison Styles</strong>
+          <div class="muted">Gold Stars (0–5&#9733;) apply to all gear. Blue Stars (0–5&#9733;) appear automatically on Civilization gear only.</div>
         </div>
-        <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
-          <label style="display:flex; align-items:center; gap:6px; font-size:0.82rem; cursor:pointer;">
-            <input type="checkbox" id="includePassivesToggle" checked onchange="renderComparisonTables()" />
-            Include Civ Ownership &amp; Star Atlas
-          </label>
-          <label style="display:flex; align-items:center; gap:6px; font-size:0.82rem; cursor:pointer;">
+        <button class="sm" id="toggleEditorBtn" onclick="toggleEditor()">Hide Gear Editor</button>
+      </div>
+    </div>
+
+    <div id="editorSection">
+      <div class="mobile-setup-bar" id="mobileSetupBar"></div>
+      <div class="setup-grid" id="setupsContainer"></div>
+    </div>
+
+    <!-- Snapshots -->
+    <div class="card">
+      <h2 class="card-title">2. Active Set Bonuses &amp; Amplify Cost</h2>
+      <div class="snap-grid" id="snapshotGrid"></div>
+    </div>
+
+    <!-- Display Filters -->
+    <div class="card">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
+        <div class="pill-bar" id="contextPills">
+          <button class="ctx-btn active" onclick="setContext('attacking', this)">Attacking (PvP)</button>
+          <button class="ctx-btn" onclick="setContext('inCity', this)">In-City (Defense)</button>
+          <button class="ctx-btn" onclick="setContext('monster', this)">vs Monsters</button>
+          <button class="ctx-btn" onclick="setContext('base', this)">Base Only</button>
+          <button class="ctx-btn" onclick="setContext('all', this)">All Contexts</button>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:12px; align-items:center; font-size:0.82rem;">
+          <label style="display:flex; align-items:center; gap:5px; cursor:pointer;">
             <input type="checkbox" id="showDeltaToggle" checked onchange="renderComparisonTables()" />
-            Show &Delta; vs Your Loadout
+            Show &Delta; vs Mine
           </label>
-          <select id="troopContextFilter" onchange="renderComparisonTables()">
-            <option value="all">Troop View: All Contexts</option>
-            <option value="attacking">Troop View: Attacking (PvP)</option>
-            <option value="inCity">Troop View: In-City (Defense)</option>
-            <option value="monster">Troop View: vs Monsters</option>
-            <option value="base">Troop View: Base Only</option>
-          </select>
+          <label style="display:flex; align-items:center; gap:5px; cursor:pointer;">
+            <input type="checkbox" id="includePassivesToggle" checked onchange="renderComparisonTables()" />
+            Include Civ Passives
+          </label>
+          <label style="display:flex; align-items:center; gap:5px; cursor:pointer;">
+            <input type="checkbox" id="hideZeroRowsToggle" checked onchange="renderComparisonTables()" />
+            Hide 0% Rows
+          </label>
         </div>
       </div>
     </div>
 
-    <div class="setup-grid" id="setupsContainer"></div>
-
+    <!-- Troop Buffs -->
     <div class="card">
-      <h2 class="card-title">Active Set Bonuses &amp; Amplify Cost Overview</h2>
-      <div class="table-wrap"><table id="metaCompareTable"></table></div>
-    </div>
-
-    <div class="card">
-      <h2 class="card-title">Troop Buffs Comparison (%)</h2>
+      <h2 class="card-title">
+        3. Troop Buffs Comparison (%)
+        <span class="muted" style="text-transform:none; font-weight:400;" id="troopContextHint">Showing Attacking (PvP) total buffs</span>
+      </h2>
       <div class="table-wrap"><table id="troopCompareTable"></table></div>
     </div>
 
+    <!-- Enemy Debuffs -->
     <div class="card">
       <h2 class="card-title">
-        Enemy Debuffs Comparison (%)
+        4. Enemy Debuffs Comparison (%)
         <span class="muted" style="text-transform:none; font-weight:400;">More negative = stronger debuff</span>
       </h2>
       <div class="table-wrap"><table id="debuffCompareTable"></table></div>
     </div>
 
+    <!-- Utility, Flat & Special Stats -->
     <div class="card">
-      <h2 class="card-title">Utility, Flat, Dragon &amp; Special Stats Comparison</h2>
+      <h2 class="card-title">5. Utility, Flat &amp; Special Stats</h2>
       <div class="table-wrap"><table id="utilityCompareTable"></table></div>
     </div>
   </section>
@@ -169,14 +264,14 @@
     <div class="card">
       <h2 class="card-title">
         Civilization Ownership &amp; Star Atlas Bonuses
-        <span>
+        <span style="display:flex; flex-wrap:wrap; gap:5px;">
           <button class="sm" onclick="toggleAllPassives('ownership', true)">All Ownership On</button>
           <button class="sm" onclick="toggleAllPassives('ownership', false)">All Ownership Off</button>
           <button class="sm" onclick="toggleAllPassives('starAtlas', true)">All Star Atlas On</button>
           <button class="sm" onclick="toggleAllPassives('starAtlas', false)">All Star Atlas Off</button>
         </span>
       </h2>
-      <p class="muted" style="margin-top:0">Account-wide passive bonuses apply equally to all compared loadouts when "Include Civ Ownership &amp; Star Atlas" is checked.</p>
+      <p class="muted" style="margin-top:0">Account-wide passive bonuses apply to all compared loadouts when "Include Civ Passives" is checked.</p>
       <div class="passive-grid" id="passivesContainer"></div>
     </div>
   </section>
@@ -185,8 +280,8 @@
   <section id="tab-database" class="hidden">
     <div class="card">
       <h2 class="card-title">Gear &amp; Set Reference (219 Pieces)</h2>
-      <div style="display:flex; flex-wrap:wrap; gap:10px; margin-bottom:12px; align-items:center;">
-        <input type="text" id="dbSearch" placeholder="Search piece, set, or stat..." oninput="renderDatabase()" style="min-width:230px" />
+      <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px; align-items:center;">
+        <input type="text" id="dbSearch" placeholder="Search piece, set, or stat..." oninput="renderDatabase()" style="flex:1; min-width:190px" />
         <select id="dbSetFilter" onchange="renderDatabase()"><option value="">All Sets</option></select>
         <select id="dbSlotFilter" onchange="renderDatabase()">
           <option value="">All Slots</option>
@@ -207,8 +302,6 @@
 <script>
 const GEAR_DATA = {
   "mechanics": {
-    "goldStarMultipliers": [0.6, 0.68, 0.76, 0.84, 0.92, 1],
-    "diamondStarMultipliers": [1, 1.03, 1.06, 1.09, 1.12, 1.15],
     "diamondAmplifyCosts": [
       {"level": 1, "fragments": 8, "meteoricStones": 100},
       {"level": 2, "fragments": 12, "meteoricStones": 160},
@@ -471,19 +564,43 @@ const GEAR_DATA = {
 const SLOTS = ["weapon", "helmet", "armor", "legs", "boots", "ring"];
 const SLOT_LABELS = { weapon: "Weapon", helmet: "Helmet", armor: "Armor", legs: "Legs", boots: "Boots", ring: "Ring / Bracers" };
 
+const STAT_LABELS = {
+  dragon_all_attack: "All Troops Attack (Conditional)",
+  dragon_all_defense: "All Troops Defense (Conditional)",
+  dragon_all_hp: "All Troops HP (Conditional)",
+  defending_enemy_ground_defense: "When Defending: Enemy Ground Defense",
+  defending_enemy_ranged_defense: "When Defending: Enemy Ranged Defense",
+  monster_double_drop: "Monster Double Drop Rate",
+  monster_exp: "Monster General EXP",
+  march_speed_monsters: "March Speed vs Monsters",
+  siege_range: "Siege Machine Range",
+  march_size: "March Size Capacity",
+  rally_capacity: "Rally Capacity",
+  reinforcement_capacity: "Reinforcement Capacity",
+  extra_resources_gathering: "Extra Gathering Resources",
+  sub_construction_speed: "Sub-City Construction Speed",
+  sub_training_speed: "Sub-City Training Speed",
+  sub_gold_speed: "Sub-City Gold Production",
+  flat_attacking_siege_attack: "Attacking Siege Attack (Flat)",
+  flat_siege_defense: "Siege Defense (Flat)",
+  flat_siege_hp: "Siege HP (Flat)"
+};
+
 function emptySlots(defaultGold = 5) {
   const s = {};
-  for (const slot of SLOTS) s[slot] = { pieceId: null, goldStars: defaultGold, diamondStars: 0 };
+  for (const slot of SLOTS) s[slot] = { pieceId: null, goldStars: defaultGold, blueStars: 0 };
   return s;
 }
 
-// setups[0] = Your Loadout; setups[1..4] = up to 4 comparison styles
 let setups = [
   { id: "mine", name: "Your Loadout", isMine: true, slots: emptySlots(5) },
   { id: "style1", name: "Style 1", isMine: false, slots: emptySlots(5) },
   { id: "style2", name: "Style 2", isMine: false, slots: emptySlots(5) }
 ];
 let styleCounter = 2;
+let activeMobileSetupIdx = 0;
+let editorVisible = true;
+let activeContext = "attacking";
 let ownedCivSets = new Set();
 let starAtlasCivSets = new Set();
 
@@ -493,29 +610,28 @@ const piecesById = Object.fromEntries(GEAR_DATA.pieces.map(p => [p.id, p]));
 const round2 = n => Math.round(n * 100) / 100;
 const isFlatStat = k => k.startsWith("flat_");
 const effectiveSlot = p => (p.slot === "armor" && (p.id.endsWith("_legs") || p.name.includes("Leg Armor"))) ? "legs" : p.slot;
+const isCivPiece = p => Boolean(p && setsById[p.setId]?.category === "civilization");
 
 function formatStatName(k) {
-  return k.replace(/^flat_/, "[Flat] ").replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase());
+  if (STAT_LABELS[k]) return STAT_LABELS[k];
+  return k.replace(/^flat_/, "").replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase()) + (isFlatStat(k) ? " (Flat)" : "");
 }
 function formatStatVal(k, v) {
   const r = round2(v), sign = r > 0 ? "+" : "";
   return isFlatStat(k) ? `${sign}${r}` : `${sign}${r}%`;
 }
 
-function getPieceStats(piece, goldStars, diamondStars) {
+function getPieceStats(piece, goldStars, blueStars) {
   const res = {};
+  const civ = isCivPiece(piece);
+  const effBlue = civ ? (blueStars || 0) : 0;
   const keys = new Set([...Object.keys(piece.stats0Star || {}), ...Object.keys(piece.stats5Star || {})]);
   for (const k of keys) {
     const v0 = piece.stats0Star?.[k] ?? 0;
     const v5 = piece.stats5Star?.[k] ?? v0;
-    let val;
-    if (diamondStars > 0) {
-      val = piece.ampPerDiamond
-        ? v5 + (piece.ampPerDiamond[k] ?? 0) * diamondStars
-        : v5 * (GEAR_DATA.mechanics.diamondStarMultipliers[diamondStars] ?? 1);
-    } else {
-      val = v0 + (v5 - v0) * (goldStars / 5);
-    }
+    let val = effBlue > 0 && piece.ampPerDiamond
+      ? v5 + (piece.ampPerDiamond[k] ?? 0) * effBlue
+      : v0 + (v5 - v0) * (goldStars / 5);
     res[k] = round2(val);
   }
   return res;
@@ -534,8 +650,9 @@ function calculateSetup(slotData, includePassives = true) {
     if (!e?.pieceId || !piecesById[e.pieceId]) continue;
     const piece = piecesById[e.pieceId];
     setCounts[piece.setId] = (setCounts[piece.setId] || 0) + 1;
-    addStats(totalStats, getPieceStats(piece, e.goldStars, e.diamondStars));
-    for (let lvl = 1; lvl <= e.diamondStars; lvl++) {
+    const effBlue = isCivPiece(piece) ? (e.blueStars || 0) : 0;
+    addStats(totalStats, getPieceStats(piece, e.goldStars, effBlue));
+    for (let lvl = 1; lvl <= effBlue; lvl++) {
       const c = GEAR_DATA.mechanics.diamondAmplifyCosts.find(x => x.level === lvl);
       if (c) { frags += c.fragments; stones += c.meteoricStones; }
     }
@@ -578,8 +695,7 @@ function calculateSetup(slotData, includePassives = true) {
   const debuff = t => ({
     atk: round2(g(`enemy_${t}_attack`) + g("enemy_all_attack")),
     def: round2(g(`enemy_${t}_defense`) + g("enemy_all_defense")),
-    hp: round2(g(`enemy_${t}_hp`) + g("enemy_all_hp")),
-    dAtk: g(`enemy_${t}_attack`), dDef: g(`enemy_${t}_defense`), dHp: g(`enemy_${t}_hp`)
+    hp: round2(g(`enemy_${t}_hp`) + g("enemy_all_hp"))
   });
 
   return {
@@ -597,7 +713,8 @@ function buildQuickSetOptions() {
   for (const s of GEAR_DATA.sets) {
     const pieces = GEAR_DATA.pieces.filter(p => p.setId === s.id);
     const variants = [...new Set(pieces.map(p => p.variant).filter(v => v !== "Standard"))];
-    const items = variants.length ? variants.map(v => ({ val: `${s.id}::${v}`, txt: `${s.name} (${v})` })) : [{ val: `${s.id}::Standard`, txt: s.name }];
+    const tag = s.category === "civilization" ? " [Civ]" : "";
+    const items = variants.length ? variants.map(v => ({ val: `${s.id}::${v}`, txt: `${s.name} (${v})${tag}` })) : [{ val: `${s.id}::Standard`, txt: `${s.name}${tag}` }];
     for (const it of items) html += `<option value="${it.val}">${it.txt}</option>`;
   }
   return html;
@@ -615,8 +732,8 @@ function buildSlotOptions(slot, selectedId) {
   for (const [sn, arr] of Object.entries(grouped)) {
     html += `<optgroup label="${sn}">`;
     for (const p of arr) {
-      const t = p.civTier ? ` [${p.civTier}]` : "";
-      html += `<option value="${p.id}" ${p.id === selectedId ? "selected" : ""}>${p.name}${t}</option>`;
+      const tag = isCivPiece(p) ? " [Civ]" : "";
+      html += `<option value="${p.id}" ${p.id === selectedId ? "selected" : ""}>${p.name}${tag}</option>`;
     }
     html += `</optgroup>`;
   }
@@ -624,71 +741,96 @@ function buildSlotOptions(slot, selectedId) {
 }
 
 function renderSetups() {
-  const container = document.getElementById("setupsContainer");
+  if (activeMobileSetupIdx >= setups.length) activeMobileSetupIdx = 0;
   const stylesCount = setups.length - 1;
   const addBtn = document.getElementById("addStyleBtn");
   addBtn.textContent = `+ Add Style (${stylesCount}/4)`;
   addBtn.disabled = stylesCount >= 4;
 
-  container.innerHTML = setups.map((st, idx) => {
+  // Mobile Setup Switcher Bar
+  document.getElementById("mobileSetupBar").innerHTML = setups.map((st, i) => `
+    <button class="mob-tab ${i === activeMobileSetupIdx ? "active" : ""}" onclick="selectMobileSetup(${i})">${st.name}</button>
+  `).join("");
+
+  document.getElementById("setupsContainer").innerHTML = setups.map((st, idx) => {
     const calc = calculateSetup(st.slots, false);
-    const setBadges = calc.activeSets.length
-      ? calc.activeSets.map(x => `<span class="pill gold">${x.set.name} ${x.count}/${x.max}</span>`).join("")
-      : `<span class="muted">No set pieces equipped</span>`;
+    const hasCivEquipped = SLOTS.some(s => isCivPiece(piecesById[st.slots[s].pieceId]));
 
     const slotsHtml = SLOTS.map(slot => {
       const e = st.slots[slot];
       const p = e.pieceId ? piecesById[e.pieceId] : null;
+      const civ = isCivPiece(p);
       const canUp = p?.upgradesToId && piecesById[p.upgradesToId];
       const canDn = p?.upgradedFromId && piecesById[p.upgradedFromId];
 
-      let gBtns = "", dBtns = "";
+      let gBtns = "";
       for (let i = 0; i <= 5; i++) {
         const gOn = (i === 0 && e.goldStars === 0) || (i > 0 && e.goldStars >= i);
-        gBtns += `<button class="star-btn gold ${gOn ? "on" : ""}" onclick="setStars(${idx},'${slot}',${i},${i < 5 ? 0 : e.diamondStars})">${i}&#9733;</button>`;
-        const dOn = (i === 0 && e.diamondStars === 0) || (i > 0 && e.diamondStars >= i);
-        dBtns += `<button class="star-btn diamond ${dOn ? "on" : ""}" onclick="setStars(${idx},'${slot}',${i > 0 ? 5 : e.goldStars},${i})">${i}&#128142;</button>`;
+        gBtns += `<button class="star-btn gold ${gOn ? "on" : ""}" onclick="setStars(${idx},'${slot}',${i},${i < 5 ? 0 : e.blueStars})">${i}&#9733;</button>`;
+      }
+
+      let blueRowHtml = "";
+      if (civ) {
+        let bBtns = "";
+        for (let i = 0; i <= 5; i++) {
+          const bOn = (i === 0 && e.blueStars === 0) || (i > 0 && e.blueStars >= i);
+          bBtns += `<button class="star-btn blue ${bOn ? "on" : ""}" onclick="setStars(${idx},'${slot}',${i > 0 ? 5 : e.goldStars},${i})">${i}&#9733;</button>`;
+        }
+        blueRowHtml = `
+          <div class="star-row">
+            <span class="star-row-lbl blue">Blue &#9733;</span>
+            <div class="star-group" title="Civilization Blue Stars">${bBtns}</div>
+          </div>`;
+      }
+
+      let pillsHtml = "";
+      if (p) {
+        const ps = getPieceStats(p, e.goldStars, civ ? e.blueStars : 0);
+        pillsHtml = `<div class="piece-pills">` + Object.entries(ps).map(([k, v]) => {
+          const cls = k.startsWith("enemy_") || k.includes("debuff") ? "blue" : "green";
+          return `<span class="pill ${cls}">${formatStatName(k)}: ${formatStatVal(k, v)}</span>`;
+        }).join("") + `</div>`;
       }
 
       return `
         <div class="slot-box">
           <div class="slot-top">
-            <span class="slot-lbl">${SLOT_LABELS[slot]}</span>
+            <span class="slot-lbl">${SLOT_LABELS[slot]} ${civ ? `<span class="pill blue" style="padding:0 5px; font-size:0.65rem;">Civ</span>` : ""}</span>
             <div class="slot-btns">
-              ${canDn ? `<button class="sm" title="Downgrade" onclick="setPiece(${idx},'${slot}','${p.upgradedFromId}')">&#8595;</button>` : ""}
-              ${canUp ? `<button class="sm" title="Upgrade" onclick="setPiece(${idx},'${slot}','${p.upgradesToId}')">&#8593;</button>` : ""}
+              ${canDn ? `<button class="sm" title="Downgrade to ${piecesById[p.upgradedFromId].name}" onclick="setPiece(${idx},'${slot}','${p.upgradedFromId}')">&#8595;</button>` : ""}
+              ${canUp ? `<button class="sm" title="Upgrade to ${piecesById[p.upgradesToId].name}" onclick="setPiece(${idx},'${slot}','${p.upgradesToId}')">&#8593;</button>` : ""}
               ${p ? `<button class="sm danger" title="Unequip" onclick="setPiece(${idx},'${slot}','')">&#215;</button>` : ""}
             </div>
           </div>
           <select class="slot-select" onchange="setPiece(${idx},'${slot}',this.value)">${buildSlotOptions(slot, e.pieceId)}</select>
-          <div class="stars-row">
-            <div class="star-group" title="Gold Stars">${gBtns}</div>
-            <div class="star-group" title="Diamond Amplify">${dBtns}</div>
-          </div>
+          ${p ? `
+            <div class="star-row">
+              <span class="star-row-lbl">Gold &#9733;</span>
+              <div class="star-group" title="Gold Stars">${gBtns}</div>
+            </div>
+            ${blueRowHtml}
+            ${pillsHtml}
+          ` : `<div class="muted" style="font-size:0.74rem;">Select a piece to configure stars</div>`}
         </div>
       `;
     }).join("");
 
     return `
-      <div class="setup-col ${st.isMine ? "mine" : ""}">
+      <div class="setup-col ${st.isMine ? "mine" : ""} ${idx === activeMobileSetupIdx ? "mob-active" : ""}">
         <div class="setup-head">
-          <input class="setup-name-input" value="${st.name.replace(/"/g, '&quot;')}" onchange="renameSetup(${idx}, this.value)" title="Click to rename" />
-          <div style="display:flex; gap:4px; align-items:center;">
-            ${st.isMine ? `<span class="pill gold">BASELINE</span>` : (setups.length > 2 ? `<button class="sm danger" onclick="removeStyle(${idx})">Remove</button>` : "")}
+          <input class="setup-name-input" value="${st.name.replace(/"/g, '&quot;')}" onchange="renameSetup(${idx}, this.value)" title="Tap to rename" />
+          <div>
+            ${st.isMine ? `<span class="pill gold">YOURS</span>` : (setups.length > 2 ? `<button class="sm danger" onclick="removeStyle(${idx})">Remove</button>` : "")}
           </div>
         </div>
         <div class="setup-actions">
-          <select class="sm" style="max-width:160px;" onchange="quickEquip(${idx}, this)">${QUICK_SET_OPTS}</select>
-          <button class="sm" onclick="setAllSetupStars(${idx},5,0)">5&#9733;</button>
-          <button class="sm" onclick="setAllSetupStars(${idx},5,5)">5&#9733;+5&#128142;</button>
-          ${!st.isMine ? `<button class="sm" onclick="copyFromMine(${idx})" title="Copy Your Loadout">Copy Mine</button>` : ""}
+          <select class="sm" style="flex:1; min-width:140px;" onchange="quickEquip(${idx}, this)">${QUICK_SET_OPTS}</select>
+          <button class="sm" onclick="setAllGold(${idx},5)" title="Set all equipped pieces to 5 Gold Stars">All 5&#9733;</button>
+          ${hasCivEquipped ? `<button class="sm" style="color:var(--blue); border-color:rgba(91,214,255,0.45);" onclick="maxCivBlue(${idx})" title="Set equipped Civ gear to 5 Gold + 5 Blue Stars">Max Civ Blue &#9733;</button>` : ""}
+          ${!st.isMine ? `<button class="sm" onclick="copyFromMine(${idx})">Copy Mine</button>` : ""}
           <button class="sm danger" onclick="clearSetup(${idx})">Clear</button>
         </div>
         ${slotsHtml}
-        <div class="set-summary">
-          <div>${setBadges}</div>
-          <div class="muted" style="margin-top:4px;">Amplify Cost: ${calc.frags} Frags &bull; ${calc.stones} Stones</div>
-        </div>
       </div>
     `;
   }).join("");
@@ -696,127 +838,185 @@ function renderSetups() {
   updateDbTargetSelect();
 }
 
-function fmtCell(val, baseVal, isDebuff = false, isFlat = false, showDelta = false, isMine = false) {
-  const v = round2(val), u = isFlat ? "" : "%";
-  const cls = v === 0 ? "val-zero" : (isDebuff ? (v < 0 ? "val-neg" : "val-pos") : (v > 0 ? "val-pos" : "val-neg"));
-  const mainStr = v === 0 ? `0${u}` : `${v > 0 ? "+" : ""}${v}${u}`;
-  let deltaHtml = "";
-  if (showDelta && !isMine) {
-    const d = round2(v - round2(baseVal));
-    if (d !== 0) {
-      const good = isDebuff ? d < 0 : d > 0;
-      deltaHtml = `<span class="delta ${good ? "val-pos" : "val-bad"}">(${d > 0 ? "+" : ""}${d}${u})</span>`;
-    }
-  }
-  return `<td class="${isMine ? "col-mine-bg" : ""}"><span class="${cls}">${mainStr}</span>${deltaHtml}</td>`;
-}
-
 function renderComparisonTables() {
   const includePassives = document.getElementById("includePassivesToggle").checked;
   const showDelta = document.getElementById("showDeltaToggle").checked;
-  const mode = document.getElementById("troopContextFilter").value;
+  const hideZero = document.getElementById("hideZeroRowsToggle").checked;
   const calcs = setups.map(st => calculateSetup(st.slots, includePassives));
   const mine = calcs[0];
 
+  // 1. Snapshot Cards
+  document.getElementById("snapshotGrid").innerHTML = calcs.map((c, i) => {
+    const st = setups[i];
+    const setList = c.activeSets.length
+      ? c.activeSets.map(x => `<span class="pill gold">${x.set.name} ${x.count}/${x.max}</span>`).join(" ")
+      : `<span class="muted">No set pieces equipped</span>`;
+    const bonusPills = c.activeSets.flatMap(x => x.unlocked.map(u => `<span class="pill green">${x.set.name} ${u.piecesRequired}pc: ${u.label}</span>`)).join("");
+    return `
+      <div class="snap-card ${st.isMine ? "mine" : ""}">
+        <div class="snap-title">
+          <span>${st.name}</span>
+          ${st.isMine ? `<span class="pill gold" style="font-size:0.65rem;">BASELINE</span>` : ""}
+        </div>
+        <div style="margin-bottom:5px;">${setList}</div>
+        <div>${bonusPills || `<span class="muted">No active set bonuses</span>`}</div>
+        <div class="muted" style="margin-top:6px;">Civ Amplify Cost: <strong>${c.frags}</strong> Frags &bull; <strong>${c.stones.toLocaleString()}</strong> Stones</div>
+      </div>
+    `;
+  }).join("");
+
   const headers = setups.map(s => `<th class="${s.isMine ? "col-mine-bg" : ""}">${s.name}</th>`).join("");
 
-  // 1. Meta & Set Bonuses Table
-  document.getElementById("metaCompareTable").innerHTML = `
-    <thead><tr><th>Metric</th>${headers}</tr></thead>
-    <tbody>
-      <tr>
-        <td><strong>Active Sets</strong></td>
-        ${calcs.map((c, i) => `<td class="${setups[i].isMine ? "col-mine-bg" : ""}" style="white-space:normal">${c.activeSets.map(x => `${x.set.name} (${x.count}/${x.max})`).join("<br>") || "<span class='muted'>None</span>"}</td>`).join("")}
-      </tr>
-      <tr>
-        <td><strong>Unlocked Set Bonuses</strong></td>
-        ${calcs.map((c, i) => {
-          const tiers = c.activeSets.flatMap(x => x.unlocked.map(u => `<span class="pill green">${x.set.name} ${u.piecesRequired}pc: ${u.label}</span>`));
-          return `<td class="${setups[i].isMine ? "col-mine-bg" : ""}" style="white-space:normal; max-width:260px;">${tiers.join("") || "<span class='muted'>None</span>"}</td>`;
-        }).join("")}
-      </tr>
-      <tr>
-        <td><strong>Amplify Cost</strong></td>
-        ${calcs.map((c, i) => `<td class="${setups[i].isMine ? "col-mine-bg" : ""}">${c.frags} Frags / ${c.stones} Stones</td>`).join("")}
-      </tr>
-    </tbody>
-  `;
+  function renderRow(label, vals, isDebuff = false, isFlat = false) {
+    if (hideZero && vals.every(v => round2(v) === 0)) return "";
+    const u = isFlat ? "" : "%";
+    const bestVal = isDebuff ? Math.min(...vals) : Math.max(...vals);
+    const hasUniqueBest = vals.length > 1 && (isDebuff ? bestVal < 0 : bestVal > 0) && vals.filter(v => round2(v) === round2(bestVal)).length < vals.length;
+
+    const cells = vals.map((raw, i) => {
+      const v = round2(raw);
+      const isMine = setups[i].isMine;
+      const isBest = hasUniqueBest && v === round2(bestVal);
+      const cls = v === 0 ? "val-zero" : (isDebuff ? (v < 0 ? "val-neg" : "val-pos") : (v > 0 ? "val-pos" : "val-neg"));
+      const mainStr = v === 0 ? `0${u}` : `${v > 0 ? "+" : ""}${v}${u}`;
+
+      let deltaHtml = "";
+      if (showDelta && !isMine) {
+        const d = round2(v - round2(vals[0]));
+        if (d !== 0) {
+          const good = isDebuff ? d < 0 : d > 0;
+          deltaHtml = `<span class="delta-val ${good ? "val-pos" : "val-bad"}">${d > 0 ? "+" : ""}${d}${u} vs Mine</span>`;
+        }
+      }
+      return `<td class="${isMine ? "col-mine-bg" : ""} ${isBest ? "best-cell" : ""}">
+        <span class="main-val ${cls}">${mainStr}${isBest ? `<span class="best-tag">&#9733;</span>` : ""}</span>
+        ${deltaHtml}
+      </td>`;
+    }).join("");
+
+    return `<tr><td><strong>${label}</strong></td>${cells}</tr>`;
+  }
 
   // 2. Troop Buffs Table
+  const ctxHintMap = {
+    attacking: "Showing Attacking (PvP) total buffs",
+    inCity: "Showing In-City (Wall Defense) total buffs",
+    monster: "Showing vs Monsters (PvM) total buffs",
+    base: "Showing Base (unconditional) buffs only",
+    all: "Showing all contexts"
+  };
+  document.getElementById("troopContextHint").textContent = ctxHintMap[activeContext] || "";
+
   const types = [["ground", "Ground"], ["ranged", "Ranged"], ["mounted", "Mounted"], ["siege", "Siege"]];
-  const ctxs = mode === "all"
-    ? [["Base", "atk", "def", "hp"], ["Attacking (PvP)", "atkngAtk", "atkngDef", "atkngHp"], ["In-City (Def)", "cityAtk", "cityDef", "cityHp"], ["vs Monsters", "pvmAtk", "pvmDef", "pvmHp"]]
-    : mode === "attacking" ? [["Attacking (PvP)", "atkngAtk", "atkngDef", "atkngHp"]]
-    : mode === "inCity" ? [["In-City (Def)", "cityAtk", "cityDef", "cityHp"]]
-    : mode === "monster" ? [["vs Monsters", "pvmAtk", "pvmDef", "pvmHp"]]
+  const ctxDefs = activeContext === "all"
+    ? [["Base", "atk", "def", "hp"], ["Attacking", "atkngAtk", "atkngDef", "atkngHp"], ["In-City", "cityAtk", "cityDef", "cityHp"], ["vs Monsters", "pvmAtk", "pvmDef", "pvmHp"]]
+    : activeContext === "attacking" ? [["Attacking", "atkngAtk", "atkngDef", "atkngHp"]]
+    : activeContext === "inCity" ? [["In-City", "cityAtk", "cityDef", "cityHp"]]
+    : activeContext === "monster" ? [["vs Monsters", "pvmAtk", "pvmDef", "pvmHp"]]
     : [["Base", "atk", "def", "hp"]];
 
   let troopBody = "";
   for (const [tk, tLbl] of types) {
-    for (const [cLbl, ak, dk, hk] of ctxs) {
-      for (const [statName, key] of [["Attack", ak], ["Defense", dk], ["HP", hk]]) {
-        troopBody += `<tr>
-          <td><strong>${tLbl} ${statName}</strong> <span class="muted">(${cLbl})</span></td>
-          ${calcs.map((c, i) => fmtCell(c.troop[tk][key], mine.troop[tk][key], false, false, showDelta, setups[i].isMine)).join("")}
-        </tr>`;
-      }
+    let groupRows = "";
+    for (const [cLbl, ak, dk, hk] of ctxDefs) {
+      const prefix = activeContext === "all" ? `${cLbl} ` : "";
+      groupRows += renderRow(`${prefix}${tLbl} Attack`, calcs.map(c => c.troop[tk][ak]));
+      groupRows += renderRow(`${prefix}${tLbl} Defense`, calcs.map(c => c.troop[tk][dk]));
+      groupRows += renderRow(`${prefix}${tLbl} HP`, calcs.map(c => c.troop[tk][hk]));
+    }
+    if (groupRows) {
+      troopBody += `<tr class="group-row"><td colspan="${setups.length + 1}">${tLbl} Troops</td></tr>${groupRows}`;
     }
   }
-  document.getElementById("troopCompareTable").innerHTML = `<thead><tr><th>Troop Stat &amp; Context</th>${headers}</tr></thead><tbody>${troopBody}</tbody>`;
+  document.getElementById("troopCompareTable").innerHTML = troopBody
+    ? `<thead><tr><th>Troop Stat</th>${headers}</tr></thead><tbody>${troopBody}</tbody>`
+    : `<tbody><tr><td class="muted" style="text-align:center; padding:16px;">All troop buffs are 0%. Equip gear above or uncheck "Hide 0% Rows".</td></tr></tbody>`;
 
   // 3. Enemy Debuffs Table
   const dTargets = [["ground", "Enemy Ground"], ["ranged", "Enemy Ranged"], ["mounted", "Enemy Mounted"], ["siege", "Enemy Siege"]];
   let debuffBody = "";
   for (const [tk, tLbl] of dTargets) {
-    for (const [sLbl, key, dKey] of [["Attack", "atk", "dAtk"], ["Defense", "def", "dDef"], ["HP", "hp", "dHp"]]) {
-      debuffBody += `<tr>
-        <td><strong>${tLbl} ${sLbl}</strong> <span class="muted">(Total incl. All)</span></td>
-        ${calcs.map((c, i) => fmtCell(c.debuff[tk][key], mine.debuff[tk][key], true, false, showDelta, setups[i].isMine)).join("")}
-      </tr>`;
-    }
+    let gRows = "";
+    gRows += renderRow(`${tLbl} Attack`, calcs.map(c => c.debuff[tk].atk), true);
+    gRows += renderRow(`${tLbl} Defense`, calcs.map(c => c.debuff[tk].def), true);
+    gRows += renderRow(`${tLbl} HP`, calcs.map(c => c.debuff[tk].hp), true);
+    if (gRows) debuffBody += `<tr class="group-row"><td colspan="${setups.length + 1}">${tLbl} (Total incl. All-Troop Debuffs)</td></tr>${gRows}`;
   }
-  for (const [sLbl, key] of [["Enemy All Attack", "atk"], ["Enemy All Defense", "def"], ["Enemy All HP", "hp"]]) {
-    debuffBody += `<tr>
-      <td><strong>${sLbl}</strong> <span class="muted">(Direct)</span></td>
-      ${calcs.map((c, i) => fmtCell(c.debuff.all[key], mine.debuff.all[key], true, false, showDelta, setups[i].isMine)).join("")}
-    </tr>`;
-  }
-  document.getElementById("debuffCompareTable").innerHTML = `<thead><tr><th>Enemy Debuff Target</th>${headers}</tr></thead><tbody>${debuffBody}</tbody>`;
+  let allDebuffRows = "";
+  allDebuffRows += renderRow("Enemy All Troops Attack", calcs.map(c => c.debuff.all.atk), true);
+  allDebuffRows += renderRow("Enemy All Troops Defense", calcs.map(c => c.debuff.all.def), true);
+  allDebuffRows += renderRow("Enemy All Troops HP", calcs.map(c => c.debuff.all.hp), true);
+  if (allDebuffRows) debuffBody += `<tr class="group-row"><td colspan="${setups.length + 1}">Direct All-Troop Debuffs</td></tr>${allDebuffRows}`;
 
-  // 4. Utility, Flat, Dragon & Special Stats Table
-  const utilBase = [
+  document.getElementById("debuffCompareTable").innerHTML = debuffBody
+    ? `<thead><tr><th>Enemy Debuff</th>${headers}</tr></thead><tbody>${debuffBody}</tbody>`
+    : `<tbody><tr><td class="muted" style="text-align:center; padding:16px;">No active enemy debuffs equipped.</td></tr></tbody>`;
+
+  // 4. Utility, Flat & Special Stats Table
+  const utilKeys = new Set([
     "march_size", "rally_capacity", "reinforcement_capacity", "march_speed", "march_speed_monsters",
     "siege_range", "monster_double_drop", "monster_exp", "monster_attack_debuff", "monster_defense_debuff",
     "gathering_speed", "extra_resources_gathering", "troop_load"
-  ];
-  const allDynamicKeys = new Set(utilBase);
+  ]);
   for (const c of calcs) {
     for (const k of Object.keys(c.totalStats)) {
       if (k.startsWith("flat_") || k.startsWith("dragon_") || k.startsWith("defending_") || k.startsWith("sub_") || k.startsWith("gathering_")) {
-        allDynamicKeys.add(k);
+        utilKeys.add(k);
       }
     }
   }
   let utilBody = "";
-  for (const k of allDynamicKeys) {
-    const anyNonZero = calcs.some(c => (c.totalStats[k] || 0) !== 0);
-    if (!anyNonZero && !utilBase.slice(0, 7).includes(k)) continue;
+  for (const k of utilKeys) {
     const isDebuff = k.includes("debuff") || k.startsWith("enemy_") || k.startsWith("defending_enemy_");
-    const flat = isFlatStat(k);
-    utilBody += `<tr>
-      <td><strong>${formatStatName(k)}</strong></td>
-      ${calcs.map((c, i) => fmtCell(c.totalStats[k] || 0, mine.totalStats[k] || 0, isDebuff, flat, showDelta, setups[i].isMine)).join("")}
-    </tr>`;
+    utilBody += renderRow(formatStatName(k), calcs.map(c => c.totalStats[k] || 0), isDebuff, isFlatStat(k));
   }
-  document.getElementById("utilityCompareTable").innerHTML = `<thead><tr><th>Stat</th>${headers}</tr></thead><tbody>${utilBody}</tbody>`;
+  document.getElementById("utilityCompareTable").innerHTML = utilBody
+    ? `<thead><tr><th>Stat</th>${headers}</tr></thead><tbody>${utilBody}</tbody>`
+    : `<tbody><tr><td class="muted" style="text-align:center; padding:16px;">No active utility, flat, or special stats.</td></tr></tbody>`;
 }
 
 // Actions
-function setPiece(idx, slot, id) { setups[idx].slots[slot].pieceId = id || null; renderAll(); }
-function setStars(idx, slot, g, d) { setups[idx].slots[slot].goldStars = g; setups[idx].slots[slot].diamondStars = d; renderAll(); }
-function setAllSetupStars(idx, g, d) { for (const s of SLOTS) { setups[idx].slots[s].goldStars = g; setups[idx].slots[s].diamondStars = d; } renderAll(); }
+function selectMobileSetup(idx) { activeMobileSetupIdx = idx; renderSetups(); }
+function toggleEditor() {
+  editorVisible = !editorVisible;
+  document.getElementById("editorSection").classList.toggle("hidden", !editorVisible);
+  document.getElementById("toggleEditorBtn").textContent = editorVisible ? "Hide Gear Editor" : "Show Gear Editor";
+}
+function setContext(ctx, btn) {
+  activeContext = ctx;
+  document.querySelectorAll("#contextPills .ctx-btn").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  renderComparisonTables();
+}
+function setPiece(idx, slot, id) {
+  const p = id ? piecesById[id] : null;
+  setups[idx].slots[slot].pieceId = id || null;
+  if (!isCivPiece(p)) setups[idx].slots[slot].blueStars = 0;
+  renderAll();
+}
+function setStars(idx, slot, g, b) {
+  const p = piecesById[setups[idx].slots[slot].pieceId];
+  setups[idx].slots[slot].goldStars = g;
+  setups[idx].slots[slot].blueStars = isCivPiece(p) ? b : 0;
+  renderAll();
+}
+function setAllGold(idx, g) {
+  for (const s of SLOTS) { setups[idx].slots[s].goldStars = g; setups[idx].slots[s].blueStars = 0; }
+  renderAll();
+}
+function maxCivBlue(idx) {
+  for (const s of SLOTS) {
+    const p = piecesById[setups[idx].slots[s].pieceId];
+    setups[idx].slots[s].goldStars = 5;
+    setups[idx].slots[s].blueStars = isCivPiece(p) ? 5 : 0;
+  }
+  renderAll();
+}
 function clearSetup(idx) { setups[idx].slots = emptySlots(5); renderAll(); }
-function renameSetup(idx, val) { setups[idx].name = val.trim() || (idx === 0 ? "Your Loadout" : `Style ${idx}`); renderComparisonTables(); updateDbTargetSelect(); }
+function renameSetup(idx, val) {
+  setups[idx].name = val.trim() || (idx === 0 ? "Your Loadout" : `Style ${idx}`);
+  renderSetups(); renderComparisonTables();
+}
 function copyFromMine(idx) { setups[idx].slots = structuredClone(setups[0].slots); renderAll(); }
 
 function quickEquip(idx, sel) {
@@ -825,21 +1025,22 @@ function quickEquip(idx, sel) {
   for (const slot of SLOTS) {
     const match = GEAR_DATA.pieces.find(p => p.setId === setId && effectiveSlot(p) === slot && (p.variant === variant || p.variant === "Standard"));
     setups[idx].slots[slot].pieceId = match ? match.id : null;
+    if (!isCivPiece(match)) setups[idx].slots[slot].blueStars = 0;
   }
   sel.value = "";
   renderAll();
 }
-
 function addStyle() {
   if (setups.length >= 5) return;
   styleCounter++;
   setups.push({ id: `style_${Date.now()}`, name: `Style ${styleCounter}`, isMine: false, slots: emptySlots(5) });
+  activeMobileSetupIdx = setups.length - 1;
   renderAll();
 }
-
 function removeStyle(idx) {
   if (idx === 0 || setups.length <= 2) return;
   setups.splice(idx, 1);
+  if (activeMobileSetupIdx >= setups.length) activeMobileSetupIdx = setups.length - 1;
   renderAll();
 }
 
@@ -853,11 +1054,10 @@ function renderPassives() {
       <div class="passive-item">
         <div style="font-weight:700; color:var(--gold); margin-bottom:5px">${s.name}</div>
         <label><input type="checkbox" ${ownedCivSets.has(s.id) ? "checked" : ""} onchange="togglePassive('ownership','${s.id}',this.checked)" /><span><strong>Ownership:</strong> <span class="muted">${own}</span></span></label>
-        <label style="margin-top:4px"><input type="checkbox" ${starAtlasCivSets.has(s.id) ? "checked" : ""} onchange="togglePassive('starAtlas','${s.id}',this.checked)" /><span><strong>Star Atlas:</strong> <span class="muted">${star}</span></span></label>
+        <label style="margin-top:5px"><input type="checkbox" ${starAtlasCivSets.has(s.id) ? "checked" : ""} onchange="togglePassive('starAtlas','${s.id}',this.checked)" /><span><strong>Star Atlas:</strong> <span class="muted">${star}</span></span></label>
       </div>`;
   }).join("");
 }
-
 function togglePassive(type, id, on) {
   const set = type === "ownership" ? ownedCivSets : starAtlasCivSets;
   if (on) set.add(id); else set.delete(id);
@@ -877,7 +1077,6 @@ function updateDbTargetSelect() {
   sel.innerHTML = setups.map((s, i) => `<option value="${i}">Equip to: ${s.name}</option>`).join("");
   if (prev && setups[prev]) sel.value = prev;
 }
-
 function renderDatabase() {
   const q = document.getElementById("dbSearch").value.trim().toLowerCase();
   const sf = document.getElementById("dbSetFilter").value;
@@ -893,11 +1092,11 @@ function renderDatabase() {
   });
   const fmtObj = o => o ? Object.entries(o).map(([k, v]) => `${formatStatName(k)} ${formatStatVal(k, v)}`).join("<br>") : "<span class='muted'>—</span>";
   document.getElementById("dbTable").innerHTML = `
-    <thead><tr><th>Piece</th><th>Set</th><th>Slot</th><th>0&#9733;</th><th>5&#9733;</th><th>Per &#128142;</th><th>Action</th></tr></thead>
+    <thead><tr><th>Piece</th><th>Set</th><th>Slot</th><th>0&#9733; Gold</th><th>5&#9733; Gold</th><th>Per Blue &#9733; (Civ)</th><th>Action</th></tr></thead>
     <tbody>
       ${filtered.map(p => `
         <tr>
-          <td><strong>${p.name}</strong>${p.civTier ? `<br><span class="muted">${p.civTier}</span>` : ""}</td>
+          <td><strong>${p.name}</strong>${isCivPiece(p) ? `<br><span class="pill blue" style="font-size:0.65rem;">Civ &bull; ${p.civTier || "Set"}</span>` : ""}</td>
           <td>${setsById[p.setId]?.name || p.setId}</td>
           <td>${SLOT_LABELS[effectiveSlot(p)]}</td>
           <td>${fmtObj(p.stats0Star)}</td>
@@ -908,12 +1107,14 @@ function renderDatabase() {
       `).join("")}
     </tbody>`;
 }
-
 function equipFromDb(pieceId) {
   const idx = parseInt(document.getElementById("dbTargetSetup").value || "0", 10);
   const p = piecesById[pieceId];
   if (!p || !setups[idx]) return;
-  setups[idx].slots[effectiveSlot(p)].pieceId = pieceId;
+  const slot = effectiveSlot(p);
+  setups[idx].slots[slot].pieceId = pieceId;
+  if (!isCivPiece(p)) setups[idx].slots[slot].blueStars = 0;
+  activeMobileSetupIdx = idx;
   switchTab("compare", document.querySelector(".tab"));
   renderAll();
 }
@@ -939,7 +1140,6 @@ function exportJSON() {
   a.click();
   URL.revokeObjectURL(a.href);
 }
-
 function importJSON(e) {
   const f = e.target.files?.[0];
   if (!f) return;
@@ -947,9 +1147,24 @@ function importJSON(e) {
   r.onload = () => {
     try {
       const p = JSON.parse(r.result);
-      if (Array.isArray(p.setups) && p.setups.length >= 2) setups = p.setups.slice(0, 5);
+      if (Array.isArray(p.setups) && p.setups.length >= 2) {
+        setups = p.setups.slice(0, 5).map((st, i) => {
+          const clean = emptySlots(5);
+          for (const slot of SLOTS) {
+            const raw = st.slots?.[slot] || {};
+            const piece = raw.pieceId ? piecesById[raw.pieceId] : null;
+            clean[slot] = {
+              pieceId: piece ? piece.id : null,
+              goldStars: raw.goldStars ?? 5,
+              blueStars: isCivPiece(piece) ? (raw.blueStars ?? raw.diamondStars ?? 0) : 0
+            };
+          }
+          return { id: st.id || `s_${i}`, name: st.name || (i === 0 ? "Your Loadout" : `Style ${i}`), isMine: i === 0, slots: clean };
+        });
+      }
       if (Array.isArray(p.ownedCivSets)) ownedCivSets = new Set(p.ownedCivSets);
       if (Array.isArray(p.starAtlasCivSets)) starAtlasCivSets = new Set(p.starAtlasCivSets);
+      activeMobileSetupIdx = 0;
       renderPassives(); renderAll();
     } catch (err) { alert("Invalid JSON: " + err.message); }
   };
