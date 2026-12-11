@@ -251,10 +251,10 @@
 
     .tool-cards {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
       gap: 14px;
       width: 100%;
-      max-width: 1080px;
+      max-width: 1220px;
     }
 
     .card {
@@ -346,6 +346,7 @@
           <button class="tab-btn" onclick="openTool('VHM-protective-calculator.html', this)">Protective Calculator</button>
           <button class="tab-btn" onclick="openTool('hive-planner.html', this)">Hive Planner</button>
           <button class="tab-btn" onclick="openTool('evony-building-calculator.html', this)">Building Calculator</button>
+          <button class="tab-btn" onclick="openTool('evony-monster-calculator.html', this)">Monster Calculator</button>
         </nav>
         <div class="gtranslate_wrapper"></div>
       </div>
@@ -392,6 +393,14 @@
           <div>
             <h3>Building Calculator</h3>
             <p>Calculate resource costs, speedups, and prerequisites for building upgrades.</p>
+          </div>
+          <span class="card-cta">Open Calculator →</span>
+        </div>
+
+        <div class="card" onclick="triggerTab(5)">
+          <div>
+            <h3>Monster Calculator</h3>
+            <p>Calculate monster kills from available stamina, reduction %, and guaranteed chest rewards.</p>
           </div>
           <span class="card-cta">Open Calculator →</span>
         </div>
