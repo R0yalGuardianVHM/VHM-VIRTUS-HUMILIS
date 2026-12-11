@@ -74,7 +74,7 @@
     }
 
     .hub-header-inner {
-      max-width: 1480px;
+      max-width: 1380px;
       margin: 0 auto;
       display: flex;
       flex-wrap: wrap;
@@ -204,7 +204,7 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
+      justify-content: safe center;
       text-align: center;
       padding: 28px 16px;
     }
@@ -251,10 +251,10 @@
 
     .tool-cards {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(min(295px, 100%), 1fr));
       gap: 14px;
       width: 100%;
-      max-width: 1380px;
+      max-width: 1220px;
     }
 
     .card {
@@ -349,7 +349,6 @@
           <button class="tab-btn" onclick="openTool('evony-monster-calculator.html', this)">Monster Calculator</button>
           <button class="tab-btn" onclick="openTool('Evonygearcalculator.html', this)">Gear Calculator</button>
         </nav>
-
         <div class="gtranslate_wrapper"></div>
       </div>
     </div>
@@ -361,7 +360,7 @@
     <section id="home-view">
       <img id="heroCrest" class="hero-crest" src="VHM-logo.png" alt="VHM Alliance Crest" />
       <h2 class="hero-title notranslate">[VHM] Virtus Humilis</h2>
-      <div class="hero-motto">Virtus Humilis &bull; Strength &amp; Precision</div>
+      <div class="hero-motto">Virtus Humilis • Strength &amp; Precision</div>
       <p class="hero-subtitle">
         Official alliance command hub for [VHM] Virtus Humilis. Choose a tool below or switch tabs anytime from the top bar.
       </p>
@@ -372,7 +371,7 @@
             <h3>March Calculator</h3>
             <p>Calculate march formations, troop ratios with precision.</p>
           </div>
-          <span class="card-cta">Open Calculator &rarr;</span>
+          <span class="card-cta">Open Calculator →</span>
         </div>
 
         <div class="card" onclick="triggerTab(2)">
@@ -380,7 +379,7 @@
             <h3>Protective Calculator</h3>
             <p>(under testing) Newmeta march style for attacking keeps</p>
           </div>
-          <span class="card-cta">Open Calculator &rarr;</span>
+          <span class="card-cta">Open Calculator →</span>
         </div>
 
         <div class="card" onclick="triggerTab(3)">
@@ -388,7 +387,7 @@
             <h3>Hive Planner</h3>
             <p>Plan keep placements, Chalons / Glory layouts, alliance buildings, and BF grids.</p>
           </div>
-          <span class="card-cta">Open Planner &rarr;</span>
+          <span class="card-cta">Open Planner →</span>
         </div>
 
         <div class="card" onclick="triggerTab(4)">
@@ -396,7 +395,7 @@
             <h3>Building Calculator</h3>
             <p>Calculate resource costs, speedups, and prerequisites for building upgrades.</p>
           </div>
-          <span class="card-cta">Open Calculator &rarr;</span>
+          <span class="card-cta">Open Calculator →</span>
         </div>
 
         <div class="card" onclick="triggerTab(5)">
@@ -404,15 +403,15 @@
             <h3>Monster Calculator</h3>
             <p>Calculate monster kills from available stamina, reduction %, and guaranteed chest rewards.</p>
           </div>
-          <span class="card-cta">Open Calculator &rarr;</span>
+          <span class="card-cta">Open Calculator →</span>
         </div>
 
         <div class="card" onclick="triggerTab(6)">
           <div>
             <h3>Gear Calculator</h3>
-            <p>Build custom gear loadouts, compare set bonuses, and calculate troop buffs and debuffs.</p>
+            <p>Calculate general equipment crafting costs, materials, and gear stats.</p>
           </div>
-          <span class="card-cta">Open Calculator &rarr;</span>
+          <span class="card-cta">Open Calculator →</span>
         </div>
       </div>
     </section>
