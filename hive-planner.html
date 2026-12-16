@@ -158,6 +158,13 @@
     }
     button.gold-btn:hover { background: linear-gradient(180deg, #e5c352, #b58c28); }
 
+    button.swap-btn {
+      background: rgba(14, 116, 144, 0.85);
+      border-color: rgba(56, 189, 248, 0.55);
+      color: #e0f2fe;
+    }
+    button.swap-btn:hover { background: rgba(8, 145, 178, 0.95); }
+
     button.danger-btn {
       background: rgba(127, 29, 29, 0.88);
       border-color: rgba(248, 113, 113, 0.45);
@@ -267,7 +274,17 @@
       background: rgba(212, 175, 55, 0.18);
       box-shadow: inset 0 0 0 1px var(--gold);
     }
-    .tool-btn.pan-btn { grid-column: 1 / -1; flex-direction: row; justify-content: space-between; align-items: center; }
+    .tool-btn.wide-btn {
+      grid-column: 1 / -1;
+      flex-direction: row;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .tool-btn.swap-tool.active {
+      border-color: #38bdf8;
+      background: rgba(56, 189, 248, 0.16);
+      box-shadow: inset 0 0 0 1px #38bdf8;
+    }
 
     .field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 8px; }
     .field label { font-size: 0.77rem; color: var(--muted); }
@@ -449,6 +466,7 @@
       touch-action: none;
     }
     .board-scroll.pan-mode.panning { cursor: grabbing; }
+    .board-scroll.swap-mode .building.type-keep { cursor: pointer; }
 
     .grid-frame {
       display: inline-grid;
@@ -575,6 +593,10 @@
     .building:active { cursor: grabbing; }
     .building.locked { cursor: pointer; touch-action: pan-x pan-y; }
     .building.selected { box-shadow: 0 0 0 3px #fde047, 0 0 14px rgba(250, 204, 21, 0.65); z-index: 5; }
+    .building.swap-source {
+      box-shadow: 0 0 0 3px #38bdf8, 0 0 18px rgba(56, 189, 248, 0.88) !important;
+      z-index: 5;
+    }
     .building.has-overhang {
       box-shadow: inset 0 0 0 1px rgba(248, 113, 113, 0.75);
     }
@@ -726,7 +748,7 @@
         <div>
           <div class="section-title">1. Placement &amp; Move Tool</div>
           <div class="tool-list" id="toolList">
-            <button class="tool-btn pan-btn" data-tool="pan">
+            <button class="tool-btn wide-btn" data-tool="pan">
               <span>✋ Pan / Move Around Grid</span>
               <small>Scroll zoomed map safely</small>
             </button>
@@ -736,6 +758,10 @@
             <button class="tool-btn" data-tool="mine">Alliance Mine<small>Alliance Bldg</small></button>
             <button class="tool-btn" data-tool="terrain">Blocked (1×1)<small>Node / Terrain</small></button>
             <button class="tool-btn" data-tool="select">Select / Drag<small>Edit &amp; Rearrange</small></button>
+            <button class="tool-btn wide-btn swap-tool" data-tool="swap">
+              <span>⇄ Swap Two Keeps</span>
+              <small>Tap 2 keeps to swap</small>
+            </button>
           </div>
         </div>
 
@@ -768,6 +794,14 @@
           </div>
         </div>
 
+        <div id="swapOptions" style="display:none;">
+          <div class="section-title">2. Swap Two Keeps</div>
+          <div id="swapStatusBox" style="font-size:0.79rem; color:var(--muted); line-height:1.45;">
+            Tap the <strong>first keep</strong> on the map, then tap the <strong>second keep</strong> to swap their places.
+          </div>
+          <button id="cancelSwapSelectionBtn" style="display:none; width:100%; margin-top:8px;">Clear 1st Keep Selection</button>
+        </div>
+
         <div id="bfCastleOptions" style="display:none;">
           <div class="section-title">BF Centre Castle (Optional)</div>
           <div style="display:flex; gap:8px;">
@@ -779,7 +813,7 @@
         <div class="inspector-box">
           <div class="section-title">Selected Item <span id="selectedCoords" class="notranslate" style="float:right; color:var(--muted);"></span></div>
           <div id="inspectorEmpty" style="font-size:0.79rem; color:var(--muted); line-height:1.4;">
-            Tap any keep or building to rename, resize, or delete it. Place keeps onto the <strong style="color:#fca5a5;">OUT</strong> ring to sit half-in / half-out of hive territory.
+            Tap any keep or building to rename, resize, swap, or delete it. Place keeps onto the <strong style="color:#fca5a5;">OUT</strong> ring to sit half-in / half-out of hive territory.
           </div>
           <div id="inspectorForm" style="display:none;">
             <div class="field">
@@ -799,8 +833,9 @@
                 <option value="Farm">Farm / Alt (Green)</option>
               </select>
             </div>
-            <div style="display:flex; gap:8px; margin-top:8px;">
+            <div style="display:flex; gap:6px; margin-top:8px; flex-wrap:wrap;">
               <button class="gold-btn" id="saveEditBtn" style="flex:1;">Update</button>
+              <button class="swap-btn" id="swapSelectedBtn" style="display:none;" title="Pick another keep to swap places with">⇄ Swap</button>
               <button class="danger-btn" id="deleteItemBtn">Delete</button>
             </div>
           </div>
@@ -945,6 +980,7 @@
       let state = loadState();
       let activeTool = 'keep2';
       let selectedId = null;
+      let swapFirstId = null;
       let dragState = null;
       let panState = null;
       let tapStart = null;
@@ -961,6 +997,9 @@
       const toolList = document.getElementById('toolList');
       const keepOptions = document.getElementById('keepOptions');
       const allianceBldgOptions = document.getElementById('allianceBldgOptions');
+      const swapOptions = document.getElementById('swapOptions');
+      const swapStatusBox = document.getElementById('swapStatusBox');
+      const cancelSwapSelectionBtn = document.getElementById('cancelSwapSelectionBtn');
       const bfCastleOptions = document.getElementById('bfCastleOptions');
       const memberNameInput = document.getElementById('memberNameInput');
       const memberRankSelect = document.getElementById('memberRankSelect');
@@ -975,6 +1014,7 @@
       const editRankWrap = document.getElementById('editRankWrap');
       const editRankSelect = document.getElementById('editRankSelect');
       const saveEditBtn = document.getElementById('saveEditBtn');
+      const swapSelectedBtn = document.getElementById('swapSelectedBtn');
       const deleteItemBtn = document.getElementById('deleteItemBtn');
 
       const boardScroll = document.getElementById('boardScroll');
@@ -993,7 +1033,7 @@
       function setStatus(msg) {
         statusMsg.textContent = msg;
         clearTimeout(setStatus._t);
-        setStatus._t = setTimeout(() => { statusMsg.textContent = ''; }, 3000);
+        setStatus._t = setTimeout(() => { statusMsg.textContent = ''; }, 3500);
       }
 
       function saveState() {
@@ -1020,6 +1060,32 @@
 
       function currentTab() { return state.tabs[state.activeTab]; }
       function uid() { return 'b_' + Math.random().toString(36).slice(2, 9); }
+
+      function setActiveTool(tool) {
+        activeTool = tool;
+        if (tool !== 'swap') swapFirstId = null;
+        toolList.querySelectorAll('.tool-btn').forEach(b => b.classList.toggle('active', b.dataset.tool === tool));
+        keepOptions.style.display = (tool === 'keep2' || tool === 'keep3') ? 'block' : 'none';
+        allianceBldgOptions.style.display = (tool === 'warehouse' || tool === 'mine') ? 'block' : 'none';
+        swapOptions.style.display = (tool === 'swap') ? 'block' : 'none';
+        boardScroll.classList.toggle('pan-mode', !isFullView && tool === 'pan');
+        boardScroll.classList.toggle('swap-mode', !isFullView && tool === 'swap');
+        ghost.style.display = 'none';
+        updateSwapPanel();
+      }
+
+      function updateSwapPanel() {
+        if (activeTool !== 'swap') return;
+        const firstKeep = swapFirstId ? currentTab().items.find(i => i.id === swapFirstId && i.type === 'keep') : null;
+        if (!firstKeep) {
+          swapFirstId = null;
+          swapStatusBox.innerHTML = 'Tap the <strong>first keep</strong> on the map, then tap the <strong>second keep</strong> to swap their places.';
+          cancelSwapSelectionBtn.style.display = 'none';
+        } else {
+          swapStatusBox.innerHTML = `First keep: <strong style="color:#38bdf8;">${firstKeep.name}</strong> (${firstKeep.size}×${firstKeep.size}). Now tap the <strong>second keep</strong> to swap with.`;
+          cancelSwapSelectionBtn.style.display = 'block';
+        }
+      }
 
       function getItemOverhang(item, tab) {
         const left = Math.max(0, 0 - item.x);
@@ -1082,6 +1148,7 @@
         isFullView = true;
         savedCellBeforeFullView = state.cellSize;
         selectedId = null;
+        swapFirstId = null;
         ghost.style.display = 'none';
         document.body.classList.add('fullview-active');
 
@@ -1116,7 +1183,7 @@
         render();
       }
 
-      function canPlace(x, y, size, ignoreId = null) {
+      function canPlace(x, y, size, ignoreIds = null) {
         const tab = currentTab();
         // Allow placement anywhere inside the hive territory OR overhanging 1 square into the outer ring
         if (
@@ -1126,8 +1193,9 @@
           y + size > tab.rows + OUTER_PAD
         ) return false;
 
+        const ignoreList = Array.isArray(ignoreIds) ? ignoreIds : (ignoreIds ? [ignoreIds] : []);
         for (const item of tab.items) {
-          if (item.id === ignoreId) continue;
+          if (ignoreList.includes(item.id)) continue;
           const overlap = !(
             x + size <= item.x || item.x + item.size <= x ||
             y + size <= item.y || item.y + item.size <= y
@@ -1135,6 +1203,45 @@
           if (overlap) return false;
         }
         return true;
+      }
+
+      function swapKeeps(idA, idB) {
+        const tab = currentTab();
+        const a = tab.items.find(i => i.id === idA);
+        const b = tab.items.find(i => i.id === idB);
+        if (!a || !b || a.type !== 'keep' || b.type !== 'keep' || a.id === b.id) return false;
+
+        if (a.size === b.size) {
+          const ax = a.x, ay = a.y;
+          a.x = b.x; a.y = b.y;
+          b.x = ax; b.y = ay;
+          setStatus(`Swapped "${a.name}" and "${b.name}".`);
+          return true;
+        }
+
+        // Different sizes (2x2 vs 3x3): check if physical footprints fit at each other's coordinates
+        const ignore = [a.id, b.id];
+        if (canPlace(b.x, b.y, a.size, ignore) && canPlace(a.x, a.y, b.size, ignore)) {
+          const ax = a.x, ay = a.y;
+          a.x = b.x; a.y = b.y;
+          b.x = ax; b.y = ay;
+          setStatus(`Swapped "${a.name}" (${a.size}×${a.size}) and "${b.name}" (${b.size}×${b.size}).`);
+          return true;
+        }
+
+        if (confirm(
+          `"${a.name}" (${a.size}×${a.size}) and "${b.name}" (${b.size}×${b.size}) have different sizes and the larger keep doesn't fit at the smaller spot without overlapping.\n\n` +
+          `Swap their player names & ranks only (keeping grid footprints in place)?`
+        )) {
+          const aName = a.name, aRank = a.rank;
+          a.name = b.name; a.rank = b.rank;
+          b.name = aName; b.rank = aRank;
+          setStatus(`Swapped names & ranks between "${b.name}" and "${a.name}".`);
+          return true;
+        }
+
+        setStatus('Swap cancelled — different sizes did not fit.');
+        return false;
       }
 
       function getToolFootprint() {
@@ -1158,6 +1265,7 @@
         document.documentElement.style.setProperty('--cell', cell + 'px');
         zoomSlider.value = Math.min(48, Math.max(14, cell));
         boardScroll.classList.toggle('pan-mode', !isFullView && activeTool === 'pan');
+        boardScroll.classList.toggle('swap-mode', !isFullView && activeTool === 'swap');
 
         tabsBar.querySelectorAll('.tab-btn').forEach(btn => {
           btn.classList.toggle('active', btn.dataset.tab === tabId);
@@ -1227,6 +1335,7 @@
           if (item.locked) el.classList.add('locked');
           if (oh.isOutside) el.classList.add('has-overhang');
           if (!isFullView && item.id === selectedId) el.classList.add('selected');
+          if (!isFullView && item.id === swapFirstId) el.classList.add('swap-source');
 
           el.style.left = ((item.x + OUTER_PAD) * cell) + 'px';
           el.style.top = ((item.y + OUTER_PAD) * cell) + 'px';
@@ -1326,6 +1435,7 @@
           }
         }
 
+        updateSwapPanel();
         renderInspector();
         if (!isFullView) saveState();
       }
@@ -1352,6 +1462,7 @@
         const isAlliance = item.type === 'warehouse' || item.type === 'mine';
         editSizeWrap.style.display = (isKeep || isAlliance) ? 'flex' : 'none';
         editRankWrap.style.display = isKeep ? 'flex' : 'none';
+        swapSelectedBtn.style.display = isKeep ? 'inline-block' : 'none';
 
         if (isKeep || isAlliance) {
           editSizeSelect.innerHTML = isKeep
@@ -1402,6 +1513,32 @@
 
         if (e.button === 1 || e.button === 2 || activeTool === 'pan') {
           startPan(e, item.id);
+          return;
+        }
+
+        // Swap Two Keeps Mode
+        if (activeTool === 'swap') {
+          if (item.type !== 'keep') {
+            setStatus('Only keeps can be swapped. Tap a keep.');
+            return;
+          }
+          if (!swapFirstId) {
+            swapFirstId = item.id;
+            selectedId = item.id;
+            setStatus(`Selected "${item.name}" — now tap the second keep to swap.`);
+            render();
+            return;
+          }
+          if (swapFirstId === item.id) {
+            swapFirstId = null;
+            setStatus('First keep cleared. Tap a keep to start swap.');
+            render();
+            return;
+          }
+          const swapped = swapKeeps(swapFirstId, item.id);
+          swapFirstId = null;
+          if (swapped) selectedId = item.id;
+          render();
           return;
         }
 
@@ -1520,6 +1657,14 @@
           const moved = Math.hypot(e.clientX - tapStart.x, e.clientY - tapStart.y);
           tapStart = null;
           if (moved <= 8) {
+            if (activeTool === 'swap') {
+              if (swapFirstId) {
+                swapFirstId = null;
+                setStatus('Swap selection cleared.');
+                render();
+              }
+              return;
+            }
             const size = getToolFootprint();
             if (size === 0) {
               selectedId = null;
@@ -1576,18 +1721,36 @@
         if (!btn) return;
         state.activeTab = btn.dataset.tab;
         selectedId = null;
+        swapFirstId = null;
         render();
       });
 
       toolList.addEventListener('click', (e) => {
         const btn = e.target.closest('.tool-btn');
         if (!btn) return;
-        activeTool = btn.dataset.tool;
-        toolList.querySelectorAll('.tool-btn').forEach(b => b.classList.toggle('active', b === btn));
-        keepOptions.style.display = (activeTool === 'keep2' || activeTool === 'keep3') ? 'block' : 'none';
-        allianceBldgOptions.style.display = (activeTool === 'warehouse' || activeTool === 'mine') ? 'block' : 'none';
-        boardScroll.classList.toggle('pan-mode', activeTool === 'pan');
-        ghost.style.display = 'none';
+        setActiveTool(btn.dataset.tool);
+        render();
+      });
+
+      cancelSwapSelectionBtn.addEventListener('click', () => {
+        swapFirstId = null;
+        setStatus('First keep selection cleared.');
+        render();
+      });
+
+      swapSelectedBtn.addEventListener('click', () => {
+        const tab = currentTab();
+        const item = tab.items.find(i => i.id === selectedId);
+        if (!item || item.type !== 'keep') return;
+        const keepCount = tab.items.filter(i => i.type === 'keep').length;
+        if (keepCount < 2) {
+          setStatus('Place at least 2 keeps on the map to swap.');
+          return;
+        }
+        setActiveTool('swap');
+        swapFirstId = item.id;
+        setStatus(`Selected "${item.name}" — now tap another keep to swap with.`);
+        render();
       });
 
       zoomSlider.addEventListener('input', () => setCellSize(parseInt(zoomSlider.value, 10), true));
@@ -1904,6 +2067,7 @@
           i.x + i.size <= cols + OUTER_PAD &&
           i.y + i.size <= rows + OUTER_PAD
         );
+        swapFirstId = null;
         setStatus(`BF territory set to ${cols}×${rows} (+1 outer ring).`);
         render();
       });
@@ -1949,6 +2113,7 @@
         const item = tab.items.find(i => i.id === selectedId);
         if (!item || item.locked) return;
         tab.items = tab.items.filter(i => i.id !== selectedId);
+        if (swapFirstId === selectedId) swapFirstId = null;
         selectedId = null;
         render();
       });
@@ -1970,6 +2135,7 @@
             skipped++;
           }
         }
+        swapFirstId = null;
         setStatus(skipped ? `Copied (${skipped} skipped due to overlap/size).` : 'Layout copied!');
         render();
       });
@@ -1978,6 +2144,7 @@
         if (!confirm('Reset all placed keeps and buildings on this tab?')) return;
         state.tabs[state.activeTab] = createDefaultTab(state.activeTab);
         selectedId = null;
+        swapFirstId = null;
         render();
       });
 
@@ -2009,6 +2176,7 @@
           if (!parsed.tabs || !parsed.tabs.lvl13) throw new Error();
           state = parsed;
           selectedId = null;
+          swapFirstId = null;
           setStatus('Layout imported!');
           render();
         } catch (e) {
