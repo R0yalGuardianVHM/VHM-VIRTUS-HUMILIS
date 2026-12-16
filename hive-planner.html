@@ -321,6 +321,40 @@
     .zoom-controls button { padding: 4px 9px; font-size: 0.8rem; }
     .zoom-controls input[type="range"] { width: 90px; }
 
+    /* Territory Legend Pill */
+    .territory-legend {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.74rem;
+      color: var(--muted);
+      padding: 4px 8px;
+      border-radius: 6px;
+      background: rgba(10, 10, 14, 0.75);
+      border: 1px solid rgba(212, 175, 55, 0.16);
+    }
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .legend-swatch-border {
+      width: 16px;
+      height: 12px;
+      border: 2px dashed #f59e0b;
+      border-radius: 2px;
+      display: inline-block;
+    }
+    .legend-swatch-outer {
+      width: 16px;
+      height: 12px;
+      border: 1px solid rgba(248, 113, 113, 0.55);
+      background: repeating-linear-gradient(45deg, rgba(239, 68, 68, 0.32), rgba(239, 68, 68, 0.32) 3px, rgba(16, 12, 15, 0.8) 3px, rgba(16, 12, 15, 0.8) 6px);
+      border-radius: 2px;
+      display: inline-block;
+    }
+
     /* Full View Bar (hidden outside fullview) */
     .fullview-bar {
       display: none;
@@ -358,6 +392,7 @@
     body.fullview-active .tabs-bar,
     body.fullview-active .sidebar,
     body.fullview-active .board-toolbar,
+    body.fullview-active .territory-legend,
     body.fullview-active .stats-bar,
     body.fullview-active .roster-strip {
       display: none !important;
@@ -465,20 +500,56 @@
       flex-shrink: 0;
     }
     .axis-y .axis-cell { width: 28px; height: var(--cell); }
+    .axis-cell.axis-outer {
+      color: #fca5a5;
+      background: rgba(127, 29, 29, 0.38);
+      font-size: clamp(7px, calc(var(--cell) * 0.27), 10px);
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
 
+    /* Outer Overhang Ring Canvas Surface */
     .grid-canvas {
       grid-column: 2;
       grid-row: 2;
       position: relative;
-      background-color: rgba(8, 9, 13, 0.92);
+      background-color: #110c0f;
       background-image:
-        linear-gradient(to right, rgba(212, 175, 55, 0.15) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(212, 175, 55, 0.15) 1px, transparent 1px);
-      background-size: var(--cell) var(--cell);
+        repeating-linear-gradient(
+          -45deg,
+          rgba(239, 68, 68, 0.08),
+          rgba(239, 68, 68, 0.08) 5px,
+          transparent 5px,
+          transparent 10px
+        ),
+        linear-gradient(to right, rgba(248, 113, 113, 0.22) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(248, 113, 113, 0.22) 1px, transparent 1px);
+      background-size: auto, var(--cell) var(--cell), var(--cell) var(--cell);
       touch-action: pan-x pan-y;
     }
     .board-scroll.pan-mode .grid-canvas {
       touch-action: none;
+    }
+
+    /* Inner Hive Territory Surface */
+    .hive-territory-zone {
+      position: absolute;
+      pointer-events: none;
+      z-index: 1;
+      background-color: rgba(8, 9, 13, 0.96);
+      background-image:
+        linear-gradient(to right, rgba(212, 175, 55, 0.16) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(212, 175, 55, 0.16) 1px, transparent 1px);
+      background-size: var(--cell) var(--cell);
+    }
+
+    /* Territory Boundary Line (drawn OVER buildings so half-in/half-out is unmistakably sliced) */
+    .hive-territory-border {
+      position: absolute;
+      pointer-events: none;
+      z-index: 6;
+      border: 2px dashed #f59e0b;
+      box-shadow: 0 0 12px rgba(245, 158, 11, 0.45), inset 0 0 10px rgba(245, 158, 11, 0.12);
     }
 
     /* Placed Buildings */
@@ -504,6 +575,32 @@
     .building:active { cursor: grabbing; }
     .building.locked { cursor: pointer; touch-action: pan-x pan-y; }
     .building.selected { box-shadow: 0 0 0 3px #fde047, 0 0 14px rgba(250, 204, 21, 0.65); z-index: 5; }
+    .building.has-overhang {
+      box-shadow: inset 0 0 0 1px rgba(248, 113, 113, 0.75);
+    }
+    .building.has-overhang.selected {
+      box-shadow: 0 0 0 3px #fde047, 0 0 14px rgba(250, 204, 21, 0.65);
+    }
+
+    /* Striped red overlay covering ONLY the tiles outside hive territory */
+    .overhang-strip {
+      position: absolute;
+      pointer-events: none;
+      z-index: 1;
+      background: repeating-linear-gradient(
+        45deg,
+        rgba(220, 38, 38, 0.5),
+        rgba(220, 38, 38, 0.5) 4px,
+        rgba(10, 10, 14, 0.55) 4px,
+        rgba(10, 10, 14, 0.55) 8px
+      );
+    }
+
+    .building .b-name,
+    .building .b-meta {
+      position: relative;
+      z-index: 2;
+    }
     .building .b-name {
       font-size: clamp(7px, calc(var(--cell) * 0.34), 13px);
       line-height: 1.1;
@@ -512,8 +609,12 @@
     }
     .building .b-meta {
       font-size: clamp(6px, calc(var(--cell) * 0.24), 10px);
-      opacity: 0.92;
-      font-weight: 500;
+      opacity: 0.94;
+      font-weight: 600;
+    }
+    .building .b-meta .out-tag {
+      color: #fecaca;
+      font-weight: 700;
     }
 
     .type-castle {
@@ -570,6 +671,9 @@
       border-color: var(--gold-bright);
       background: rgba(212, 175, 55, 0.22);
     }
+    .roster-chip.overhang-chip {
+      border-color: rgba(248, 113, 113, 0.55);
+    }
 
     @media (max-width: 920px) {
       body { padding: 10px; }
@@ -601,19 +705,19 @@
     <div class="tabs-bar" id="tabsBar">
       <button class="tab-btn active" data-tab="lvl13">
         <span class="tab-name">Standard Hive (Lv 1–3)</span>
-        <small>18×18 Grid • 2×2 Centre • 320 Tiles</small>
+        <small>18×18 Territory (+1 Outer Ring) • 2×2 Centre</small>
       </button>
       <button class="tab-btn" data-tab="lvl4">
         <span class="tab-name">Chalons / Glory (Lv 4)</span>
-        <small>20×20 Grid • 4×4 Centre • 384 Tiles</small>
+        <small>20×20 Territory (+1 Outer Ring) • 4×4 Centre</small>
       </button>
       <button class="tab-btn" data-tab="lvl5">
         <span class="tab-name">Upgraded Chalons / Glory (Lv 5)</span>
-        <small>22×22 Grid • 4×4 Centre • 468 Tiles</small>
+        <small>22×22 Territory (+1 Outer Ring) • 4×4 Centre</small>
       </button>
       <button class="tab-btn bf-tab" data-tab="bf">
         <span class="tab-name">BF Hive Plan (Custom)</span>
-        <small>Custom Grid Size • Free Layout</small>
+        <small>Custom Territory (+1 Outer Ring) • Free Layout</small>
       </button>
     </div>
 
@@ -675,7 +779,7 @@
         <div class="inspector-box">
           <div class="section-title">Selected Item <span id="selectedCoords" class="notranslate" style="float:right; color:var(--muted);"></span></div>
           <div id="inspectorEmpty" style="font-size:0.79rem; color:var(--muted); line-height:1.4;">
-            Tap any keep or building to rename, resize, or delete it. Drag keeps to move, or use <strong>Pan</strong> when zoomed in.
+            Tap any keep or building to rename, resize, or delete it. Place keeps onto the <strong style="color:#fca5a5;">OUT</strong> ring to sit half-in / half-out of hive territory.
           </div>
           <div id="inspectorForm" style="display:none;">
             <div class="field">
@@ -717,7 +821,7 @@
         <div class="board-toolbar">
           <div class="toolbar-group">
             <span class="dim-label" id="customDimControls" style="display:none;">
-              BF Grid:
+              BF Territory:
               <input type="number" id="gridCols" min="8" max="50" value="20" /> ×
               <input type="number" id="gridRows" min="8" max="50" value="20" />
               <button id="applyDimBtn">Apply</button>
@@ -748,12 +852,19 @@
           </div>
         </div>
 
+        <div class="territory-legend">
+          <span class="legend-item"><span class="legend-swatch-border"></span> Hive Territory Border</span>
+          <span class="legend-item"><span class="legend-swatch-outer"></span> +1 Outer Overhang Ring (Outside Territory / Half-In Half-Out Zone)</span>
+        </div>
+
         <div class="board-scroll" id="boardScroll">
           <div class="grid-frame notranslate">
             <div class="axis-corner"></div>
             <div class="axis-x" id="axisX"></div>
             <div class="axis-y" id="axisY"></div>
             <div class="grid-canvas" id="gridCanvas">
+              <div class="hive-territory-zone" id="hiveTerritoryZone"></div>
+              <div class="hive-territory-border" id="hiveTerritoryBorder"></div>
               <div class="ghost" id="ghost"></div>
             </div>
           </div>
@@ -796,6 +907,7 @@
       crestImg.src = logoCandidates[0];
 
       const STORAGE_KEY = 'vhm_hive_planner_v2';
+      const OUTER_PAD = 1; // 1 extra grid square around all 4 sides of the hive territory
 
       const TAB_PRESETS = {
         lvl13: { cols: 18, rows: 18, lockedGrid: true, label: 'Standard Hive (Lv 1–3)', castle: { x: 8, y: 8, size: 2, name: 'Centre Castle' } },
@@ -870,6 +982,8 @@
       const axisX = document.getElementById('axisX');
       const axisY = document.getElementById('axisY');
       const gridCanvas = document.getElementById('gridCanvas');
+      const hiveTerritoryZone = document.getElementById('hiveTerritoryZone');
+      const hiveTerritoryBorder = document.getElementById('hiveTerritoryBorder');
       const ghost = document.getElementById('ghost');
       const statsGroup = document.getElementById('statsGroup');
       const rosterStrip = document.getElementById('rosterStrip');
@@ -907,10 +1021,33 @@
       function currentTab() { return state.tabs[state.activeTab]; }
       function uid() { return 'b_' + Math.random().toString(36).slice(2, 9); }
 
+      function getItemOverhang(item, tab) {
+        const left = Math.max(0, 0 - item.x);
+        const top = Math.max(0, 0 - item.y);
+        const right = Math.max(0, (item.x + item.size) - tab.cols);
+        const bottom = Math.max(0, (item.y + item.size) - tab.rows);
+        const isOutside = left > 0 || top > 0 || right > 0 || bottom > 0;
+        const insideW = Math.max(0, Math.min(tab.cols, item.x + item.size) - Math.max(0, item.x));
+        const insideH = Math.max(0, Math.min(tab.rows, item.y + item.size) - Math.max(0, item.y));
+        const insideTiles = insideW * insideH;
+        const totalTiles = item.size * item.size;
+        return {
+          left, top, right, bottom,
+          isOutside,
+          insideTiles,
+          outsideTiles: totalTiles - insideTiles
+        };
+      }
+
+      function formatAxisCoord(val, max) {
+        if (val < 0 || val >= max) return 'OUT';
+        return String(val + 1);
+      }
+
       function computeFitCellSize() {
         const tab = currentTab();
         const availW = Math.max(240, boardScroll.clientWidth - 36);
-        return Math.max(14, Math.min(36, Math.floor(availW / tab.cols)));
+        return Math.max(14, Math.min(36, Math.floor(availW / (tab.cols + OUTER_PAD * 2))));
       }
 
       function computeFullViewCellSize() {
@@ -918,7 +1055,10 @@
         const barH = document.getElementById('fullViewBar').offsetHeight || 48;
         const availW = Math.max(200, window.innerWidth - 28 - 28);
         const availH = Math.max(200, window.innerHeight - barH - 22 - 36);
-        return Math.max(10, Math.min(64, Math.floor(Math.min(availW / tab.cols, availH / tab.rows))));
+        return Math.max(10, Math.min(64, Math.floor(Math.min(
+          availW / (tab.cols + OUTER_PAD * 2),
+          availH / (tab.rows + OUTER_PAD * 2)
+        ))));
       }
 
       function setCellSize(newSize, keepCenter = true) {
@@ -947,7 +1087,7 @@
 
         const tab = currentTab();
         const preset = TAB_PRESETS[state.activeTab];
-        fullViewTitle.textContent = `[VHM] ${preset.label} • ${tab.cols}×${tab.rows}`;
+        fullViewTitle.textContent = `[VHM] ${preset.label} • ${tab.cols}×${tab.rows} (+1 Outer Ring)`;
 
         if (document.documentElement.requestFullscreen) {
           document.documentElement.requestFullscreen()
@@ -978,7 +1118,14 @@
 
       function canPlace(x, y, size, ignoreId = null) {
         const tab = currentTab();
-        if (x < 0 || y < 0 || x + size > tab.cols || y + size > tab.rows) return false;
+        // Allow placement anywhere inside the hive territory OR overhanging 1 square into the outer ring
+        if (
+          x < -OUTER_PAD ||
+          y < -OUTER_PAD ||
+          x + size > tab.cols + OUTER_PAD ||
+          y + size > tab.rows + OUTER_PAD
+        ) return false;
+
         for (const item of tab.items) {
           if (item.id === ignoreId) continue;
           const overlap = !(
@@ -1005,6 +1152,9 @@
         if (!state.cellSize) state.cellSize = computeFitCellSize();
         const cell = isFullView ? computeFullViewCellSize() : state.cellSize;
 
+        const totalCols = tab.cols + OUTER_PAD * 2;
+        const totalRows = tab.rows + OUTER_PAD * 2;
+
         document.documentElement.style.setProperty('--cell', cell + 'px');
         zoomSlider.value = Math.min(48, Math.max(14, cell));
         boardScroll.classList.toggle('pan-mode', !isFullView && activeTool === 'pan');
@@ -1016,7 +1166,7 @@
         if (preset.lockedGrid) {
           customDimControls.style.display = 'none';
           fixedDimLabel.style.display = 'inline';
-          fixedDimLabel.textContent = `${tab.cols}×${tab.rows} Grid • Centre ${preset.castle.size}×${preset.castle.size}`;
+          fixedDimLabel.textContent = `${tab.cols}×${tab.rows} Territory (+1 Ring) • Centre ${preset.castle.size}×${preset.castle.size}`;
           bfCastleOptions.style.display = 'none';
         } else {
           customDimControls.style.display = 'flex';
@@ -1026,31 +1176,47 @@
           bfCastleOptions.style.display = 'block';
         }
 
-        gridCanvas.style.width = (tab.cols * cell) + 'px';
-        gridCanvas.style.height = (tab.rows * cell) + 'px';
+        gridCanvas.style.width = (totalCols * cell) + 'px';
+        gridCanvas.style.height = (totalRows * cell) + 'px';
+
+        // Inner Hive Territory surface & border
+        hiveTerritoryZone.style.left = (OUTER_PAD * cell) + 'px';
+        hiveTerritoryZone.style.top = (OUTER_PAD * cell) + 'px';
+        hiveTerritoryZone.style.width = (tab.cols * cell) + 'px';
+        hiveTerritoryZone.style.height = (tab.rows * cell) + 'px';
+
+        hiveTerritoryBorder.style.left = (OUTER_PAD * cell) + 'px';
+        hiveTerritoryBorder.style.top = (OUTER_PAD * cell) + 'px';
+        hiveTerritoryBorder.style.width = (tab.cols * cell) + 'px';
+        hiveTerritoryBorder.style.height = (tab.rows * cell) + 'px';
 
         axisX.innerHTML = '';
-        for (let c = 1; c <= tab.cols; c++) {
+        for (let x = -OUTER_PAD; x < tab.cols + OUTER_PAD; x++) {
           const d = document.createElement('div');
-          d.className = 'axis-cell';
-          d.textContent = c;
+          const isOuter = x < 0 || x >= tab.cols;
+          d.className = 'axis-cell' + (isOuter ? ' axis-outer' : '');
+          d.textContent = isOuter ? 'OUT' : (x + 1);
           axisX.appendChild(d);
         }
         axisY.innerHTML = '';
-        for (let r = 1; r <= tab.rows; r++) {
+        for (let y = -OUTER_PAD; y < tab.rows + OUTER_PAD; y++) {
           const d = document.createElement('div');
-          d.className = 'axis-cell';
-          d.textContent = r;
+          const isOuter = y < 0 || y >= tab.rows;
+          d.className = 'axis-cell' + (isOuter ? ' axis-outer' : '');
+          d.textContent = isOuter ? 'OUT' : (y + 1);
           axisY.appendChild(d);
         }
 
         gridCanvas.querySelectorAll('.building').forEach(el => el.remove());
 
-        let keeps2 = 0, keeps3 = 0, warehouses = 0, mines = 0, usedTiles = 0;
+        let keeps2 = 0, keeps3 = 0, warehouses = 0, mines = 0, usedTerritoryTiles = 0, overhangCount = 0;
         const rosterItems = [];
 
         for (const item of tab.items) {
-          usedTiles += item.size * item.size;
+          const oh = getItemOverhang(item, tab);
+          usedTerritoryTiles += oh.insideTiles;
+          if (oh.isOutside && item.type !== 'terrain') overhangCount++;
+
           if (item.type === 'keep') { item.size === 2 ? keeps2++ : keeps3++; rosterItems.push(item); }
           if (item.type === 'warehouse') { warehouses++; rosterItems.push(item); }
           if (item.type === 'mine') { mines++; rosterItems.push(item); }
@@ -1059,14 +1225,50 @@
           el.className = `building type-${item.type}`;
           if (item.type === 'keep') el.classList.add(`rank-${item.rank || 'Member'}`);
           if (item.locked) el.classList.add('locked');
+          if (oh.isOutside) el.classList.add('has-overhang');
           if (!isFullView && item.id === selectedId) el.classList.add('selected');
 
-          el.style.left = (item.x * cell) + 'px';
-          el.style.top = (item.y * cell) + 'px';
+          el.style.left = ((item.x + OUTER_PAD) * cell) + 'px';
+          el.style.top = ((item.y + OUTER_PAD) * cell) + 'px';
           el.style.width = (item.size * cell) + 'px';
           el.style.height = (item.size * cell) + 'px';
           el.dataset.id = item.id;
-          el.title = `${item.name || item.type} (${item.size}×${item.size}) at (${item.x + 1}, ${item.y + 1})`;
+          el.title = `${item.name || item.type} (${item.size}×${item.size}) at (${formatAxisCoord(item.x, tab.cols)}, ${formatAxisCoord(item.y, tab.rows)})` +
+            (oh.isOutside ? ' — Half outside hive territory' : '');
+
+          // Highlight ONLY the overhanging tiles outside the hive territory
+          if (oh.isOutside) {
+            if (oh.top > 0) {
+              const s = document.createElement('div');
+              s.className = 'overhang-strip';
+              s.style.left = '0'; s.style.top = '0';
+              s.style.width = '100%'; s.style.height = (oh.top * cell) + 'px';
+              el.appendChild(s);
+            }
+            if (oh.bottom > 0) {
+              const s = document.createElement('div');
+              s.className = 'overhang-strip';
+              s.style.left = '0'; s.style.bottom = '0';
+              s.style.width = '100%'; s.style.height = (oh.bottom * cell) + 'px';
+              el.appendChild(s);
+            }
+            if (oh.left > 0) {
+              const s = document.createElement('div');
+              s.className = 'overhang-strip';
+              s.style.left = '0'; s.style.top = (oh.top * cell) + 'px';
+              s.style.width = (oh.left * cell) + 'px';
+              s.style.height = ((item.size - oh.top - oh.bottom) * cell) + 'px';
+              el.appendChild(s);
+            }
+            if (oh.right > 0) {
+              const s = document.createElement('div');
+              s.className = 'overhang-strip';
+              s.style.right = '0'; s.style.top = (oh.top * cell) + 'px';
+              s.style.width = (oh.right * cell) + 'px';
+              s.style.height = ((item.size - oh.top - oh.bottom) * cell) + 'px';
+              el.appendChild(s);
+            }
+          }
 
           if (item.type !== 'terrain') {
             const nameEl = document.createElement('div');
@@ -1075,6 +1277,12 @@
             const metaEl = document.createElement('div');
             metaEl.className = 'b-meta';
             metaEl.textContent = `${item.size}×${item.size}` + (item.type === 'keep' ? ` • ${item.rank}` : '');
+            if (oh.isOutside) {
+              const outTag = document.createElement('span');
+              outTag.className = 'out-tag';
+              outTag.textContent = oh.insideTiles > 0 ? ' • ½ OUT' : ' • OUT';
+              metaEl.appendChild(outTag);
+            }
             el.appendChild(nameEl);
             el.appendChild(metaEl);
           }
@@ -1083,12 +1291,13 @@
           gridCanvas.appendChild(el);
         }
 
-        const totalTiles = tab.cols * tab.rows;
+        const totalTerritoryTiles = tab.cols * tab.rows;
         statsGroup.innerHTML = `
           <span><strong>Keeps:</strong> ${keeps2 + keeps3} (${keeps2}×2×2, ${keeps3}×3×3)</span>
           <span><strong>Warehouse:</strong> ${warehouses}</span>
           <span><strong>Mine:</strong> ${mines}</span>
-          <span><strong>Free:</strong> ${totalTiles - usedTiles} / ${totalTiles}</span>
+          <span><strong>Overhang (½ Out):</strong> ${overhangCount}</span>
+          <span><strong>Territory Free:</strong> ${totalTerritoryTiles - usedTerritoryTiles} / ${totalTerritoryTiles}</span>
         `;
 
         rosterStrip.innerHTML = '';
@@ -1100,15 +1309,16 @@
           rosterStrip.appendChild(label);
 
           for (const r of rosterItems) {
+            const oh = getItemOverhang(r, tab);
             const chip = document.createElement('button');
-            chip.className = 'roster-chip' + (r.id === selectedId ? ' active' : '');
-            chip.textContent = `${r.name} (${r.size}×${r.size})`;
+            chip.className = 'roster-chip' + (r.id === selectedId ? ' active' : '') + (oh.isOutside ? ' overhang-chip' : '');
+            chip.textContent = `${r.name} (${r.size}×${r.size})` + (oh.isOutside ? ' • ½ Out' : '');
             chip.addEventListener('click', () => {
               selectedId = r.id;
               render();
               boardScroll.scrollTo({
-                left: Math.max(0, r.x * cell - boardScroll.clientWidth / 2 + (r.size * cell) / 2),
-                top: Math.max(0, r.y * cell - boardScroll.clientHeight / 2 + (r.size * cell) / 2),
+                left: Math.max(0, (r.x + OUTER_PAD) * cell - boardScroll.clientWidth / 2 + (r.size * cell) / 2),
+                top: Math.max(0, (r.y + OUTER_PAD) * cell - boardScroll.clientHeight / 2 + (r.size * cell) / 2),
                 behavior: 'smooth'
               });
             });
@@ -1121,16 +1331,19 @@
       }
 
       function renderInspector() {
-        const item = currentTab().items.find(i => i.id === selectedId);
+        const tab = currentTab();
+        const item = tab.items.find(i => i.id === selectedId);
         if (!item) {
           inspectorEmpty.style.display = 'block';
           inspectorForm.style.display = 'none';
           selectedCoords.textContent = '';
           return;
         }
+        const oh = getItemOverhang(item, tab);
         inspectorEmpty.style.display = 'none';
         inspectorForm.style.display = 'block';
-        selectedCoords.textContent = `(${item.x + 1}, ${item.y + 1})`;
+        selectedCoords.textContent = `(${formatAxisCoord(item.x, tab.cols)}, ${formatAxisCoord(item.y, tab.rows)})` +
+          (oh.isOutside ? ' • ½ OUT' : '');
 
         editNameInput.value = item.name || '';
         editNameInput.disabled = item.type === 'terrain';
@@ -1155,16 +1368,16 @@
         const rect = gridCanvas.getBoundingClientRect();
         const cell = isFullView ? computeFullViewCellSize() : state.cellSize;
         return {
-          x: Math.floor((clientX - rect.left) / cell),
-          y: Math.floor((clientY - rect.top) / cell)
+          x: Math.floor((clientX - rect.left) / cell) - OUTER_PAD,
+          y: Math.floor((clientY - rect.top) / cell) - OUTER_PAD
         };
       }
 
       function showGhost(x, y, size, valid) {
         const cell = state.cellSize;
         ghost.style.display = 'block';
-        ghost.style.left = (x * cell) + 'px';
-        ghost.style.top = (y * cell) + 'px';
+        ghost.style.left = ((x + OUTER_PAD) * cell) + 'px';
+        ghost.style.top = ((y + OUTER_PAD) * cell) + 'px';
         ghost.style.width = (size * cell) + 'px';
         ghost.style.height = (size * cell) + 'px';
         ghost.classList.toggle('invalid', !valid);
@@ -1249,8 +1462,11 @@
         if (isFullView || panState) return;
         const { x, y } = getGridCoords(e.clientX, e.clientY);
         const tab = currentTab();
-        coordsReadout.textContent = (x >= 0 && y >= 0 && x < tab.cols && y < tab.rows)
-          ? `Cursor: (${x + 1}, ${y + 1})`
+        const inBounds = x >= -OUTER_PAD && y >= -OUTER_PAD && x < tab.cols + OUTER_PAD && y < tab.rows + OUTER_PAD;
+        const inOuterRing = inBounds && (x < 0 || y < 0 || x >= tab.cols || y >= tab.rows);
+
+        coordsReadout.textContent = inBounds
+          ? `Cursor: (${formatAxisCoord(x, tab.cols)}, ${formatAxisCoord(y, tab.rows)})${inOuterRing ? ' • Outer Ring' : ''}`
           : 'Cursor: (–, –)';
 
         if (dragState) {
@@ -1266,7 +1482,7 @@
 
         if (e.pointerType === 'mouse') {
           const size = getToolFootprint();
-          if (size > 0 && x >= 0 && y >= 0 && x < tab.cols && y < tab.rows) {
+          if (size > 0 && inBounds) {
             showGhost(x, y, size, canPlace(x, y, size));
           } else {
             ghost.style.display = 'none';
@@ -1292,7 +1508,7 @@
             item.x = dragState.targetX;
             item.y = dragState.targetY;
           } else if (!dragState.valid) {
-            setStatus('Cannot drop there — space is occupied.');
+            setStatus('Cannot drop there — space is occupied or beyond outer ring.');
           }
           dragState = null;
           ghost.style.display = 'none';
@@ -1312,7 +1528,7 @@
             }
             const { x, y } = getGridCoords(e.clientX, e.clientY);
             if (!canPlace(x, y, size)) {
-              setStatus('Space is blocked or out of bounds.');
+              setStatus('Space is blocked or beyond the outer overhang ring.');
               return;
             }
             const tab = currentTab();
@@ -1419,17 +1635,36 @@
         return lines;
       }
 
+      function drawHatchedRect(ctx, rx, ry, rw, rh, strokeColor, spacing = 10, lineWidth = 2) {
+        if (rw <= 0 || rh <= 0) return;
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(rx, ry, rw, rh);
+        ctx.clip();
+        ctx.strokeStyle = strokeColor;
+        ctx.lineWidth = lineWidth;
+        for (let d = -rh; d < rw + rh; d += spacing) {
+          ctx.beginPath();
+          ctx.moveTo(rx + d, ry);
+          ctx.lineTo(rx + d - rh, ry + rh);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
       function downloadFullMapPng() {
         const tab = currentTab();
         const preset = TAB_PRESETS[state.activeTab];
         const cell = 56;
         const pad = 24;
         const headerH = 54;
-        const axisW = 34;
+        const axisW = 38;
         const axisH = 26;
 
-        const gridW = tab.cols * cell;
-        const gridH = tab.rows * cell;
+        const totalCols = tab.cols + OUTER_PAD * 2;
+        const totalRows = tab.rows + OUTER_PAD * 2;
+        const gridW = totalCols * cell;
+        const gridH = totalRows * cell;
         const totalW = pad * 2 + axisW + gridW;
         const totalH = pad * 2 + headerH + axisH + gridH;
 
@@ -1450,10 +1685,10 @@
         ctx.strokeRect(pad, pad, totalW - pad * 2, headerH - 10);
 
         ctx.fillStyle = '#f3d27a';
-        ctx.font = 'bold 20px Cinzel, Georgia, serif';
+        ctx.font = 'bold 19px Cinzel, Georgia, serif';
         ctx.textAlign = 'left';
         ctx.textBaseline = 'middle';
-        ctx.fillText(`[VHM] VIRTUS HUMILIS — ${preset.label.toUpperCase()} (${tab.cols}×${tab.rows})`, pad + 16, pad + (headerH - 10) / 2);
+        ctx.fillText(`[VHM] VIRTUS HUMILIS — ${preset.label.toUpperCase()} (${tab.cols}×${tab.rows} +1 OUTER RING)`, pad + 16, pad + (headerH - 10) / 2);
 
         const ox = pad + axisW;
         const oy = pad + headerH + axisH;
@@ -1463,40 +1698,86 @@
         ctx.fillRect(pad, pad + headerH, axisW + gridW, axisH);
         ctx.fillRect(pad, oy, axisW, gridH);
 
-        // Grid surface
-        ctx.fillStyle = '#0b0c12';
+        // Outer ring grid surface
+        ctx.fillStyle = '#130c0f';
         ctx.fillRect(ox, oy, gridW, gridH);
+        drawHatchedRect(ctx, ox, oy, gridW, gridH, 'rgba(239, 68, 68, 0.14)', 12, 2);
 
-        // Grid lines
-        ctx.strokeStyle = 'rgba(212, 175, 55, 0.22)';
+        // Inner Hive Territory surface
+        const tx = ox + OUTER_PAD * cell;
+        const ty = oy + OUTER_PAD * cell;
+        const tw = tab.cols * cell;
+        const th = tab.rows * cell;
+        ctx.fillStyle = '#0b0c12';
+        ctx.fillRect(tx, ty, tw, th);
+
+        // Outer grid lines
+        ctx.strokeStyle = 'rgba(248, 113, 113, 0.25)';
         ctx.lineWidth = 1;
-        for (let c = 0; c <= tab.cols; c++) {
+        for (let c = 0; c <= totalCols; c++) {
           ctx.beginPath();
           ctx.moveTo(ox + c * cell + 0.5, oy);
           ctx.lineTo(ox + c * cell + 0.5, oy + gridH);
           ctx.stroke();
         }
-        for (let r = 0; r <= tab.rows; r++) {
+        for (let r = 0; r <= totalRows; r++) {
           ctx.beginPath();
           ctx.moveTo(ox, oy + r * cell + 0.5);
           ctx.lineTo(ox + gridW, oy + r * cell + 0.5);
           ctx.stroke();
         }
 
+        // Inner territory gold grid lines
+        ctx.strokeStyle = 'rgba(212, 175, 55, 0.22)';
+        for (let c = 0; c <= tab.cols; c++) {
+          ctx.beginPath();
+          ctx.moveTo(tx + c * cell + 0.5, ty);
+          ctx.lineTo(tx + c * cell + 0.5, ty + th);
+          ctx.stroke();
+        }
+        for (let r = 0; r <= tab.rows; r++) {
+          ctx.beginPath();
+          ctx.moveTo(tx, ty + r * cell + 0.5);
+          ctx.lineTo(tx + tw, ty + r * cell + 0.5);
+          ctx.stroke();
+        }
+
         // Axis labels
-        ctx.fillStyle = 'rgba(212, 175, 55, 0.85)';
-        ctx.font = 'bold 12px monospace';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        for (let c = 1; c <= tab.cols; c++) {
-          ctx.fillText(String(c), ox + (c - 0.5) * cell, pad + headerH + axisH / 2);
+        for (let i = 0; i < totalCols; i++) {
+          const lx = i - OUTER_PAD;
+          const isOuter = lx < 0 || lx >= tab.cols;
+          if (isOuter) {
+            ctx.fillStyle = 'rgba(127, 29, 29, 0.45)';
+            ctx.fillRect(ox + i * cell, pad + headerH, cell, axisH);
+            ctx.fillStyle = '#fca5a5';
+            ctx.font = 'bold 10px monospace';
+            ctx.fillText('OUT', ox + (i + 0.5) * cell, pad + headerH + axisH / 2);
+          } else {
+            ctx.fillStyle = 'rgba(212, 175, 55, 0.85)';
+            ctx.font = 'bold 12px monospace';
+            ctx.fillText(String(lx + 1), ox + (i + 0.5) * cell, pad + headerH + axisH / 2);
+          }
         }
-        for (let r = 1; r <= tab.rows; r++) {
-          ctx.fillText(String(r), pad + axisW / 2, oy + (r - 0.5) * cell);
+        for (let j = 0; j < totalRows; j++) {
+          const ly = j - OUTER_PAD;
+          const isOuter = ly < 0 || ly >= tab.rows;
+          if (isOuter) {
+            ctx.fillStyle = 'rgba(127, 29, 29, 0.45)';
+            ctx.fillRect(pad, oy + j * cell, axisW, cell);
+            ctx.fillStyle = '#fca5a5';
+            ctx.font = 'bold 10px monospace';
+            ctx.fillText('OUT', pad + axisW / 2, oy + (j + 0.5) * cell);
+          } else {
+            ctx.fillStyle = 'rgba(212, 175, 55, 0.85)';
+            ctx.font = 'bold 12px monospace';
+            ctx.fillText(String(ly + 1), pad + axisW / 2, oy + (j + 0.5) * cell);
+          }
         }
 
         // Grid outer border
-        ctx.strokeStyle = 'rgba(212, 175, 55, 0.6)';
+        ctx.strokeStyle = 'rgba(248, 113, 113, 0.45)';
         ctx.lineWidth = 2;
         ctx.strokeRect(ox, oy, gridW, gridH);
 
@@ -1509,10 +1790,11 @@
 
         // Buildings
         for (const item of tab.items) {
-          const bx = ox + item.x * cell + 2;
-          const by = oy + item.y * cell + 2;
+          const bx = ox + (item.x + OUTER_PAD) * cell + 2;
+          const by = oy + (item.y + OUTER_PAD) * cell + 2;
           const bw = item.size * cell - 4;
           const bh = item.size * cell - 4;
+          const oh = getItemOverhang(item, tab);
 
           let fill = '#27272a', border = '#71717a', textColor = '#ffffff';
           if (item.type === 'castle') {
@@ -1533,24 +1815,36 @@
 
           ctx.fillStyle = fill;
           ctx.fillRect(bx, by, bw, bh);
+
+          // Overhang striped overlay over outside portion only
+          if (oh.isOutside) {
+            const drawOverhangClip = (rx, ry, rw, rh) => {
+              if (rw <= 0 || rh <= 0) return;
+              ctx.fillStyle = 'rgba(153, 27, 27, 0.42)';
+              ctx.fillRect(rx, ry, rw, rh);
+              drawHatchedRect(ctx, rx, ry, rw, rh, 'rgba(254, 202, 202, 0.35)', 10, 2);
+            };
+            if (oh.top > 0) drawOverhangClip(bx, by, bw, oh.top * cell - 2);
+            if (oh.bottom > 0) drawOverhangClip(bx, by + bh - (oh.bottom * cell - 2), bw, oh.bottom * cell - 2);
+            if (oh.left > 0) {
+              const topOff = oh.top > 0 ? oh.top * cell - 2 : 0;
+              const botOff = oh.bottom > 0 ? oh.bottom * cell - 2 : 0;
+              drawOverhangClip(bx, by + topOff, oh.left * cell - 2, bh - topOff - botOff);
+            }
+            if (oh.right > 0) {
+              const topOff = oh.top > 0 ? oh.top * cell - 2 : 0;
+              const botOff = oh.bottom > 0 ? oh.bottom * cell - 2 : 0;
+              const w = oh.right * cell - 2;
+              drawOverhangClip(bx + bw - w, by + topOff, w, bh - topOff - botOff);
+            }
+          }
+
           ctx.strokeStyle = border;
           ctx.lineWidth = 2;
           ctx.strokeRect(bx, by, bw, bh);
 
           if (item.type === 'terrain') {
-            ctx.save();
-            ctx.beginPath();
-            ctx.rect(bx, by, bw, bh);
-            ctx.clip();
-            ctx.strokeStyle = '#52525b';
-            ctx.lineWidth = 3;
-            for (let d = -bh; d < bw + bh; d += 12) {
-              ctx.beginPath();
-              ctx.moveTo(bx + d, by);
-              ctx.lineTo(bx + d - bh, by + bh);
-              ctx.stroke();
-            }
-            ctx.restore();
+            drawHatchedRect(ctx, bx, by, bw, bh, '#52525b', 12, 3);
             continue;
           }
 
@@ -1561,21 +1855,31 @@
           ctx.font = `bold ${nameFontSize}px Inter, system-ui, sans-serif`;
 
           const lines = wrapCanvasText(ctx, item.name || item.type, bw - 10);
-          const metaText = `${item.size}×${item.size}` + (item.type === 'keep' ? ` • ${item.rank}` : '');
+          const metaText = `${item.size}×${item.size}` +
+            (item.type === 'keep' ? ` • ${item.rank}` : '') +
+            (oh.isOutside ? (oh.insideTiles > 0 ? ' • ½ OUT' : ' • OUT') : '');
           const lineH = nameFontSize + 3;
           const totalTextH = lines.length * lineH + 14;
-          let ty = by + bh / 2 - totalTextH / 2 + lineH / 2;
+          let textY = by + bh / 2 - totalTextH / 2 + lineH / 2;
 
           for (const ln of lines) {
-            ctx.fillText(ln, bx + bw / 2, ty);
-            ty += lineH;
+            ctx.fillText(ln, bx + bw / 2, textY);
+            textY += lineH;
           }
 
-          ctx.globalAlpha = 0.88;
+          ctx.globalAlpha = 0.92;
           ctx.font = `600 ${Math.max(10, Math.min(13, nameFontSize - 3))}px Inter, system-ui, sans-serif`;
-          ctx.fillText(metaText, bx + bw / 2, ty + 2);
+          ctx.fillText(metaText, bx + bw / 2, textY + 2);
           ctx.globalAlpha = 1;
         }
+
+        // Draw Hive Territory dashed gold boundary ON TOP of buildings so half-in/half-out is visibly sliced
+        ctx.save();
+        ctx.strokeStyle = '#f59e0b';
+        ctx.lineWidth = 3;
+        ctx.setLineDash([10, 6]);
+        ctx.strokeRect(tx, ty, tw, th);
+        ctx.restore();
 
         const link = document.createElement('a');
         link.download = `vhm-hive-${state.activeTab}.png`;
@@ -1594,8 +1898,13 @@
         const tab = currentTab();
         tab.cols = cols;
         tab.rows = rows;
-        tab.items = tab.items.filter(i => i.x + i.size <= cols && i.y + i.size <= rows);
-        setStatus(`BF grid set to ${cols}×${rows}.`);
+        tab.items = tab.items.filter(i =>
+          i.x >= -OUTER_PAD &&
+          i.y >= -OUTER_PAD &&
+          i.x + i.size <= cols + OUTER_PAD &&
+          i.y + i.size <= rows + OUTER_PAD
+        );
+        setStatus(`BF territory set to ${cols}×${rows} (+1 outer ring).`);
         render();
       });
 
