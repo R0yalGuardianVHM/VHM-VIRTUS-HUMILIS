@@ -720,6 +720,7 @@
         <button class="gold-btn" id="shareBtn">Copy Share Link</button>
         <button id="exportBtn">Export JSON</button>
         <button id="importBtn">Import JSON</button>
+        <input type="file" id="importFileInput" accept=".json,application/json" style="display:none;" />
         <div class="gtranslate_wrapper"></div>
       </div>
     </header>
@@ -2168,20 +2169,38 @@
         a.click();
       });
 
+      const importFileInput = document.getElementById('importFileInput');
+
       document.getElementById('importBtn').addEventListener('click', () => {
-        const raw = prompt('Paste exported JSON layout here:');
-        if (!raw) return;
-        try {
-          const parsed = JSON.parse(raw);
-          if (!parsed.tabs || !parsed.tabs.lvl13) throw new Error();
-          state = parsed;
-          selectedId = null;
-          swapFirstId = null;
-          setStatus('Layout imported!');
-          render();
-        } catch (e) {
-          alert('Invalid JSON layout data.');
-        }
+        importFileInput.value = '';
+        importFileInput.click();
+      });
+
+      importFileInput.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(reader.result);
+            if (!parsed || !parsed.tabs || !parsed.tabs.lvl13) {
+              throw new Error('Invalid layout structure');
+            }
+            if (!TAB_PRESETS[parsed.activeTab]) parsed.activeTab = 'lvl13';
+            state = parsed;
+            selectedId = null;
+            swapFirstId = null;
+            setStatus('Layout imported!');
+            render();
+          } catch (err) {
+            alert('Invalid JSON layout file.');
+          }
+        };
+        reader.onerror = () => {
+          alert('Could not read the selected file.');
+        };
+        reader.readAsText(file);
       });
 
       render();
