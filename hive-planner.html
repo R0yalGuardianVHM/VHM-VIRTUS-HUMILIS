@@ -2217,5 +2217,287 @@
     };
   </script>
   <script src="https://cdn.gtranslate.net/widgets/latest/dropdown.js" defer></script>
+
+  <!-- Auto-Patched by TabLocale: Multi-Tab & Multi-HTML Translator Sync -->
+  <script>
+  /**
+   * TabLocale Drop-In Multi-Tab & Multi-HTML Translator Sync
+   * Keeps custom language <select> boxes synchronized across:
+   * - Separate .html files on GitHub Pages (/)
+   * - Hidden (display: none) or dynamically rendered JS tool tabs
+   * - Embedded <iframe> HTML tool tabs
+   */
+  (function () {
+    'use strict';
+  
+    var CONFIG = {
+      selector: "#memberRankSelect, [data-lang-select]",
+      storageKey: "site_preferred_lang",
+      defaultLang: "en",
+      repoBasePath: "",
+      rtlLanguages: ['ar', 'he', 'fa', 'ur']
+    };
+  
+    var isApplying = false;
+    var retryTimer = null;
+  
+    function getSavedLanguage() {
+      try {
+        var params = new URLSearchParams(window.location.search);
+        var urlLang = params.get('lang');
+        if (urlLang) {
+          try { localStorage.setItem(CONFIG.storageKey, urlLang); } catch (e) {}
+          return urlLang;
+        }
+      } catch (e) {}
+      try {
+        var stored = localStorage.getItem(CONFIG.storageKey);
+        if (stored) return stored;
+      } catch (e) {}
+      var match = document.cookie.match(/(?:^|;\s*)googtrans=\/[a-zA-Z-]+\/([a-zA-Z-]+)/);
+      return match ? match[1] : CONFIG.defaultLang;
+    }
+  
+    function persistLanguage(lang) {
+      try {
+        localStorage.setItem(CONFIG.storageKey, lang);
+      } catch (e) {}
+      document.documentElement.setAttribute('lang', lang);
+      document.documentElement.setAttribute(
+        'dir',
+        CONFIG.rtlLanguages.indexOf(lang.split('-')[0]) !== -1 ? 'rtl' : 'ltr'
+      );
+      syncGoogleTranslateCookies(lang);
+      rewriteInternalHtmlLinks(lang);
+    }
+  
+    // Clears conflicting GitHub Pages subdirectory cookies before setting root googtrans cookie
+    function syncGoogleTranslateCookies(lang) {
+      var cookieValue = lang === CONFIG.defaultLang ? '' : '/' + CONFIG.defaultLang + '/' + lang;
+      var expiry = lang === CONFIG.defaultLang ? '; expires=Thu, 01 Jan 1970 00:00:00 GMT' : '; max-age=31536000';
+      var paths = ['/', window.location.pathname];
+      if (CONFIG.repoBasePath) {
+        paths.push(CONFIG.repoBasePath);
+        paths.push(CONFIG.repoBasePath + '/');
+      }
+      var dirParts = window.location.pathname.split('/').filter(Boolean);
+      var acc = '';
+      for (var i = 0; i < dirParts.length - 1; i++) {
+        acc += '/' + dirParts[i];
+        paths.push(acc);
+        paths.push(acc + '/');
+      }
+      // Expire sub-path duplicates that break translation on nested /tools/*.html tabs
+      paths.forEach(function (p) {
+        if (p !== '/') {
+          document.cookie = 'googtrans=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=' + p;
+        }
+      });
+      document.cookie = 'googtrans=' + cookieValue + expiry + '; path=/; SameSite=Lax';
+      if (CONFIG.repoBasePath) {
+        document.cookie = 'googtrans=' + cookieValue + expiry + '; path=' + CONFIG.repoBasePath + '/; SameSite=Lax';
+      }
+    }
+  
+    function triggerGoogleCombo(lang, attempt) {
+      var tries = attempt || 0;
+      var combo = document.querySelector('select.goog-te-combo');
+      if (!combo) {
+        if (tries < 25) {
+          clearTimeout(retryTimer);
+          retryTimer = setTimeout(function () {
+            triggerGoogleCombo(lang, tries + 1);
+          }, 160);
+        }
+        return;
+      }
+      if (combo.value !== lang) {
+        combo.value = lang;
+        combo.dispatchEvent(new Event('change', { bubbles: true, cancelable: true }));
+        // Second dispatch handles lazy-initialized tab panels after visibility change
+        setTimeout(function () {
+          combo.dispatchEvent(new Event('change', { bubbles: true, cancelable: true }));
+        }, 90);
+      }
+    }
+  
+    // Translates text, input placeholders, button titles, aria-labels, and select options
+    function applyDictionaryNodes(lang, rootNode) {
+      var dictSource = window.translations || window.TRANSLATIONS || window.DICT || window.i18nDictionary;
+      if (!dictSource || !dictSource[lang]) return;
+      var dict = dictSource[lang];
+      var scope = rootNode && rootNode.querySelectorAll ? rootNode : document;
+  
+      scope.querySelectorAll('[data-i18n]').forEach(function (el) {
+        var key = el.getAttribute('data-i18n');
+        if (!key || dict[key] === undefined) return;
+        var translated = dict[key];
+        var tag = el.tagName.toLowerCase();
+  
+        if ((tag === 'input' || tag === 'textarea') && el.hasAttribute('placeholder')) {
+          el.setAttribute('placeholder', translated);
+        } else if (tag === 'input' && (el.type === 'button' || el.type === 'submit')) {
+          el.value = translated;
+        } else {
+          el.textContent = translated;
+        }
+      });
+  
+      scope.querySelectorAll('[data-i18n-placeholder]').forEach(function (el) {
+        var key = el.getAttribute('data-i18n-placeholder');
+        if (key && dict[key] !== undefined) el.setAttribute('placeholder', dict[key]);
+      });
+  
+      scope.querySelectorAll('[data-i18n-title]').forEach(function (el) {
+        var key = el.getAttribute('data-i18n-title');
+        if (key && dict[key] !== undefined) el.setAttribute('title', dict[key]);
+      });
+    }
+  
+    // Appends ?lang=<code> to relative .html tab links so file:// and strict browsers retain state
+    function rewriteInternalHtmlLinks(lang) {
+      document.querySelectorAll('a[href]').forEach(function (link) {
+        var rawHref = link.getAttribute('href');
+        if (!rawHref || rawHref.indexOf('#') === 0 || /^(https?:|mailto:|javascript:)/i.test(rawHref)) return;
+        if (!/\.html?(\?|#|$)/i.test(rawHref)) return;
+        try {
+          var resolved = new URL(rawHref, window.location.href);
+          if (resolved.origin !== window.location.origin && window.location.protocol !== 'file:') return;
+          resolved.searchParams.set('lang', lang);
+          var updatedSearch = '?' + resolved.searchParams.toString();
+          var cleanPath = rawHref.split('?')[0].split('#')[0];
+          var hashPart = resolved.hash || '';
+          link.setAttribute('href', cleanPath + updatedSearch + hashPart);
+        } catch (e) {}
+      });
+    }
+  
+    function broadcastToIframeTabs(lang) {
+      document.querySelectorAll('iframe').forEach(function (frame) {
+        try {
+          if (frame.contentWindow) {
+            frame.contentWindow.postMessage({ type: 'TABLOCALE_SYNC_LANG', lang: lang }, '*');
+          }
+        } catch (e) {}
+      });
+    }
+  
+    function syncAllSelectBoxes(lang) {
+      document.querySelectorAll(CONFIG.selector).forEach(function (selectEl) {
+        if (selectEl.value !== lang) {
+          selectEl.value = lang;
+        }
+      });
+    }
+  
+    function applyLanguageEverywhere(lang, rootNode) {
+      if (!lang || isApplying) return;
+      isApplying = true;
+      try {
+        persistLanguage(lang);
+        syncAllSelectBoxes(lang);
+        applyDictionaryNodes(lang, rootNode);
+        triggerGoogleCombo(lang, 0);
+        broadcastToIframeTabs(lang);
+        window.dispatchEvent(new CustomEvent('tablocale:languagechange', { detail: { lang: lang } }));
+      } finally {
+        isApplying = false;
+      }
+    }
+  
+    function bindControls() {
+      // Delegate change listener so dynamically mounted <select> boxes also work
+      document.addEventListener('change', function (event) {
+        var target = event.target;
+        if (target && target.matches && target.matches(CONFIG.selector)) {
+          applyLanguageEverywhere(target.value, document);
+        }
+      });
+  
+      // Re-apply translation immediately after any tool tab button or link is clicked
+      document.addEventListener('click', function (event) {
+        var tabTrigger = event.target && event.target.closest
+          ? event.target.closest('[role="tab"], [data-tab], [data-bs-toggle="tab"], .tab-btn, .tab-link, [onclick*="Tab"], [onclick*="tab"], [onclick*="Tool"]')
+          : null;
+        if (tabTrigger) {
+          setTimeout(function () {
+            applyLanguageEverywhere(getSavedLanguage(), document);
+          }, 40);
+        }
+      });
+  
+      // Sync newly loaded <iframe src="tool.html"> tabs automatically on load
+      document.querySelectorAll('iframe').forEach(function (frame) {
+        frame.addEventListener('load', function () {
+          broadcastToIframeTabs(getSavedLanguage());
+        });
+      });
+  
+      window.addEventListener('message', function (event) {
+        if (event.data && event.data.type === 'TABLOCALE_SYNC_LANG' && event.data.lang) {
+          applyLanguageEverywhere(event.data.lang, document);
+        }
+      });
+  
+      // Cross-tab browser storage sync
+      window.addEventListener('storage', function (event) {
+        if (event.key === CONFIG.storageKey && event.newValue) {
+          applyLanguageEverywhere(event.newValue, document);
+        }
+      });
+  
+      // Watch for lazy-rendered tool tabs or hidden panels becoming visible
+      var observer = new MutationObserver(function (mutations) {
+        if (isApplying) return;
+        var needsRefresh = false;
+        for (var i = 0; i < mutations.length; i++) {
+          var m = mutations[i];
+          if (m.type === 'childList' && m.addedNodes.length > 0) {
+            needsRefresh = true;
+            break;
+          }
+          if (m.type === 'attributes' && (m.attributeName === 'style' || m.attributeName === 'class' || m.attributeName === 'hidden')) {
+            needsRefresh = true;
+            break;
+          }
+        }
+        if (needsRefresh) {
+          var activeLang = getSavedLanguage();
+          if (activeLang !== CONFIG.defaultLang) {
+            applyDictionaryNodes(activeLang, document);
+            triggerGoogleCombo(activeLang, 20);
+          }
+          syncAllSelectBoxes(activeLang);
+        }
+      });
+  
+      if (document.body) {
+        observer.observe(document.body, {
+          childList: true,
+          subtree: true,
+          attributes: true,
+          attributeFilter: ['style', 'class', 'hidden']
+        });
+      }
+    }
+  
+    function init() {
+      bindControls();
+      applyLanguageEverywhere(getSavedLanguage(), document);
+    }
+  
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', init);
+    } else {
+      init();
+    }
+  
+    window.TabLocaleSync = {
+      setLanguage: function (lang) { applyLanguageEverywhere(lang, document); },
+      getLanguage: getSavedLanguage,
+      refresh: function () { applyLanguageEverywhere(getSavedLanguage(), document); }
+    };
+  })();
+  </script>
 </body>
 </html>
