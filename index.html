@@ -1,499 +1,308 @@
 <!DOCTYPE html>
-<html lang="en">
+<html>
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>[VHM] Virtus Humilis — Alliance Hub</title>
-  <link rel="icon" type="image/png" href="VHM-logo.png" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <style>
-    :root {
-      --vhm-logo: url('VHM-logo.png');
-      --bg-obsidian: #070709;
-      --panel-bg: rgba(16, 16, 21, 0.88);
-      --panel-inner: rgba(10, 10, 14, 0.9);
-      --gold: #d4af37;
-      --gold-bright: #f3d27a;
-      --gold-dim: rgba(212, 175, 55, 0.28);
-      --border: rgba(212, 175, 55, 0.25);
-      --text: #f3efe6;
-      --muted: #a39b8b;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    body {
-      font-family: 'Inter', system-ui, -apple-system, sans-serif;
-      background-color: var(--bg-obsidian);
-      color: var(--text);
-      display: flex;
-      flex-direction: column;
-      height: 100vh;
-      height: 100dvh;
-      overflow: hidden;
-      position: relative;
-    }
-
-    /* Matching Background Watermark & Vignette */
-    body::before {
-      content: "";
-      position: fixed;
-      inset: 0;
-      z-index: -2;
-      background-image: var(--vhm-logo);
-      background-position: center center;
-      background-size: cover;
-      background-repeat: no-repeat;
-      filter: contrast(1.08) brightness(0.4);
-    }
-
-    body::after {
-      content: "";
-      position: fixed;
-      inset: 0;
-      z-index: -1;
-      background: radial-gradient(circle at center, rgba(10, 10, 14, 0.45) 0%, rgba(5, 5, 7, 0.93) 85%);
-      pointer-events: none;
-    }
-
-    /* Persistent Top Bar */
-    .hub-header {
-      background: linear-gradient(135deg, rgba(22, 20, 26, 0.95), rgba(10, 10, 14, 0.97));
-      border-bottom: 1px solid var(--gold-dim);
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(243, 210, 122, 0.15);
-      backdrop-filter: blur(10px);
-      padding: 10px 16px;
-      flex-shrink: 0;
-      z-index: 20;
-    }
-
-    .hub-header-inner {
-      max-width: 1380px;
-      margin: 0 auto;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    .brand-box {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .brand-crest {
-      width: 46px;
-      height: 46px;
-      border-radius: 50%;
-      border: 2px solid var(--gold);
-      background-color: #0b0b0f;
-      object-fit: cover;
-      box-shadow: 0 0 16px rgba(212, 175, 55, 0.35);
-      flex-shrink: 0;
-      display: block;
-    }
-
-    .brand-title h1 {
-      font-family: 'Cinzel', Georgia, serif;
-      font-size: clamp(1rem, 2.5vw, 1.35rem);
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      background: linear-gradient(180deg, #fff5d6 0%, #d4af37 55%, #9c7422 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      line-height: 1.2;
-    }
-
-    .brand-title p {
-      margin-top: 2px;
-      font-family: 'Cinzel', Georgia, serif;
-      font-size: 0.68rem;
-      letter-spacing: 0.18em;
-      color: var(--muted);
-      text-transform: uppercase;
-    }
-
-    .header-right {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 10px;
-    }
-
-    /* Navigation Tabs */
-    .hub-tabs {
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      scrollbar-width: none;
-      padding-bottom: 2px;
-    }
-
-    .hub-tabs::-webkit-scrollbar {
-      display: none;
-    }
-
-    .tab-btn {
-      background: var(--panel-inner);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 8px 14px;
-      font-family: 'Cinzel', Georgia, serif;
-      font-size: 0.8rem;
-      font-weight: 700;
-      letter-spacing: 0.05em;
-      cursor: pointer;
-      white-space: nowrap;
-      transition: all 0.15s ease;
-    }
-
-    .tab-btn:hover {
-      background: rgba(45, 42, 54, 0.96);
-      border-color: var(--gold);
-    }
-
-    .tab-btn.active {
-      background: linear-gradient(135deg, rgba(212, 175, 55, 0.25), rgba(22, 20, 26, 0.96));
-      border-color: var(--gold);
-      color: var(--gold-bright);
-      box-shadow: 0 0 14px rgba(212, 175, 55, 0.22);
-    }
-
-    /* Language Selector Styling */
-    .gtranslate_wrapper select.gt_selector {
-      background: var(--panel-inner) !important;
-      color: var(--gold-bright) !important;
-      border: 1px solid var(--border) !important;
-      border-radius: 8px !important;
-      padding: 8px 10px !important;
-      font-family: 'Inter', system-ui, sans-serif !important;
-      font-size: 0.78rem !important;
-      font-weight: 600 !important;
-      outline: none !important;
-      cursor: pointer;
-      max-width: 175px;
-    }
-
-    .gtranslate_wrapper select.gt_selector:hover,
-    .gtranslate_wrapper select.gt_selector:focus {
-      border-color: var(--gold) !important;
-    }
-
-    /* Main Workspace */
-    main {
-      flex: 1;
-      min-height: 0;
-      position: relative;
-      width: 100%;
-    }
-
-    /* Home Tab Landing Page */
-    #home-view {
-      height: 100%;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: safe center;
-      text-align: center;
-      padding: 28px 16px;
-    }
-
-    .hero-crest {
-      width: 124px;
-      height: 124px;
-      border-radius: 50%;
-      border: 2px solid var(--gold);
-      background-color: #0b0b0f;
-      object-fit: cover;
-      box-shadow: 0 0 28px rgba(212, 175, 55, 0.4);
-      margin-bottom: 18px;
-    }
-
-    .hero-title {
-      font-family: 'Cinzel', Georgia, serif;
-      font-size: clamp(1.5rem, 4vw, 2.2rem);
-      font-weight: 800;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      background: linear-gradient(180deg, #fff5d6 0%, #d4af37 55%, #9c7422 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      margin-bottom: 6px;
-    }
-
-    .hero-motto {
-      font-family: 'Cinzel', Georgia, serif;
-      font-size: 0.78rem;
-      letter-spacing: 0.22em;
-      color: var(--gold-bright);
-      text-transform: uppercase;
-      margin-bottom: 14px;
-    }
-
-    .hero-subtitle {
-      color: var(--muted);
-      max-width: 520px;
-      margin-bottom: 28px;
-      font-size: 0.92rem;
-      line-height: 1.55;
-    }
-
-    .tool-cards {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(min(295px, 100%), 1fr));
-      gap: 14px;
-      width: 100%;
-      max-width: 1220px;
-    }
-
-    .card {
-      background: var(--panel-bg);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 20px;
-      text-align: left;
-      cursor: pointer;
-      backdrop-filter: blur(10px);
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
-      transition: transform 0.15s ease, border-color 0.2s ease, box-shadow 0.2s ease;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 12px;
-    }
-
-    .card:hover {
-      transform: translateY(-3px);
-      border-color: var(--gold);
-      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.7), 0 0 18px rgba(212, 175, 55, 0.2);
-    }
-
-    .card h3 {
-      font-family: 'Cinzel', Georgia, serif;
-      font-size: 1.02rem;
-      letter-spacing: 0.06em;
-      color: var(--gold-bright);
-      margin-bottom: 6px;
-      text-transform: uppercase;
-    }
-
-    .card p {
-      font-size: 0.84rem;
-      color: var(--muted);
-      line-height: 1.45;
-    }
-
-    .card-cta {
-      display: inline-block;
-      align-self: flex-start;
-      background: linear-gradient(180deg, #d4af37, #9e781f);
-      color: #110e07;
-      border: 1px solid #f3d27a;
-      border-radius: 7px;
-      padding: 6px 12px;
-      font-size: 0.78rem;
-      font-weight: 700;
-    }
-
-    /* Embedded Tool Frame */
-    #tool-frame {
-      width: 100%;
-      height: 100%;
-      border: none;
-      display: none;
-      background-color: var(--bg-obsidian);
-    }
-
-    @media (max-width: 760px) {
-      .hub-header {
-        padding: 10px 12px;
-      }
-      .header-right,
-      .hub-tabs {
-        width: 100%;
-      }
-    }
-  </style>
+  <meta charset="UTF-8">
+  <title>My GitHub Multi-Tool Site</title>
 </head>
 <body>
-
-  <!-- Persistent Header (Visible on Main Page & Every Tab) -->
-  <header class="hub-header">
-    <div class="hub-header-inner">
-      <div class="brand-box">
-        <img id="hubCrest" class="brand-crest" src="VHM-logo.png" alt="VHM Alliance Crest" />
-        <div class="brand-title">
-          <h1 class="notranslate">[VHM] Virtus Humilis</h1>
-          <p>Alliance Tactical Hub</p>
-        </div>
-      </div>
-
-      <div class="header-right">
-        <nav class="hub-tabs" id="hubTabs">
-          <button class="tab-btn active" onclick="showHome(this)">Home</button>
-          <button class="tab-btn" onclick="openTool('VHM-march-calculator.html', this)">March Calculator</button>
-          <button class="tab-btn" onclick="openTool('VHM-protective-calculator.html', this)">Protective Calculator</button>
-          <button class="tab-btn" onclick="openTool('hive-planner.html', this)">Hive Planner</button>
-          <button class="tab-btn" onclick="openTool('evony-building-calculator.html', this)">Building Calculator</button>
-          <button class="tab-btn" onclick="openTool('evony-monster-calculator.html', this)">Monster Calculator</button>
-          <button class="tab-btn" onclick="openTool('Evonygearcalculator.html', this)">Gear Calculator</button>
-        </nav>
-        <div class="gtranslate_wrapper"></div>
-      </div>
+  <nav class="topbar">
+    <div class="tabs">
+      <button class="tab-btn active" onclick="openTab('converter')">Converter</button>
+      <button class="tab-btn" onclick="openTab('calculator')">Calculator</button>
+      <a class="tab-btn" href="tools/formatter.html">Formatter HTML</a>
     </div>
-  </header>
 
-  <!-- Main Content -->
-  <main>
-    <!-- Home / Landing Tab -->
-    <section id="home-view">
-      <img id="heroCrest" class="hero-crest" src="VHM-logo.png" alt="VHM Alliance Crest" />
-      <h2 class="hero-title notranslate">[VHM] Virtus Humilis</h2>
-      <div class="hero-motto">Virtus Humilis • Strength &amp; Precision</div>
-      <p class="hero-subtitle">
-        Official alliance command hub for [VHM] Virtus Humilis. Choose a tool below or switch tabs anytime from the top bar.
-      </p>
+    <!-- Custom built-in language selection box -->
+    <select id="language-select" data-lang-select>
+      <option value="en">English</option>
+      <option value="es">Español</option>
+      <option value="fr">Français</option>
+      <option value="de">Deutsch</option>
+    </select>
+  </nav>
 
-      <div class="tool-cards">
-        <div class="card" onclick="triggerTab(1)">
-          <div>
-            <h3>March Calculator</h3>
-            <p>Calculate march formations, troop ratios with precision.</p>
-          </div>
-          <span class="card-cta">Open Calculator →</span>
-        </div>
+  <div id="google_translate_element" style="display:none;"></div>
 
-        <div class="card" onclick="triggerTab(2)">
-          <div>
-            <h3>Protective Calculator</h3>
-            <p>(under testing) Newmeta march style for attacking keeps</p>
-          </div>
-          <span class="card-cta">Open Calculator →</span>
-        </div>
+  <section id="converter" class="tab-panel">
+    <h2>Unit Converter</h2>
+    <input type="text" placeholder="Enter value to convert">
+  </section>
 
-        <div class="card" onclick="triggerTab(3)">
-          <div>
-            <h3>Hive Planner</h3>
-            <p>Plan keep placements, Chalons / Glory layouts, alliance buildings, and BF grids.</p>
-          </div>
-          <span class="card-cta">Open Planner →</span>
-        </div>
-
-        <div class="card" onclick="triggerTab(4)">
-          <div>
-            <h3>Building Calculator</h3>
-            <p>Calculate resource costs, speedups, and prerequisites for building upgrades.</p>
-          </div>
-          <span class="card-cta">Open Calculator →</span>
-        </div>
-
-        <div class="card" onclick="triggerTab(5)">
-          <div>
-            <h3>Monster Calculator</h3>
-            <p>Calculate monster kills from available stamina, reduction %, and guaranteed chest rewards.</p>
-          </div>
-          <span class="card-cta">Open Calculator →</span>
-        </div>
-
-        <div class="card" onclick="triggerTab(6)">
-          <div>
-            <h3>Gear Calculator</h3>
-            <p>Calculate general equipment crafting costs, materials, and gear stats.</p>
-          </div>
-          <span class="card-cta">Open Calculator →</span>
-        </div>
-      </div>
-    </section>
-
-    <!-- Embedded Pages -->
-    <iframe id="tool-frame" title="VHM Alliance Tool" allowfullscreen></iframe>
-  </main>
+  <section id="calculator" class="tab-panel" style="display:none;">
+    <h2>Margin Calculator</h2>
+    <input type="number" placeholder="Enter cost amount">
+  </section>
 
   <script>
-    // Auto-detect logo casing/format & sync background watermark
-    const hubCrest = document.getElementById('hubCrest');
-    const heroCrest = document.getElementById('heroCrest');
-    const logoCandidates = ['VHM-logo.png', 'vhm-logo.png', 'VHM-logo.jpg', 'vhm-logo.jpg', 'VHM-logo.webp'];
-    let logoIdx = 0;
-
-    hubCrest.addEventListener('load', () => {
-      const validSrc = hubCrest.getAttribute('src');
-      heroCrest.src = validSrc;
-      document.documentElement.style.setProperty('--vhm-logo', `url('${validSrc}')`);
-    });
-
-    hubCrest.addEventListener('error', () => {
-      logoIdx++;
-      if (logoIdx < logoCandidates.length) {
-        hubCrest.src = logoCandidates[logoIdx];
-      }
-    });
-
-    // Tab Navigation
-    const homeView = document.getElementById('home-view');
-    const toolFrame = document.getElementById('tool-frame');
-    const tabButtons = document.querySelectorAll('#hubTabs .tab-btn');
-
-    function setActiveTab(activeBtn) {
-      tabButtons.forEach(btn => btn.classList.remove('active'));
-      activeBtn.classList.add('active');
+    function googleTranslateElementInit() {
+      new google.translate.TranslateElement({ pageLanguage: 'en' }, 'google_translate_element');
     }
 
-    function showHome(btn) {
-      setActiveTab(btn);
-      toolFrame.style.display = 'none';
-      homeView.style.display = 'flex';
-    }
-
-    function openTool(fileName, btn) {
-      setActiveTab(btn);
-      homeView.style.display = 'none';
-      toolFrame.style.display = 'block';
-      if (toolFrame.getAttribute('src') !== fileName) {
-        toolFrame.src = fileName;
+    // BUGGY: fails if widget isn't ready, doesn't bubble, doesn't persist to other .html tabs,
+    // and sets relative cookies on GitHub Pages subdirectories!
+    function changeLanguage(lang) {
+      var combo = document.querySelector('.goog-te-combo');
+      if (combo) {
+        combo.value = lang;
+        combo.dispatchEvent(new Event('change'));
       }
     }
 
-    function triggerTab(index) {
-      tabButtons[index].click();
+    function openTab(tabId) {
+      document.querySelectorAll('.tab-panel').forEach(el => el.style.display = 'none');
+      document.getElementById(tabId).style.display = 'block';
     }
-
-    // Sync language change from Hub into the active iframe
-    document.addEventListener('change', (e) => {
-      if (e.target && e.target.classList.contains('gt_selector')) {
-        if (toolFrame.style.display === 'block' && toolFrame.getAttribute('src')) {
-          setTimeout(() => {
-            try {
-              toolFrame.contentWindow.location.reload();
-            } catch (err) {
-              toolFrame.src = toolFrame.getAttribute('src');
-            }
-          }, 250);
-        }
-      }
-    });
   </script>
+  <script src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
 
+  <!-- Auto-Patched by TabLocale: Multi-Tab & Multi-HTML Translator Sync -->
   <script>
-    window.gtranslateSettings = {
-      default_language: "en",
-      native_language_names: true,
-      detect_browser_language: true,
-      wrapper_selector: ".gtranslate_wrapper",
-      select_language_label: "🌐 Language"
+  /**
+   * TabLocale Drop-In Multi-Tab & Multi-HTML Translator Sync
+   * Keeps custom language <select> boxes synchronized across:
+   * - Separate .html files on GitHub Pages (/)
+   * - Hidden (display: none) or dynamically rendered JS tool tabs
+   * - Embedded <iframe> HTML tool tabs
+   */
+  (function () {
+    'use strict';
+  
+    var CONFIG = {
+      selector: "#language-select, [data-lang-select]",
+      storageKey: "site_preferred_lang",
+      defaultLang: "en",
+      repoBasePath: "",
+      rtlLanguages: ['ar', 'he', 'fa', 'ur']
     };
+  
+    var isApplying = false;
+    var retryTimer = null;
+  
+    function getSavedLanguage() {
+      try {
+        var params = new URLSearchParams(window.location.search);
+        var urlLang = params.get('lang');
+        if (urlLang) {
+          try { localStorage.setItem(CONFIG.storageKey, urlLang); } catch (e) {}
+          return urlLang;
+        }
+      } catch (e) {}
+      try {
+        var stored = localStorage.getItem(CONFIG.storageKey);
+        if (stored) return stored;
+      } catch (e) {}
+      var match = document.cookie.match(/(?:^|;\s*)googtrans=\/[a-zA-Z-]+\/([a-zA-Z-]+)/);
+      return match ? match[1] : CONFIG.defaultLang;
+    }
+  
+    function persistLanguage(lang) {
+      try {
+        localStorage.setItem(CONFIG.storageKey, lang);
+      } catch (e) {}
+      document.documentElement.setAttribute('lang', lang);
+      document.documentElement.setAttribute(
+        'dir',
+        CONFIG.rtlLanguages.indexOf(lang.split('-')[0]) !== -1 ? 'rtl' : 'ltr'
+      );
+      syncGoogleTranslateCookies(lang);
+      rewriteInternalHtmlLinks(lang);
+    }
+  
+    // Clears conflicting GitHub Pages subdirectory cookies before setting root googtrans cookie
+    function syncGoogleTranslateCookies(lang) {
+      var cookieValue = lang === CONFIG.defaultLang ? '' : '/' + CONFIG.defaultLang + '/' + lang;
+      var expiry = lang === CONFIG.defaultLang ? '; expires=Thu, 01 Jan 1970 00:00:00 GMT' : '; max-age=31536000';
+      var paths = ['/', window.location.pathname];
+      if (CONFIG.repoBasePath) {
+        paths.push(CONFIG.repoBasePath);
+        paths.push(CONFIG.repoBasePath + '/');
+      }
+      var dirParts = window.location.pathname.split('/').filter(Boolean);
+      var acc = '';
+      for (var i = 0; i < dirParts.length - 1; i++) {
+        acc += '/' + dirParts[i];
+        paths.push(acc);
+        paths.push(acc + '/');
+      }
+      // Expire sub-path duplicates that break translation on nested /tools/*.html tabs
+      paths.forEach(function (p) {
+        if (p !== '/') {
+          document.cookie = 'googtrans=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=' + p;
+        }
+      });
+      document.cookie = 'googtrans=' + cookieValue + expiry + '; path=/; SameSite=Lax';
+      if (CONFIG.repoBasePath) {
+        document.cookie = 'googtrans=' + cookieValue + expiry + '; path=' + CONFIG.repoBasePath + '/; SameSite=Lax';
+      }
+    }
+  
+    function triggerGoogleCombo(lang, attempt) {
+      var tries = attempt || 0;
+      var combo = document.querySelector('select.goog-te-combo');
+      if (!combo) {
+        if (tries < 25) {
+          clearTimeout(retryTimer);
+          retryTimer = setTimeout(function () {
+            triggerGoogleCombo(lang, tries + 1);
+          }, 160);
+        }
+        return;
+      }
+      if (combo.value !== lang) {
+        combo.value = lang;
+        combo.dispatchEvent(new Event('change', { bubbles: true, cancelable: true }));
+        // Second dispatch handles lazy-initialized tab panels after visibility change
+        setTimeout(function () {
+          combo.dispatchEvent(new Event('change', { bubbles: true, cancelable: true }));
+        }, 90);
+      }
+    }
+  
+  
+    // Appends ?lang=<code> to relative .html tab links so file:// and strict browsers retain state
+    function rewriteInternalHtmlLinks(lang) {
+      document.querySelectorAll('a[href]').forEach(function (link) {
+        var rawHref = link.getAttribute('href');
+        if (!rawHref || rawHref.indexOf('#') === 0 || /^(https?:|mailto:|javascript:)/i.test(rawHref)) return;
+        if (!/\.html?(\?|#|$)/i.test(rawHref)) return;
+        try {
+          var resolved = new URL(rawHref, window.location.href);
+          if (resolved.origin !== window.location.origin && window.location.protocol !== 'file:') return;
+          resolved.searchParams.set('lang', lang);
+          var updatedSearch = '?' + resolved.searchParams.toString();
+          var cleanPath = rawHref.split('?')[0].split('#')[0];
+          var hashPart = resolved.hash || '';
+          link.setAttribute('href', cleanPath + updatedSearch + hashPart);
+        } catch (e) {}
+      });
+    }
+  
+    function broadcastToIframeTabs(lang) {
+      document.querySelectorAll('iframe').forEach(function (frame) {
+        try {
+          if (frame.contentWindow) {
+            frame.contentWindow.postMessage({ type: 'TABLOCALE_SYNC_LANG', lang: lang }, '*');
+          }
+        } catch (e) {}
+      });
+    }
+  
+    function syncAllSelectBoxes(lang) {
+      document.querySelectorAll(CONFIG.selector).forEach(function (selectEl) {
+        if (selectEl.value !== lang) {
+          selectEl.value = lang;
+        }
+      });
+    }
+  
+    function applyLanguageEverywhere(lang, rootNode) {
+      if (!lang || isApplying) return;
+      isApplying = true;
+      try {
+        persistLanguage(lang);
+        syncAllSelectBoxes(lang);
+        
+        triggerGoogleCombo(lang, 0);
+        broadcastToIframeTabs(lang);
+        window.dispatchEvent(new CustomEvent('tablocale:languagechange', { detail: { lang: lang } }));
+      } finally {
+        isApplying = false;
+      }
+    }
+  
+    function bindControls() {
+      // Delegate change listener so dynamically mounted <select> boxes also work
+      document.addEventListener('change', function (event) {
+        var target = event.target;
+        if (target && target.matches && target.matches(CONFIG.selector)) {
+          applyLanguageEverywhere(target.value, document);
+        }
+      });
+  
+      // Re-apply translation immediately after any tool tab button or link is clicked
+      document.addEventListener('click', function (event) {
+        var tabTrigger = event.target && event.target.closest
+          ? event.target.closest('[role="tab"], [data-tab], [data-bs-toggle="tab"], .tab-btn, .tab-link, [onclick*="Tab"], [onclick*="tab"], [onclick*="Tool"]')
+          : null;
+        if (tabTrigger) {
+          setTimeout(function () {
+            applyLanguageEverywhere(getSavedLanguage(), document);
+          }, 40);
+        }
+      });
+  
+      // Sync newly loaded <iframe src="tool.html"> tabs automatically on load
+      document.querySelectorAll('iframe').forEach(function (frame) {
+        frame.addEventListener('load', function () {
+          broadcastToIframeTabs(getSavedLanguage());
+        });
+      });
+  
+      window.addEventListener('message', function (event) {
+        if (event.data && event.data.type === 'TABLOCALE_SYNC_LANG' && event.data.lang) {
+          applyLanguageEverywhere(event.data.lang, document);
+        }
+      });
+  
+      // Cross-tab browser storage sync
+      window.addEventListener('storage', function (event) {
+        if (event.key === CONFIG.storageKey && event.newValue) {
+          applyLanguageEverywhere(event.newValue, document);
+        }
+      });
+  
+      // Watch for lazy-rendered tool tabs or hidden panels becoming visible
+      var observer = new MutationObserver(function (mutations) {
+        if (isApplying) return;
+        var needsRefresh = false;
+        for (var i = 0; i < mutations.length; i++) {
+          var m = mutations[i];
+          if (m.type === 'childList' && m.addedNodes.length > 0) {
+            needsRefresh = true;
+            break;
+          }
+          if (m.type === 'attributes' && (m.attributeName === 'style' || m.attributeName === 'class' || m.attributeName === 'hidden')) {
+            needsRefresh = true;
+            break;
+          }
+        }
+        if (needsRefresh) {
+          var activeLang = getSavedLanguage();
+          if (activeLang !== CONFIG.defaultLang) {
+            
+            triggerGoogleCombo(activeLang, 20);
+          }
+          syncAllSelectBoxes(activeLang);
+        }
+      });
+  
+      if (document.body) {
+        observer.observe(document.body, {
+          childList: true,
+          subtree: true,
+          attributes: true,
+          attributeFilter: ['style', 'class', 'hidden']
+        });
+      }
+    }
+  
+    function init() {
+      bindControls();
+      applyLanguageEverywhere(getSavedLanguage(), document);
+    }
+  
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', init);
+    } else {
+      init();
+    }
+  
+    window.TabLocaleSync = {
+      setLanguage: function (lang) { applyLanguageEverywhere(lang, document); },
+      getLanguage: getSavedLanguage,
+      refresh: function () { applyLanguageEverywhere(getSavedLanguage(), document); }
+    };
+  })();
   </script>
-  <script src="https://cdn.gtranslate.net/widgets/latest/dropdown.js" defer></script>
 </body>
 </html>
