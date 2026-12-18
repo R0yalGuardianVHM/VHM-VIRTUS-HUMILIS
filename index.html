@@ -444,6 +444,8 @@
     const homeView = document.getElementById('home-view');
     const toolFrame = document.getElementById('tool-frame');
     const tabButtons = document.querySelectorAll('#hubTabs .tab-btn');
+    const VHM_LANG_KEY = 'vhm_selected_lang';
+    let lastIframeLang = 'en';
 
     function setActiveTab(activeBtn) {
       tabButtons.forEach(btn => btn.classList.remove('active'));
@@ -460,8 +462,12 @@
       setActiveTab(btn);
       homeView.style.display = 'none';
       toolFrame.style.display = 'block';
+      const activeLang = getCurrentVhmLang();
       if (toolFrame.getAttribute('src') !== fileName) {
+        lastIframeLang = 'en';
         toolFrame.src = fileName;
+      } else if (activeLang !== lastIframeLang) {
+        applyLangInsideToolFrame(activeLang, 0);
       }
     }
 
@@ -469,18 +475,126 @@
       tabButtons[index].click();
     }
 
-    // Sync language change from Hub into the active iframe
-    document.addEventListener('change', (e) => {
-      if (e.target && e.target.classList.contains('gt_selector')) {
-        if (toolFrame.style.display === 'block' && toolFrame.getAttribute('src')) {
-          setTimeout(() => {
-            try {
-              toolFrame.contentWindow.location.reload();
-            } catch (err) {
-              toolFrame.src = toolFrame.getAttribute('src');
-            }
-          }, 250);
+    function getCurrentVhmLang() {
+      try {
+        const stored = localStorage.getItem(VHM_LANG_KEY);
+        if (stored) return stored;
+      } catch (e) {}
+      const m = document.cookie.match(/(?:^|;\s*)googtrans=\/[a-zA-Z-]+\/([a-zA-Z-]+)/);
+      return m ? m[1] : 'en';
+    }
+
+    function saveVhmLang(lang) {
+      try { localStorage.setItem(VHM_LANG_KEY, lang); } catch (e) {}
+      const dirParts = window.location.pathname.split('/').filter(Boolean);
+      let acc = '';
+      for (let i = 0; i < dirParts.length - 1; i++) {
+        acc += '/' + dirParts[i];
+        document.cookie = 'googtrans=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=' + acc;
+        document.cookie = 'googtrans=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=' + acc + '/';
+      }
+      const val = lang === 'en' ? '' : '/en/' + lang;
+      const exp = lang === 'en' ? '; expires=Thu, 01 Jan 1970 00:00:00 GMT' : '; max-age=31536000';
+      document.cookie = 'googtrans=' + val + exp + '; path=/; SameSite=Lax';
+    }
+
+    function hookToolFrame(win, doc) {
+      if (!doc || doc.__vhmLangHooked) return;
+      doc.__vhmLangHooked = true;
+
+      // Sync back to Hub if user changes language inside a tool page
+      doc.addEventListener('change', (e) => {
+        if (e.target && e.target.classList.contains('gt_selector') && e.target.value) {
+          const picked = e.target.value.split('|').pop();
+          saveVhmLang(picked);
+          lastIframeLang = picked;
+          if (typeof window.doGTranslate === 'function') {
+            window.doGTranslate('en|' + picked);
+          }
+          const hubSel = document.querySelector('select.gt_selector');
+          if (hubSel) hubSel.value = 'en|' + picked;
         }
+      });
+
+      // Re-apply translation when inner tabs/buttons inside the tool reveal hidden panels
+      doc.addEventListener('click', (e) => {
+        if (e.target && e.target.closest('.tab-btn, .tool-btn, [role="tab"]')) {
+          const activeLang = getCurrentVhmLang();
+          if (activeLang && activeLang !== 'en') {
+            setTimeout(() => {
+              try {
+                if (typeof win.doGTranslate === 'function') {
+                  win.doGTranslate('en|' + activeLang);
+                }
+              } catch (err) {}
+            }, 140);
+          }
+        }
+      });
+    }
+
+    function applyLangInsideToolFrame(lang, tries = 0) {
+      if (!lang) return;
+      try {
+        const win = toolFrame.contentWindow;
+        const doc = toolFrame.contentDocument;
+        if (!win || !doc) return;
+        hookToolFrame(win, doc);
+
+        if (lang === 'en' && lastIframeLang === 'en') return;
+
+        if (typeof win.doGTranslate === 'function') {
+          win.doGTranslate('en|' + lang);
+          lastIframeLang = lang;
+          const frameSel = doc.querySelector('select.gt_selector');
+          if (frameSel) frameSel.value = 'en|' + lang;
+          return;
+        }
+      } catch (e) {
+        return;
+      }
+
+      if (tries < 30) {
+        setTimeout(() => applyLangInsideToolFrame(lang, tries + 1), 150);
+      }
+    }
+
+    // When Hub language box changes, save & update active iframe tool without reloading
+    document.addEventListener('change', (e) => {
+      if (e.target && e.target.classList.contains('gt_selector') && e.target.value) {
+        const lang = e.target.value.split('|').pop();
+        saveVhmLang(lang);
+        if (toolFrame.style.display === 'block' && toolFrame.getAttribute('src')) {
+          applyLangInsideToolFrame(lang, 0);
+        }
+      }
+    });
+
+    // Whenever any tool page loads in the iframe, hook it and apply the Hub's language
+    toolFrame.addEventListener('load', () => {
+      try {
+        hookToolFrame(toolFrame.contentWindow, toolFrame.contentDocument);
+      } catch (e) {}
+      const lang = getCurrentVhmLang();
+      if (lang && lang !== 'en') {
+        applyLangInsideToolFrame(lang, 0);
+      }
+    });
+
+    // Restore saved language on Hub load
+    window.addEventListener('DOMContentLoaded', () => {
+      const saved = getCurrentVhmLang();
+      if (saved && saved !== 'en') {
+        const tryApplyHub = (tries = 0) => {
+          if (typeof window.doGTranslate === 'function') {
+            window.doGTranslate('en|' + saved);
+            const hubSel = document.querySelector('select.gt_selector');
+            if (hubSel) hubSel.value = 'en|' + saved;
+          } else if (tries < 25) {
+            setTimeout(() => tryApplyHub(tries + 1), 150);
+          }
+        };
+        tryApplyHub();
       }
     });
   </script>
