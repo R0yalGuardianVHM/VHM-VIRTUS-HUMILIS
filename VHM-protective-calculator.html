@@ -4,9 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Royals Protective March Calculator</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://googleapis.com">
+    <link rel="preconnect" href="https://gstatic.com" crossorigin>
+    <link href="https://googleapis.com" rel="stylesheet">
     <style>
         :root {
             --vhm-logo: url('VHM-logo.png');
@@ -59,10 +59,12 @@
         .app-bg {
             background: transparent;
             color: var(--text);
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
             padding: 20px 16px;
             min-height: 100vh;
             max-width: 960px;
             margin: 0 auto;
+            box-sizing: border-box;
         }
 
         .translate-box {
@@ -161,6 +163,7 @@
 
         .input-field {
             width: 100%;
+            box-sizing: border-box;
             background-color: var(--panel-inner);
             border: 1px solid var(--border);
             border-radius: 8px;
@@ -213,9 +216,9 @@
 
         .warning-msg {
             display: none;
-            margin-top: 10px;
-            padding: 8px 12px;
-            border-radius: 6px;
+            margin-top: 12px;
+            padding: 9px 12px;
+            border-radius: 8px;
             background: rgba(248, 113, 113, 0.12);
             border: 1px solid rgba(248, 113, 113, 0.4);
             color: var(--danger);
@@ -306,8 +309,3 @@
     <header class="card header-card">
         <h1 class="title">Royals Protective March Calculator</h1>
         <div class="subtitle">Alliance Tactical Deployments</div>
-    </header>
-
-    <div class="card">
-        <div style="margin-bottom: 14px;">
-            <label class="input-label">Matrix Setup</label>
