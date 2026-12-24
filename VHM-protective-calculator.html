@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-GB">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Royals Protective March Calculator</title>
-    <link rel="preconnect" href="https://googleapis.com">
-    <link rel="preconnect" href="https://gstatic.com" crossorigin>
-    <link href="https://googleapis.com" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
         :root {
             --vhm-logo: url('VHM-logo.png');
@@ -19,7 +19,6 @@
             --border: rgba(212, 175, 55, 0.25);
             --text: #f3efe6;
             --muted: #a39b8b;
-            --danger: #f87171;
         }
 
         * { box-sizing: border-box; }
@@ -214,16 +213,17 @@
             box-shadow: 0 0 14px rgba(212, 175, 55, 0.22);
         }
 
-        .warning-msg {
+        .warning-banner {
             display: none;
             margin-top: 12px;
-            padding: 9px 12px;
+            padding: 10px 12px;
+            background: rgba(185, 28, 28, 0.18);
+            border: 1px solid rgba(248, 113, 113, 0.45);
             border-radius: 8px;
-            background: rgba(248, 113, 113, 0.12);
-            border: 1px solid rgba(248, 113, 113, 0.4);
-            color: var(--danger);
+            color: #fca5a5;
             font-size: 12px;
             font-weight: 600;
+            line-height: 1.4;
         }
 
         .table-container {
@@ -287,6 +287,38 @@
 
         tbody tr:last-child td { border-bottom: none; }
 
+        tfoot td {
+            background: linear-gradient(135deg, rgba(22, 20, 26, 0.96), rgba(10, 10, 14, 0.98));
+            border-top: 1px solid var(--gold-dim);
+            padding: 11px 10px;
+            font-weight: 700;
+        }
+
+        .total-summary-bar {
+            padding: 10px 14px;
+            background-color: var(--panel-inner);
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .total-summary-label {
+            font-family: 'Cinzel', Georgia, serif;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            font-size: 11px;
+        }
+
+        .total-summary-value {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            color: var(--gold-bright);
+            font-size: 14px;
+        }
+
         .row-fight {
             background-color: rgba(212, 175, 55, 0.12);
             color: var(--text);
@@ -307,5 +339,177 @@
 <div class="app-bg">
     <div class="translate-box"><div class="gtranslate_wrapper"></div></div>
     <header class="card header-card">
-        <h1 class="title">Royals Protective March Calculator</h1>
+        <h1 class="title">Royals protective march Calculator</h1>
         <div class="subtitle">Alliance Tactical Deployments</div>
+    </header>
+
+    <div class="card">
+        <div style="margin-bottom: 14px;">
+            <label class="input-label">Matrix Setup</label>
+            <div class="grid-2">
+                <button onclick="setMatrix(3)" id="m3" class="toggle-btn active">3-Tier Matrix</button>
+                <button onclick="setMatrix(4)" id="m4" class="toggle-btn">4-Tier Matrix</button>
+            </div>
+        </div>
+
+        <div style="margin-bottom: 14px;">
+            <label class="input-label">Troop Bias Type</label>
+            <div class="grid-3">
+                <button onclick="setBias('RANGED')" id="bR" class="toggle-btn">Ranged</button>
+                <button onclick="setBias('GROUND')" id="bG" class="toggle-btn">Ground</button>
+                <button onclick="setBias('MOUNTED')" id="bM" class="toggle-btn active">Mounted</button>
+            </div>
+        </div>
+
+        <div style="margin-bottom: 6px;">
+            <label class="input-label">Total March Size</label>
+            <input type="number" id="marchSize" value="9000000" oninput="runCalc()" class="input-field march-highlight">
+        </div>
+
+        <div class="grid-2" style="margin-top: 12px; margin-bottom: 0;">
+            <div>
+                <label class="input-label">Top Tier</label>
+                <input type="number" id="topTier" value="15" min="5" max="25" oninput="runCalc()" class="input-field">
+            </div>
+            <div>
+                <label class="input-label">Layer Size</label>
+                <input type="number" id="layerSize" value="10000" oninput="runCalc()" class="input-field">
+            </div>
+        </div>
+
+        <div id="marchWarning" class="warning-banner"></div>
+    </div>
+
+    <div class="table-container">
+        <div class="table-header">
+            <span class="table-title">CALCULATED DEPLOYMENT ARCHITECTURE</span>
+            <span id="ratioInfo" class="ratio-badge notranslate">35% / 45% / 20%</span>
+        </div>
+        <div style="overflow-x: auto;">
+            <table>
+                <thead>
+                    <tr>
+                        <th style="padding-left: 12px;">Tier</th>
+                        <th class="text-right tc-ranged">Ranged</th>
+                        <th class="text-right tc-mounted">Mount</th>
+                        <th class="text-right tc-ground">Ground</th>
+                        <th class="text-right tc-siege">Siege</th>
+                    </tr>
+                </thead>
+                <tbody id="matrixDisplay" class="notranslate"></tbody>
+                <tfoot id="matrixFooter" class="notranslate"></tfoot>
+            </table>
+        </div>
+        <div class="total-summary-bar">
+            <span class="total-summary-label">Total Deployed Troops</span>
+            <span id="grandTotal" class="total-summary-value notranslate">9,000,000</span>
+        </div>
+    </div>
+</div>
+
+<script>
+const db = {
+    3: {
+        RANGED:  { w: [0.2, 0.3, 0.5], m: { R: 0.8, M: 0.1, G: 0.05, S: 0.05 } },
+        GROUND:  { w: [0.5, 0.3, 0.2], m: { R: 0.1, M: 0.05, G: 0.8, S: 0.05 } },
+        MOUNTED: { w: [0.35, 0.45, 0.2], m: { R: 0.1, M: 0.8, G: 0.05, S: 0.05 } }
+    },
+    4: {
+        RANGED:  { w: [0.1, 0.2, 0.3, 0.4], m: { R: 0.8, M: 0.1, G: 0.05, S: 0.05 } },
+        GROUND:  { w: [0.4, 0.3, 0.2, 0.1], m: { R: 0.1, M: 0.05, G: 0.8, S: 0.05 } },
+        MOUNTED: { w: [0.25, 0.45, 0.2, 0.1], m: { R: 0.1, M: 0.8, G: 0.05, S: 0.05 } }
+    }
+};
+
+let layers = 3, bias = 'MOUNTED';
+
+function setMatrix(n) {
+    layers = n;
+    document.getElementById('m3').className = n===3 ? "toggle-btn active" : "toggle-btn";
+    document.getElementById('m4').className = n===4 ? "toggle-btn active" : "toggle-btn";
+    runCalc();
+}
+
+function setBias(b) {
+    bias = b;
+    ['R', 'G', 'M'].forEach(k => {
+        let id = 'b' + k;
+        let profileKey = k === 'R' ? 'RANGED' : (k === 'G' ? 'GROUND' : 'MOUNTED');
+        document.getElementById(id).className = b === profileKey ? "toggle-btn active" : "toggle-btn";
+    });
+    runCalc();
+}
+
+function fmt(n) { return Math.round(n).toLocaleString('en-GB'); }
+
+function runCalc() {
+    const ms = parseFloat(document.getElementById('marchSize').value)||0;
+    const tt = parseInt(document.getElementById('topTier').value)||15;
+    const ls = parseFloat(document.getElementById('layerSize').value)||0;
+    
+    const data = db[layers][bias];
+    document.getElementById('ratioInfo').innerText = data.w.map(x => Math.round(x*100)+'%').join(' / ');
+
+    const lowFight = tt - layers + 1;
+    const uniLayers = Math.max(0, lowFight - 1);
+    const minRequired = uniLayers * ls * 4;
+    const netFight = Math.max(0, ms - minRequired);
+
+    const warnEl = document.getElementById('marchWarning');
+    if (ms < minRequired) {
+        warnEl.style.display = 'block';
+        warnEl.innerText = `Warning: Total March Size (${fmt(ms)}) is smaller than the minimum required for base layers (${fmt(minRequired)} across ${uniLayers} tiers). Fighting tiers are set to 0.`;
+    } else {
+        warnEl.style.display = 'none';
+    }
+
+    let html = '';
+    let totR = 0, totM = 0, totG = 0, totS = 0;
+
+    for(let i=tt; i>=1; i--) {
+        let r=ls, m=ls, g=ls, s=ls, isF = (i >= lowFight && i <= tt);
+        if(isF) {
+            let segment = netFight * data.w[tt - i];
+            r = segment * data.m.R; m = segment * data.m.M; g = segment * data.m.G; s = segment * data.m.S;
+        }
+        totR += Math.round(r);
+        totM += Math.round(m);
+        totG += Math.round(g);
+        totS += Math.round(s);
+
+        html += `<tr class="${isF ? 'row-fight' : 'row-layer'}">
+            <td style="padding-left: 12px;" class="tc-tier">T${i}</td>
+            <td class="text-right tc-ranged">${fmt(r)}</td>
+            <td class="text-right tc-mounted">${fmt(m)}</td>
+            <td class="text-right tc-ground">${fmt(g)}</td>
+            <td class="text-right tc-siege">${fmt(s)}</td>
+        </tr>`;
+    }
+    document.getElementById('matrixDisplay').innerHTML = html;
+
+    document.getElementById('matrixFooter').innerHTML = `<tr>
+        <td style="padding-left: 12px;" class="tc-tier">TOTAL</td>
+        <td class="text-right tc-ranged">${totR.toLocaleString('en-GB')}</td>
+        <td class="text-right tc-mounted">${totM.toLocaleString('en-GB')}</td>
+        <td class="text-right tc-ground">${totG.toLocaleString('en-GB')}</td>
+        <td class="text-right tc-siege">${totS.toLocaleString('en-GB')}</td>
+    </tr>`;
+
+    const grandTotal = totR + totM + totG + totS;
+    document.getElementById('grandTotal').innerText = grandTotal.toLocaleString('en-GB');
+}
+
+setTimeout(runCalc, 200);
+</script>
+<script>
+window.gtranslateSettings = {
+    default_language: "en",
+    native_language_names: true,
+    detect_browser_language: true,
+    wrapper_selector: ".gtranslate_wrapper",
+    select_language_label: "🌐 Language"
+};
+</script>
+<script src="https://cdn.gtranslate.net/widgets/latest/dropdown.js" defer></script>
+</body>
+</html>
