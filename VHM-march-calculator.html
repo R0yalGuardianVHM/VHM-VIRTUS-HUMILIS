@@ -214,6 +214,19 @@
             box-shadow: 0 0 14px rgba(212, 175, 55, 0.22);
         }
 
+        .warning-banner {
+            display: none;
+            margin-top: 12px;
+            padding: 10px 12px;
+            background: rgba(185, 28, 28, 0.18);
+            border: 1px solid rgba(248, 113, 113, 0.45);
+            border-radius: 8px;
+            color: #fca5a5;
+            font-size: 12px;
+            font-weight: 600;
+            line-height: 1.4;
+        }
+
         .table-container {
             overflow-x: auto;
             background: var(--panel-bg);
@@ -275,6 +288,38 @@
 
         tbody tr:last-child td { border-bottom: none; }
 
+        tfoot td {
+            background: linear-gradient(135deg, rgba(22, 20, 26, 0.96), rgba(10, 10, 14, 0.98));
+            border-top: 1px solid var(--gold-dim);
+            padding: 11px 10px;
+            font-weight: 700;
+        }
+
+        .total-summary-bar {
+            padding: 10px 14px;
+            background-color: var(--panel-inner);
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .total-summary-label {
+            font-family: 'Cinzel', Georgia, serif;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            font-size: 11px;
+        }
+
+        .total-summary-value {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            color: var(--gold-bright);
+            font-size: 14px;
+        }
+
         .row-fight {
             background-color: rgba(212, 175, 55, 0.12);
             color: var(--text);
@@ -328,6 +373,7 @@
                 <input type="number" id="layerSize" value="10000" oninput="runCalc()" class="input-field">
             </div>
         </div>
+        <div id="marchWarning" class="warning-banner"></div>
     </div>
     <div class="table-container">
         <div class="table-header">
@@ -346,7 +392,12 @@
                     </tr>
                 </thead>
                 <tbody id="matrixDisplay" class="notranslate"></tbody>
+                <tfoot id="matrixFooter" class="notranslate"></tfoot>
             </table>
+        </div>
+        <div class="total-summary-bar">
+            <span class="total-summary-label">Total Deployed Troops</span>
+            <span id="grandTotal" class="total-summary-value notranslate">6,000,000</span>
         </div>
     </div>
 </div>
@@ -375,13 +426,28 @@ function runCalc() {
     const tt = parseInt(document.getElementById('topTier').value) || 17;
     const ls = parseFloat(document.getElementById('layerSize').value) || 0;
     const activeWeights = db[layers][bias];
-    document.getElementById('ratioInfo').innerText = activeWeights.map(w => (w * 100) + '%').join(' / ');
+    document.getElementById('ratioInfo').innerText = activeWeights.map(w => Math.round(w * 100) + '%').join(' / ');
     let html = '';
     const fightTiers = [];
     for (let i = 0; i < layers; i++) { if (tt - i > 0) fightTiers.push(tt - i); }
     let totalLayersCount = 0;
-    for (let t = 1; t <= tt; t++) { if (!fightTiers.includes(t)) totalLayersCount += 4; }
-    const remainingMarchSpace = Math.max(0, ms - (totalLayersCount * ls));
+    for (let t = 1; t <= tt; t++) {
+        if (!fightTiers.includes(t)) totalLayersCount += 4;
+        else totalLayersCount += 3;
+    }
+    const minRequired = totalLayersCount * ls;
+    const remainingMarchSpace = Math.max(0, ms - minRequired);
+
+    const warnEl = document.getElementById('marchWarning');
+    if (ms < minRequired) {
+        warnEl.style.display = 'block';
+        warnEl.innerText = `Warning: Total March Size (${fmt(ms)}) is smaller than the minimum required for base layers (${fmt(minRequired)} across ${totalLayersCount} layer slots). Primary fighting slots are set to 0.`;
+    } else {
+        warnEl.style.display = 'none';
+    }
+
+    let totR = 0, totM = 0, totG = 0, totS = 0;
+
     for (let t = tt; t >= 1; t--) {
         let isFight = fightTiers.includes(t), rowClass = isFight ? 'row-fight' : 'row-layer';
         let rVal = ls, mVal = ls, gVal = ls, sVal = ls;
@@ -391,9 +457,25 @@ function runCalc() {
             else if (bias === 'GROUND') gVal = remainingMarchSpace * w;
             else if (bias === 'MOUNTED') mVal = remainingMarchSpace * w;
         }
+        totR += Math.round(rVal);
+        totM += Math.round(mVal);
+        totG += Math.round(gVal);
+        totS += Math.round(sVal);
+
         html += `<tr class="${rowClass}"><td style="padding-left:12px;" class="tc-tier">T${t}</td><td class="text-right">${fmt(rVal)}</td><td class="text-right">${fmt(mVal)}</td><td class="text-right">${fmt(gVal)}</td><td class="text-right">${fmt(sVal)}</td></tr>`;
     }
     document.getElementById('matrixDisplay').innerHTML = html;
+
+    document.getElementById('matrixFooter').innerHTML = `<tr>
+        <td style="padding-left: 12px;" class="tc-tier">TOTAL</td>
+        <td class="text-right tc-ranged">${totR.toLocaleString('en-GB')}</td>
+        <td class="text-right tc-mounted">${totM.toLocaleString('en-GB')}</td>
+        <td class="text-right tc-ground">${totG.toLocaleString('en-GB')}</td>
+        <td class="text-right tc-siege">${totS.toLocaleString('en-GB')}</td>
+    </tr>`;
+
+    const grandTotal = totR + totM + totG + totS;
+    document.getElementById('grandTotal').innerText = grandTotal.toLocaleString('en-GB');
 }
 window.onload = function() { runCalc(); };
 </script>
