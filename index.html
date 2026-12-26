@@ -3,33 +3,36 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#070709" />
   <title>[VHM] Virtus Humilis — Alliance Hub</title>
+  <meta name="description" content="Official alliance command hub for [VHM] Virtus Humilis. March, Protective, Hive, Building, Monster, and Gear calculators in one place." />
+  <meta property="og:title" content="[VHM] Virtus Humilis — Alliance Hub" />
+  <meta property="og:description" content="Official tactical calculators and planning tools for [VHM] Virtus Humilis." />
+  <meta property="og:image" content="VHM-logo.png" />
+  <meta property="og:type" content="website" />
   <link rel="icon" type="image/png" href="VHM-logo.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
       --vhm-logo: url('VHM-logo.png');
       --bg-obsidian: #070709;
-      --panel-bg: rgba(16, 16, 21, 0.88);
-      --panel-inner: rgba(10, 10, 14, 0.9);
+      --panel-bg: rgba(16, 15, 20, 0.86);
+      --panel-inner: rgba(10, 10, 14, 0.92);
       --gold: #d4af37;
       --gold-bright: #f3d27a;
-      --gold-dim: rgba(212, 175, 55, 0.28);
-      --border: rgba(212, 175, 55, 0.25);
+      --gold-dim: rgba(212, 175, 55, 0.25);
+      --border: rgba(212, 175, 55, 0.22);
       --text: #f3efe6;
-      --muted: #a39b8b;
+      --muted: #a69d8c;
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
-      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      font-family: 'DM Sans', system-ui, -apple-system, sans-serif;
       background-color: var(--bg-obsidian);
       color: var(--text);
       display: flex;
@@ -40,35 +43,161 @@
       position: relative;
     }
 
-    /* Matching Background Watermark & Vignette */
+    /* Softened background watermark keeping your exact VHM-logo.png intact */
     body::before {
       content: "";
       position: fixed;
       inset: 0;
-      z-index: -2;
-      background-image: var(--vhm-logo);
-      background-position: center center;
-      background-size: cover;
-      background-repeat: no-repeat;
-      filter: contrast(1.08) brightness(0.4);
+      z-index: -4;
+      background: var(--vhm-logo) center / cover no-repeat;
+      opacity: 0.24;
+      filter: contrast(1.06) brightness(0.62);
+      transform: translateZ(0);
     }
 
     body::after {
       content: "";
       position: fixed;
       inset: 0;
-      z-index: -1;
-      background: radial-gradient(circle at center, rgba(10, 10, 14, 0.45) 0%, rgba(5, 5, 7, 0.93) 85%);
+      z-index: -3;
+      background: radial-gradient(circle at 50% 34%, rgba(16, 14, 20, 0.34) 0%, rgba(7, 7, 9, 0.92) 82%);
       pointer-events: none;
     }
 
+    /* Atmospheric smoke & golden lighting glows */
+    .atmosphere-layer {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      pointer-events: none;
+      overflow: hidden;
+      transition: opacity 0.55s ease;
+    }
+    body.tool-active .atmosphere-layer { opacity: 0; }
+
+    .light-beam {
+      position: absolute;
+      left: 50%;
+      top: -18vh;
+      width: min(92vw, 980px);
+      height: 70vh;
+      border-radius: 50%;
+      transform: translate3d(-50%, 0, 0);
+      background: radial-gradient(ellipse at 50% 40%, rgba(243, 210, 122, 0.22) 0%, rgba(212, 175, 55, 0.1) 36%, transparent 74%);
+      filter: blur(26px);
+      animation: vhm-beam-pulse 8.5s ease-in-out infinite;
+    }
+    .horizon-glow {
+      position: absolute;
+      left: 50%;
+      bottom: -22vh;
+      width: min(115vw, 1280px);
+      height: 48vh;
+      border-radius: 50%;
+      transform: translate3d(-50%, 0, 0);
+      background: radial-gradient(ellipse at 50% 60%, rgba(212, 175, 55, 0.18) 0%, rgba(168, 124, 34, 0.07) 44%, transparent 74%);
+      filter: blur(36px);
+      animation: vhm-beam-pulse 11s ease-in-out infinite reverse;
+    }
+    .corner-glow-l,
+    .corner-glow-r {
+      position: absolute;
+      top: 18vh;
+      width: 42vw;
+      height: 54vh;
+      border-radius: 50%;
+      filter: blur(44px);
+    }
+    .corner-glow-l {
+      left: -12vw;
+      background: radial-gradient(circle, rgba(212, 175, 55, 0.13) 0%, transparent 72%);
+      animation: vhm-glow-drift-l 14s ease-in-out infinite;
+    }
+    .corner-glow-r {
+      right: -12vw;
+      background: radial-gradient(circle, rgba(243, 210, 122, 0.11) 0%, transparent 72%);
+      animation: vhm-glow-drift-r 16s ease-in-out infinite;
+    }
+    #cursor-glow {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      transition: opacity 0.45s ease;
+    }
+    @keyframes vhm-beam-pulse {
+      0%, 100% { opacity: 0.62; transform: translate3d(-50%, 0, 0) scale(1); }
+      50% { opacity: 0.92; transform: translate3d(-50%, 10px, 0) scale(1.06); }
+    }
+    @keyframes vhm-glow-drift-l {
+      0%, 100% { opacity: 0.48; transform: translate3d(0, 0, 0) scale(1); }
+      50% { opacity: 0.78; transform: translate3d(4vw, 3vh, 0) scale(1.08); }
+    }
+    @keyframes vhm-glow-drift-r {
+      0%, 100% { opacity: 0.42; transform: translate3d(0, 0, 0) scale(1); }
+      50% { opacity: 0.72; transform: translate3d(-4vw, -2vh, 0) scale(1.07); }
+    }
+
+    .smoke-layer {
+      position: absolute;
+      inset: -25%;
+      pointer-events: none;
+      mix-blend-mode: screen;
+      will-change: transform, opacity;
+    }
+    .smoke-1 {
+      background:
+        radial-gradient(ellipse 46% 32% at 24% 82%, rgba(212, 175, 55, 0.085) 0%, transparent 68%),
+        radial-gradient(ellipse 52% 38% at 72% 76%, rgba(185, 172, 148, 0.075) 0%, transparent 66%),
+        radial-gradient(ellipse 38% 28% at 48% 88%, rgba(243, 210, 122, 0.06) 0%, transparent 64%);
+      filter: blur(44px);
+      animation: vhm-smoke-1 26s ease-in-out infinite;
+    }
+    .smoke-2 {
+      background:
+        radial-gradient(ellipse 44% 30% at 78% 28%, rgba(196, 182, 154, 0.065) 0%, transparent 68%),
+        radial-gradient(ellipse 48% 34% at 18% 42%, rgba(212, 175, 55, 0.06) 0%, transparent 68%),
+        radial-gradient(ellipse 42% 28% at 54% 62%, rgba(165, 154, 134, 0.055) 0%, transparent 65%);
+      filter: blur(52px);
+      animation: vhm-smoke-2 32s ease-in-out infinite;
+    }
+    .smoke-3 {
+      background:
+        radial-gradient(ellipse 56% 24% at 50% 94%, rgba(212, 175, 55, 0.095) 0%, transparent 70%),
+        radial-gradient(ellipse 36% 26% at 32% 68%, rgba(205, 190, 162, 0.05) 0%, transparent 66%);
+      filter: blur(40px);
+      animation: vhm-smoke-3 22s ease-in-out infinite;
+    }
+    @keyframes vhm-smoke-1 {
+      0%, 100% { transform: translate3d(-12%, 4%, 0) scale(1); opacity: 0.42; }
+      50% { transform: translate3d(10%, -5%, 0) scale(1.12); opacity: 0.64; }
+    }
+    @keyframes vhm-smoke-2 {
+      0%, 100% { transform: translate3d(14%, -2%, 0) scale(1.06); opacity: 0.36; }
+      50% { transform: translate3d(-10%, 6%, 0) scale(0.96); opacity: 0.56; }
+    }
+    @keyframes vhm-smoke-3 {
+      0%, 100% { transform: translate3d(-6%, 8%, 0) scale(1); opacity: 0.3; }
+      50% { transform: translate3d(8%, -4%, 0) scale(1.15); opacity: 0.5; }
+    }
+
+    /* Subtle rising gold embers canvas */
+    #ember-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -1;
+      pointer-events: none;
+      transition: opacity 0.4s ease;
+    }
+    body.tool-active #ember-canvas { opacity: 0; }
+
     /* Persistent Top Bar */
     .hub-header {
-      background: linear-gradient(135deg, rgba(22, 20, 26, 0.95), rgba(10, 10, 14, 0.97));
+      background: linear-gradient(180deg, rgba(18, 16, 22, 0.96), rgba(10, 10, 14, 0.95));
       border-bottom: 1px solid var(--gold-dim);
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(243, 210, 122, 0.15);
-      backdrop-filter: blur(10px);
-      padding: 10px 16px;
+      backdrop-filter: blur(12px);
+      padding: 10px 18px;
       flex-shrink: 0;
       z-index: 20;
     }
@@ -77,115 +206,124 @@
       max-width: 1380px;
       margin: 0 auto;
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 16px;
     }
 
-    .brand-box {
+    .brand-btn {
       display: flex;
       align-items: center;
       gap: 12px;
+      background: none;
+      border: none;
+      color: inherit;
+      cursor: pointer;
+      padding: 4px 2px;
+      border-radius: 8px;
+      flex-shrink: 0;
+    }
+
+    .brand-btn:focus-visible {
+      outline: 2px solid var(--gold-bright);
+      outline-offset: 4px;
     }
 
     .brand-crest {
-      width: 46px;
-      height: 46px;
+      width: 40px;
+      height: 40px;
       border-radius: 50%;
-      border: 2px solid var(--gold);
+      border: 1.5px solid var(--gold);
       background-color: #0b0b0f;
       object-fit: cover;
-      box-shadow: 0 0 16px rgba(212, 175, 55, 0.35);
+      box-shadow: 0 0 14px rgba(212, 175, 55, 0.28);
       flex-shrink: 0;
-      display: block;
     }
 
-    .brand-title h1 {
+    .brand-wordmark {
       font-family: 'Cinzel', Georgia, serif;
-      font-size: clamp(1rem, 2.5vw, 1.35rem);
+      font-size: clamp(0.95rem, 2vw, 1.2rem);
       font-weight: 700;
       letter-spacing: 0.08em;
       text-transform: uppercase;
       background: linear-gradient(180deg, #fff5d6 0%, #d4af37 55%, #9c7422 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
-      line-height: 1.2;
-    }
-
-    .brand-title p {
-      margin-top: 2px;
-      font-family: 'Cinzel', Georgia, serif;
-      font-size: 0.68rem;
-      letter-spacing: 0.18em;
-      color: var(--muted);
-      text-transform: uppercase;
+      white-space: nowrap;
     }
 
     .header-right {
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
-      gap: 10px;
+      gap: 12px;
+      min-width: 0;
     }
 
-    /* Navigation Tabs */
+    /* Navigation Tabs with sliding gold underline */
     .hub-tabs {
+      position: relative;
       display: flex;
-      gap: 8px;
+      align-items: center;
+      gap: 4px;
       overflow-x: auto;
       scrollbar-width: none;
       padding-bottom: 2px;
     }
 
-    .hub-tabs::-webkit-scrollbar {
-      display: none;
-    }
+    .hub-tabs::-webkit-scrollbar { display: none; }
 
     .tab-btn {
-      background: var(--panel-inner);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 8px 14px;
-      font-family: 'Cinzel', Georgia, serif;
-      font-size: 0.8rem;
-      font-weight: 700;
-      letter-spacing: 0.05em;
+      position: relative;
+      background: transparent;
+      color: var(--muted);
+      border: none;
+      border-radius: 6px;
+      padding: 8px 12px;
+      font-family: 'DM Sans', system-ui, sans-serif;
+      font-size: 0.84rem;
+      font-weight: 600;
       cursor: pointer;
       white-space: nowrap;
-      transition: all 0.15s ease;
+      transition: color 180ms var(--ease-out);
     }
 
-    .tab-btn:hover {
-      background: rgba(45, 42, 54, 0.96);
-      border-color: var(--gold);
+    .tab-btn:hover { color: var(--text); }
+    .tab-btn.active { color: var(--gold-bright); }
+
+    .tab-btn:focus-visible {
+      outline: 2px solid var(--gold-bright);
+      outline-offset: -2px;
     }
 
-    .tab-btn.active {
-      background: linear-gradient(135deg, rgba(212, 175, 55, 0.25), rgba(22, 20, 26, 0.96));
-      border-color: var(--gold);
-      color: var(--gold-bright);
-      box-shadow: 0 0 14px rgba(212, 175, 55, 0.22);
+    .tab-indicator {
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      height: 2px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, rgba(212, 175, 55, 0.35), var(--gold-bright), rgba(212, 175, 55, 0.35));
+      transition: transform 240ms var(--ease-out), width 240ms var(--ease-out);
+      pointer-events: none;
     }
 
-    /* Language Selector Styling */
+    /* Language Selector */
     .gtranslate_wrapper select.gt_selector {
       background: var(--panel-inner) !important;
       color: var(--gold-bright) !important;
       border: 1px solid var(--border) !important;
       border-radius: 8px !important;
-      padding: 8px 10px !important;
-      font-family: 'Inter', system-ui, sans-serif !important;
+      padding: 7px 10px !important;
+      font-family: 'DM Sans', system-ui, sans-serif !important;
       font-size: 0.78rem !important;
       font-weight: 600 !important;
       outline: none !important;
       cursor: pointer;
-      max-width: 175px;
+      max-width: 165px;
+      transition: border-color 180ms ease;
     }
 
     .gtranslate_wrapper select.gt_selector:hover,
-    .gtranslate_wrapper select.gt_selector:focus {
+    .gtranslate_wrapper select.gt_selector:focus-visible {
       border-color: var(--gold) !important;
     }
 
@@ -197,7 +335,6 @@
       width: 100%;
     }
 
-    /* Home Tab Landing Page */
     #home-view {
       height: 100%;
       overflow-y: auto;
@@ -206,36 +343,83 @@
       align-items: center;
       justify-content: safe center;
       text-align: center;
-      padding: 28px 16px;
+      padding: 36px 20px 44px;
+    }
+
+    /* Hero Crest */
+    .hero-crest-wrap {
+      position: relative;
+      width: 136px;
+      height: 136px;
+      display: grid;
+      place-items: center;
+      margin-bottom: 20px;
+    }
+
+    .hero-crest-aura {
+      position: absolute;
+      inset: -26px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(212, 175, 55, 0.34) 0%, rgba(212, 175, 55, 0.08) 46%, transparent 72%);
+      animation: vhm-breathe 5.2s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    .hero-crest-halo {
+      position: absolute;
+      inset: -5px;
+      border-radius: 50%;
+      background: conic-gradient(
+        from 0deg,
+        transparent 0deg,
+        rgba(243, 210, 122, 0.72) 55deg,
+        rgba(212, 175, 55, 0.12) 120deg,
+        transparent 200deg,
+        rgba(243, 210, 122, 0.5) 275deg,
+        transparent 360deg
+      );
+      animation: vhm-halo-spin 16s linear infinite;
+      pointer-events: none;
+    }
+
+    @keyframes vhm-halo-spin {
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes vhm-breathe {
+      0%, 100% { opacity: 0.5; transform: scale(0.97); }
+      50% { opacity: 0.85; transform: scale(1.05); }
     }
 
     .hero-crest {
+      position: relative;
       width: 124px;
       height: 124px;
       border-radius: 50%;
       border: 2px solid var(--gold);
       background-color: #0b0b0f;
       object-fit: cover;
-      box-shadow: 0 0 28px rgba(212, 175, 55, 0.4);
-      margin-bottom: 18px;
+      box-shadow: 0 0 28px rgba(212, 175, 55, 0.32);
+      z-index: 1;
     }
 
     .hero-title {
       font-family: 'Cinzel', Georgia, serif;
-      font-size: clamp(1.5rem, 4vw, 2.2rem);
+      font-size: clamp(1.65rem, 4vw, 2.5rem);
       font-weight: 800;
-      letter-spacing: 0.1em;
+      letter-spacing: 0.08em;
       text-transform: uppercase;
       background: linear-gradient(180deg, #fff5d6 0%, #d4af37 55%, #9c7422 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
-      margin-bottom: 6px;
+      text-wrap: balance;
+      margin-bottom: 8px;
     }
 
     .hero-motto {
       font-family: 'Cinzel', Georgia, serif;
-      font-size: 0.78rem;
-      letter-spacing: 0.22em;
+      font-size: 0.76rem;
+      letter-spacing: 0.2em;
       color: var(--gold-bright);
       text-transform: uppercase;
       margin-bottom: 14px;
@@ -244,237 +428,420 @@
     .hero-subtitle {
       color: var(--muted);
       max-width: 520px;
-      margin-bottom: 28px;
-      font-size: 0.92rem;
-      line-height: 1.55;
+      margin-bottom: 30px;
+      font-size: 0.94rem;
+      line-height: 1.58;
     }
 
+    /* Tool Grid */
     .tool-cards {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(min(295px, 100%), 1fr));
-      gap: 14px;
+      grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+      gap: 16px;
       width: 100%;
-      max-width: 1220px;
+      max-width: 1180px;
     }
 
     .card {
+      position: relative;
+      overflow: hidden;
       background: var(--panel-bg);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 20px;
+      padding: 22px;
       text-align: left;
+      color: inherit;
+      font-family: inherit;
       cursor: pointer;
       backdrop-filter: blur(10px);
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
-      transition: transform 0.15s ease, border-color 0.2s ease, box-shadow 0.2s ease;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 12px;
+      gap: 18px;
+      transition: transform 200ms var(--ease-out), border-color 200ms ease, background-color 200ms ease;
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: -40% -60%;
+      background: linear-gradient(115deg, transparent 38%, rgba(243, 210, 122, 0.1) 48%, rgba(255, 245, 214, 0.16) 50%, rgba(243, 210, 122, 0.08) 52%, transparent 62%);
+      transform: translate3d(-55%, 0, 0);
+      transition: transform 680ms var(--ease-out), opacity 250ms ease;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .card:hover::before,
+    .card:focus-visible::before {
+      opacity: 1;
+      transform: translate3d(55%, 0, 0);
     }
 
     .card:hover {
-      transform: translateY(-3px);
+      transform: translateY(-4px);
       border-color: var(--gold);
-      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.7), 0 0 18px rgba(212, 175, 55, 0.2);
+      background: rgba(24, 21, 28, 0.92);
+    }
+
+    .card:focus-visible {
+      outline: 2px solid var(--gold-bright);
+      outline-offset: 2px;
+      border-color: var(--gold);
+    }
+
+    .card-meta {
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-bottom: 6px;
     }
 
     .card h3 {
       font-family: 'Cinzel', Georgia, serif;
-      font-size: 1.02rem;
-      letter-spacing: 0.06em;
+      font-size: 1.04rem;
+      letter-spacing: 0.05em;
       color: var(--gold-bright);
       margin-bottom: 6px;
       text-transform: uppercase;
     }
 
     .card p {
-      font-size: 0.84rem;
-      color: var(--muted);
-      line-height: 1.45;
+      font-size: 0.87rem;
+      color: #bdb3a1;
+      line-height: 1.5;
     }
 
     .card-cta {
-      display: inline-block;
-      align-self: flex-start;
-      background: linear-gradient(180deg, #d4af37, #9e781f);
-      color: #110e07;
-      border: 1px solid #f3d27a;
-      border-radius: 7px;
-      padding: 6px 12px;
-      font-size: 0.78rem;
-      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--gold-bright);
     }
 
-    /* Embedded Tool Frame */
-    #tool-frame {
+    .card-cta .arrow {
+      display: inline-block;
+      transition: transform 200ms var(--ease-out);
+    }
+
+    .card:hover .card-cta .arrow,
+    .card:focus-visible .card-cta .arrow {
+      transform: translateX(4px);
+    }
+
+    .hub-footer {
+      margin-top: 28px;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    /* Staggered Entrance Animations */
+    @keyframes vhm-rise-in {
+      from { opacity: 0; transform: translate3d(0, 14px, 0); }
+      to { opacity: 1; transform: translate3d(0, 0, 0); }
+    }
+
+    .reveal {
+      opacity: 0;
+      animation: vhm-rise-in 560ms var(--ease-out) forwards;
+      animation-delay: var(--delay, 0ms);
+    }
+
+    /* Tool Frame + Smooth Cross-fade Loader */
+    #frame-wrap {
+      position: relative;
       width: 100%;
       height: 100%;
-      border: none;
       display: none;
       background-color: var(--bg-obsidian);
     }
 
-    @media (max-width: 760px) {
-      .hub-header {
-        padding: 10px 12px;
+    #frame-loader {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      background: rgba(7, 7, 9, 0.9);
+      z-index: 2;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 200ms ease;
+    }
+
+    #frame-loader.visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .loader-ring {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 2px solid rgba(212, 175, 55, 0.18);
+      border-top-color: var(--gold-bright);
+      animation: vhm-spin 0.85s linear infinite;
+    }
+
+    @keyframes vhm-spin { to { transform: rotate(360deg); } }
+
+    #tool-frame {
+      width: 100%;
+      height: 100%;
+      border: none;
+      display: block;
+      background-color: var(--bg-obsidian);
+      opacity: 0;
+      transition: opacity 260ms var(--ease-out);
+    }
+
+    #tool-frame.ready { opacity: 1; }
+
+    @media (max-width: 820px) {
+      .hub-header { padding: 10px 12px; }
+      .hub-header-inner { flex-wrap: wrap; gap: 10px; }
+      .header-right, .hub-tabs { width: 100%; }
+      .header-right { justify-content: space-between; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation: none !important;
+        transition-duration: 0.01ms !important;
       }
-      .header-right,
-      .hub-tabs {
-        width: 100%;
-      }
+      .reveal { opacity: 1 !important; transform: none !important; }
+      #ember-canvas, .atmosphere-layer { display: none !important; }
     }
   </style>
 </head>
 <body>
-
-  <!-- Persistent Header (Visible on Main Page & Every Tab) -->
+  <div class="atmosphere-layer" aria-hidden="true">
+    <div class="light-beam"></div>
+    <div class="horizon-glow"></div>
+    <div class="corner-glow-l"></div>
+    <div class="corner-glow-r"></div>
+    <div id="cursor-glow"></div>
+    <div class="smoke-layer smoke-1"></div>
+    <div class="smoke-layer smoke-2"></div>
+    <div class="smoke-layer smoke-3"></div>
+  </div>
+  <canvas id="ember-canvas" aria-hidden="true"></canvas>
   <header class="hub-header">
     <div class="hub-header-inner">
-      <div class="brand-box">
+      <button type="button" class="brand-btn" id="brandHomeBtn" aria-label="Return to Virtus Humilis Home">
         <img id="hubCrest" class="brand-crest" src="VHM-logo.png" alt="VHM Alliance Crest" />
-        <div class="brand-title">
-          <h1 class="notranslate">[VHM] Virtus Humilis</h1>
-          <p>Alliance Tactical Hub</p>
-        </div>
-      </div>
+        <span class="brand-wordmark notranslate">[VHM] Virtus Humilis</span>
+      </button>
 
       <div class="header-right">
-        <nav class="hub-tabs" id="hubTabs">
-          <button class="tab-btn active" onclick="showHome(this)">Home</button>
-          <button class="tab-btn" onclick="openTool('VHM-march-calculator.html', this)">March Calculator</button>
-          <button class="tab-btn" onclick="openTool('VHM-protective-calculator.html', this)">Protective Calculator</button>
-          <button class="tab-btn" onclick="openTool('hive-planner.html', this)">Hive Planner</button>
-          <button class="tab-btn" onclick="openTool('evony-building-calculator.html', this)">Building Calculator</button>
-          <button class="tab-btn" onclick="openTool('evony-monster-calculator.html', this)">Monster Calculator</button>
-          <button class="tab-btn" onclick="openTool('Evonygearcalculator.html', this)">Gear Calculator</button>
+        <nav class="hub-tabs" id="hubTabs" aria-label="Alliance tools">
+          <button type="button" class="tab-btn active" data-home="true" aria-current="page">Home</button>
+          <span class="tab-indicator" id="tabIndicator" aria-hidden="true"></span>
         </nav>
         <div class="gtranslate_wrapper"></div>
       </div>
     </div>
   </header>
 
-  <!-- Main Content -->
   <main>
-    <!-- Home / Landing Tab -->
     <section id="home-view">
-      <img id="heroCrest" class="hero-crest" src="VHM-logo.png" alt="VHM Alliance Crest" />
-      <h2 class="hero-title notranslate">[VHM] Virtus Humilis</h2>
-      <div class="hero-motto">Virtus Humilis • Strength &amp; Precision</div>
-      <p class="hero-subtitle">
-        Official alliance command hub for [VHM] Virtus Humilis. Choose a tool below or switch tabs anytime from the top bar.
+      <div class="hero-crest-wrap reveal" style="--delay: 40ms">
+        <span class="hero-crest-aura" aria-hidden="true"></span>
+        <span class="hero-crest-halo" aria-hidden="true"></span>
+        <img id="heroCrest" class="hero-crest" src="VHM-logo.png" alt="VHM Alliance Crest" />
+      </div>
+      <h1 class="hero-title notranslate reveal" style="--delay: 110ms">[VHM] Virtus Humilis</h1>
+      <p class="hero-motto reveal" style="--delay: 170ms">Strength &middot; Precision &middot; Discipline</p>
+      <p class="hero-subtitle reveal" style="--delay: 220ms">
+        Official alliance command hub for [VHM] Virtus Humilis. Select a calculator or planner below, or press keys 1–6 anytime.
       </p>
 
-      <div class="tool-cards">
-        <div class="card" onclick="triggerTab(1)">
-          <div>
-            <h3>March Calculator</h3>
-            <p>Calculate march formations, troop ratios with precision.</p>
-          </div>
-          <span class="card-cta">Open Calculator →</span>
-        </div>
+      <div class="tool-cards" id="toolCards"></div>
 
-        <div class="card" onclick="triggerTab(2)">
-          <div>
-            <h3>Protective Calculator</h3>
-            <p>(under testing) Newmeta march style for attacking keeps</p>
-          </div>
-          <span class="card-cta">Open Calculator →</span>
-        </div>
-
-        <div class="card" onclick="triggerTab(3)">
-          <div>
-            <h3>Hive Planner</h3>
-            <p>Plan keep placements, Chalons / Glory layouts, alliance buildings, and BF grids.</p>
-          </div>
-          <span class="card-cta">Open Planner →</span>
-        </div>
-
-        <div class="card" onclick="triggerTab(4)">
-          <div>
-            <h3>Building Calculator</h3>
-            <p>Calculate resource costs, speedups, and prerequisites for building upgrades.</p>
-          </div>
-          <span class="card-cta">Open Calculator →</span>
-        </div>
-
-        <div class="card" onclick="triggerTab(5)">
-          <div>
-            <h3>Monster Calculator</h3>
-            <p>Calculate monster kills from available stamina, reduction %, and guaranteed chest rewards.</p>
-          </div>
-          <span class="card-cta">Open Calculator →</span>
-        </div>
-
-        <div class="card" onclick="triggerTab(6)">
-          <div>
-            <h3>Gear Calculator</h3>
-            <p>Calculate general equipment crafting costs, materials, and gear stats.</p>
-          </div>
-          <span class="card-cta">Open Calculator →</span>
-        </div>
-      </div>
+      <p class="hub-footer">Keys 1–6 open tools &middot; Esc returns home</p>
     </section>
 
-    <!-- Embedded Pages -->
-    <iframe id="tool-frame" title="VHM Alliance Tool" allowfullscreen></iframe>
+    <div id="frame-wrap">
+      <div id="frame-loader" aria-hidden="true"><div class="loader-ring"></div></div>
+      <iframe id="tool-frame" title="VHM Alliance Tool" allowfullscreen></iframe>
+    </div>
   </main>
 
   <script>
-    // Auto-detect logo casing/format & sync background watermark
-    const hubCrest = document.getElementById('hubCrest');
-    const heroCrest = document.getElementById('heroCrest');
-    const logoCandidates = ['VHM-logo.png', 'vhm-logo.png', 'VHM-logo.jpg', 'vhm-logo.jpg', 'VHM-logo.webp'];
-    let logoIdx = 0;
-
-    hubCrest.addEventListener('load', () => {
-      const validSrc = hubCrest.getAttribute('src');
-      heroCrest.src = validSrc;
-      document.documentElement.style.setProperty('--vhm-logo', `url('${validSrc}')`);
-    });
-
-    hubCrest.addEventListener('error', () => {
-      logoIdx++;
-      if (logoIdx < logoCandidates.length) {
-        hubCrest.src = logoCandidates[logoIdx];
+    // Single source of truth for both header tabs and landing cards
+    const VHM_TOOLS = [
+      {
+            "id": "march",
+            "tabLabel": "March",
+            "title": "March Calculator",
+            "file": "VHM-march-calculator.html",
+            "category": "Formations",
+            "statusNote": "",
+            "description": "Calculate march formations and troop ratios with precision.",
+            "ctaLabel": "Open calculator",
+            "key": "1"
+      },
+      {
+            "id": "protective",
+            "tabLabel": "Protective",
+            "title": "Protective Calculator",
+            "file": "VHM-protective-calculator.html",
+            "category": "Attack meta",
+            "statusNote": "In testing",
+            "description": "New meta march style for attacking keeps.",
+            "ctaLabel": "Open calculator",
+            "key": "2"
+      },
+      {
+            "id": "hive",
+            "tabLabel": "Hive",
+            "title": "Hive Planner",
+            "file": "hive-planner.html",
+            "category": "Layout",
+            "statusNote": "",
+            "description": "Plan keep placements, Chalons and Glory layouts, alliance buildings, and BF grids.",
+            "ctaLabel": "Open planner",
+            "key": "3"
+      },
+      {
+            "id": "building",
+            "tabLabel": "Building",
+            "title": "Building Calculator",
+            "file": "evony-building-calculator.html",
+            "category": "Progression",
+            "statusNote": "",
+            "description": "Calculate resource costs, speedups, and prerequisites for building upgrades.",
+            "ctaLabel": "Open calculator",
+            "key": "4"
+      },
+      {
+            "id": "monster",
+            "tabLabel": "Monster",
+            "title": "Monster Calculator",
+            "file": "evony-monster-calculator.html",
+            "category": "Rallying",
+            "statusNote": "",
+            "description": "Calculate monster kills from available stamina, reduction percentage, and guaranteed chest rewards.",
+            "ctaLabel": "Open calculator",
+            "key": "5"
+      },
+      {
+            "id": "gear",
+            "tabLabel": "Gear",
+            "title": "Gear Calculator",
+            "file": "Evonygearcalculator.html",
+            "category": "Equipment",
+            "statusNote": "",
+            "description": "Calculate general equipment crafting costs, materials, and gear stats.",
+            "ctaLabel": "Open calculator",
+            "key": "6"
       }
+];
+
+    const hubTabs = document.getElementById('hubTabs');
+    const tabIndicator = document.getElementById('tabIndicator');
+    const toolCards = document.getElementById('toolCards');
+    const homeView = document.getElementById('home-view');
+    const frameWrap = document.getElementById('frame-wrap');
+    const frameLoader = document.getElementById('frame-loader');
+    const toolFrame = document.getElementById('tool-frame');
+    const brandHomeBtn = document.getElementById('brandHomeBtn');
+
+    // Populate tabs & accessible <button> cards from VHM_TOOLS
+    VHM_TOOLS.forEach((tool, idx) => {
+      const tab = document.createElement('button');
+      tab.type = 'button';
+      tab.className = 'tab-btn';
+      tab.dataset.tool = tool.file;
+      tab.textContent = tool.tabLabel;
+      tab.addEventListener('click', () => openTool(tool.file, tab));
+      hubTabs.insertBefore(tab, tabIndicator);
+
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = 'card reveal';
+      card.style.setProperty('--delay', (260 + idx * 55) + 'ms');
+      card.dataset.tool = tool.file;
+      const metaParts = [tool.category];
+      if (tool.statusNote) metaParts.push(tool.statusNote);
+      card.innerHTML =
+        '<div>' +
+          '<div class="card-meta">' + metaParts.join(' &middot; ') + '</div>' +
+          '<h3>' + tool.title + '</h3>' +
+          '<p>' + tool.description + '</p>' +
+        '</div>' +
+        '<span class="card-cta">' + tool.ctaLabel + ' <span class="arrow" aria-hidden="true">&rarr;</span></span>';
+      card.addEventListener('click', () => openTool(tool.file, tab));
+      toolCards.appendChild(card);
     });
 
-    // Tab Navigation
-    const homeView = document.getElementById('home-view');
-    const toolFrame = document.getElementById('tool-frame');
-    const tabButtons = document.querySelectorAll('#hubTabs .tab-btn');
-    const VHM_LANG_KEY = 'vhm_selected_lang';
-    let lastIframeLang = 'en';
+    const homeTab = hubTabs.querySelector('[data-home="true"]');
+    homeTab.addEventListener('click', () => showHome());
+    brandHomeBtn.addEventListener('click', () => showHome());
+
+    function moveIndicator(activeBtn) {
+      if (!activeBtn) return;
+      tabIndicator.style.width = activeBtn.offsetWidth + 'px';
+      tabIndicator.style.transform = 'translateX(' + activeBtn.offsetLeft + 'px)';
+    }
 
     function setActiveTab(activeBtn) {
-      tabButtons.forEach(btn => btn.classList.remove('active'));
-      activeBtn.classList.add('active');
+      hubTabs.querySelectorAll('.tab-btn').forEach((btn) => {
+        const isActive = btn === activeBtn;
+        btn.classList.toggle('active', isActive);
+        if (isActive) btn.setAttribute('aria-current', 'page');
+        else btn.removeAttribute('aria-current');
+      });
+      moveIndicator(activeBtn);
     }
 
-    function showHome(btn) {
-      setActiveTab(btn);
-      toolFrame.style.display = 'none';
+    function showHome() {
+      setActiveTab(homeTab);
+      frameWrap.style.display = 'none';
       homeView.style.display = 'flex';
+      document.body.classList.remove('tool-active');
     }
+
+    const VHM_LANG_KEY = 'vhm_selected_lang';
+    let lastIframeLang = 'en';
 
     function openTool(fileName, btn) {
       setActiveTab(btn);
       homeView.style.display = 'none';
-      toolFrame.style.display = 'block';
+      frameWrap.style.display = 'block';
+      document.body.classList.add('tool-active');
+
       const activeLang = getCurrentVhmLang();
       if (toolFrame.getAttribute('src') !== fileName) {
         lastIframeLang = 'en';
+        toolFrame.classList.remove('ready');
+        frameLoader.classList.add('visible');
         toolFrame.src = fileName;
-      } else if (activeLang !== lastIframeLang) {
-        applyLangInsideToolFrame(activeLang, 0);
+      } else {
+        toolFrame.classList.add('ready');
+        frameLoader.classList.remove('visible');
+        if (activeLang !== lastIframeLang) {
+          applyLangInsideToolFrame(activeLang, 0);
+        }
       }
     }
 
-    function triggerTab(index) {
-      tabButtons[index].click();
-    }
+    // Keyboard shortcuts: 1-6 open tools, Esc returns home
+    window.addEventListener('keydown', (e) => {
+      if (e.target.matches('input, textarea, select')) return;
+      if (e.key === 'Escape') showHome();
+      const match = VHM_TOOLS.find((t) => t.key === e.key);
+      if (match) {
+        const tab = hubTabs.querySelector('[data-tool="' + match.file + '"]');
+        if (tab) openTool(match.file, tab);
+      }
+    });
 
+    window.addEventListener('resize', () => {
+      moveIndicator(hubTabs.querySelector('.tab-btn.active'));
+    });
+
+    // Preserve GTranslate sync across Hub and iframe tools
     function getCurrentVhmLang() {
       try {
         const stored = localStorage.getItem(VHM_LANG_KEY);
@@ -501,31 +868,23 @@
     function hookToolFrame(win, doc) {
       if (!doc || doc.__vhmLangHooked) return;
       doc.__vhmLangHooked = true;
-
-      // Sync back to Hub if user changes language inside a tool page
       doc.addEventListener('change', (e) => {
         if (e.target && e.target.classList.contains('gt_selector') && e.target.value) {
           const picked = e.target.value.split('|').pop();
           saveVhmLang(picked);
           lastIframeLang = picked;
-          if (typeof window.doGTranslate === 'function') {
-            window.doGTranslate('en|' + picked);
-          }
+          if (typeof window.doGTranslate === 'function') window.doGTranslate('en|' + picked);
           const hubSel = document.querySelector('select.gt_selector');
           if (hubSel) hubSel.value = 'en|' + picked;
         }
       });
-
-      // Re-apply translation when inner tabs/buttons inside the tool reveal hidden panels
       doc.addEventListener('click', (e) => {
         if (e.target && e.target.closest('.tab-btn, .tool-btn, [role="tab"]')) {
           const activeLang = getCurrentVhmLang();
           if (activeLang && activeLang !== 'en') {
             setTimeout(() => {
               try {
-                if (typeof win.doGTranslate === 'function') {
-                  win.doGTranslate('en|' + activeLang);
-                }
+                if (typeof win.doGTranslate === 'function') win.doGTranslate('en|' + activeLang);
               } catch (err) {}
             }, 140);
           }
@@ -540,9 +899,7 @@
         const doc = toolFrame.contentDocument;
         if (!win || !doc) return;
         hookToolFrame(win, doc);
-
         if (lang === 'en' && lastIframeLang === 'en') return;
-
         if (typeof win.doGTranslate === 'function') {
           win.doGTranslate('en|' + lang);
           lastIframeLang = lang;
@@ -553,36 +910,29 @@
       } catch (e) {
         return;
       }
-
-      if (tries < 30) {
-        setTimeout(() => applyLangInsideToolFrame(lang, tries + 1), 150);
-      }
+      if (tries < 30) setTimeout(() => applyLangInsideToolFrame(lang, tries + 1), 150);
     }
 
-    // When Hub language box changes, save & update active iframe tool without reloading
     document.addEventListener('change', (e) => {
       if (e.target && e.target.classList.contains('gt_selector') && e.target.value) {
         const lang = e.target.value.split('|').pop();
         saveVhmLang(lang);
-        if (toolFrame.style.display === 'block' && toolFrame.getAttribute('src')) {
+        if (frameWrap.style.display === 'block' && toolFrame.getAttribute('src')) {
           applyLangInsideToolFrame(lang, 0);
         }
       }
     });
 
-    // Whenever any tool page loads in the iframe, hook it and apply the Hub's language
     toolFrame.addEventListener('load', () => {
-      try {
-        hookToolFrame(toolFrame.contentWindow, toolFrame.contentDocument);
-      } catch (e) {}
+      frameLoader.classList.remove('visible');
+      toolFrame.classList.add('ready');
+      try { hookToolFrame(toolFrame.contentWindow, toolFrame.contentDocument); } catch (e) {}
       const lang = getCurrentVhmLang();
-      if (lang && lang !== 'en') {
-        applyLangInsideToolFrame(lang, 0);
-      }
+      if (lang && lang !== 'en') applyLangInsideToolFrame(lang, 0);
     });
 
-    // Restore saved language on Hub load
     window.addEventListener('DOMContentLoaded', () => {
+      moveIndicator(homeTab);
       const saved = getCurrentVhmLang();
       if (saved && saved !== 'en') {
         const tryApplyHub = (tries = 0) => {
@@ -597,19 +947,92 @@
         tryApplyHub();
       }
     });
+
+    // Lightweight gold ember particle drift (pauses when hidden or in tool view)
+    (function initEmbers() {
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const canvas = document.getElementById('ember-canvas');
+      if (reduced || !canvas) return;
+      const ctx = canvas.getContext('2d');
+      let w = 0, h = 0, raf = 0;
+      const count = 26;
+      const motes = [];
+
+      function resize() {
+        w = canvas.width = window.innerWidth;
+        h = canvas.height = window.innerHeight;
+      }
+
+      function seed() {
+        motes.length = 0;
+        for (let i = 0; i < count; i++) {
+          motes.push({
+            x: Math.random() * w,
+            y: Math.random() * h,
+            r: 0.9 + Math.random() * 1.9,
+            vy: 0.14 + Math.random() * 0.28,
+            vx: (Math.random() - 0.5) * 0.14,
+            a: 0.18 + Math.random() * 0.42,
+            phase: Math.random() * Math.PI * 2
+          });
+        }
+      }
+
+      function frame(t) {
+        if (!document.hidden && !document.body.classList.contains('tool-active')) {
+          ctx.clearRect(0, 0, w, h);
+          for (const m of motes) {
+            m.y -= m.vy;
+            m.x += m.vx + Math.sin(t * 0.0007 + m.phase) * 0.08;
+            if (m.y < -12) { m.y = h + 12; m.x = Math.random() * w; }
+            if (m.x < -12) m.x = w + 12;
+            if (m.x > w + 12) m.x = -12;
+            ctx.beginPath();
+            ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(243, 210, 122, ' + m.a.toFixed(3) + ')';
+            ctx.fill();
+          }
+        }
+        raf = requestAnimationFrame(frame);
+      }
+
+      resize();
+      seed();
+      window.addEventListener('resize', () => { resize(); seed(); });
+      raf = requestAnimationFrame(frame);
+    })();
+
+    // Subtle warm lantern cursor glow on desktop devices
+    (function initCursorGlow() {
+      const glow = document.getElementById('cursor-glow');
+      if (!glow || !window.matchMedia('(pointer: fine)').matches) return;
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      let queued = false;
+      window.addEventListener('mousemove', (e) => {
+        if (queued || document.body.classList.contains('tool-active')) return;
+        queued = true;
+        requestAnimationFrame(() => {
+          const x = (e.clientX / window.innerWidth) * 100;
+          const y = (e.clientY / window.innerHeight) * 100;
+          glow.style.background = 'radial-gradient(520px circle at ' + x + '% ' + y + '%, rgba(212, 175, 55, 0.09), transparent 62%)';
+          glow.style.opacity = '1';
+          queued = false;
+        });
+      }, { passive: true });
+      document.addEventListener('mouseleave', () => { glow.style.opacity = '0'; });
+    })();
   </script>
 
   <script>
     window.gtranslateSettings = {
       default_language: "en",
       native_language_names: true,
-      detect_browser_language: true,
+      detect_browser_language: false,
       wrapper_selector: ".gtranslate_wrapper",
-      select_language_label: "🌐 Language"
+      select_language_label: "Language"
     };
   </script>
   <script src="https://cdn.gtranslate.net/widgets/latest/dropdown.js" defer></script>
-<script data-goatcounter="https://r0yalguardian.goatcounter.com/count"
-        async src="//gc.zgo.at/count.js"></script>
+  <script data-goatcounter="https://r0yalguardian.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>
