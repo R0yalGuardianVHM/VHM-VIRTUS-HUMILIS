@@ -671,15 +671,23 @@
       font-family: 'JetBrains Mono', monospace;
       font-size: 8px;
       font-variant-numeric: tabular-nums;
-      letter-spacing: -0.03em;
+      letter-spacing: -0.02em;
       padding: 0 3px;
       border-radius: 3px;
-      background: rgba(7, 7, 10, 0.56);
+      background: rgba(7, 7, 10, 0.62);
       color: #fef08a;
-      line-height: 1.2;
+      line-height: 1.15;
       white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+    }
+    .building .b-coord.b-coord-stacked {
+      padding: 0 2px;
+      line-height: 1.02;
+      letter-spacing: -0.04em;
+      white-space: normal;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background: rgba(7, 7, 10, 0.68);
     }
     .type-castle .b-coord {
       background: rgba(22, 16, 5, 0.72);
@@ -2219,8 +2227,9 @@
           el.style.width = (item.size * cell) + 'px';
           el.style.height = (item.size * cell) + 'px';
           el.dataset.id = item.id;
-          el.title = (item.name || item.type) + ' (' + item.size + '×' + item.size + ') at (' +
-            formatAxisCoord(item.x, tab.cols) + ', ' + formatAxisCoord(item.y, tab.rows) + ')' +
+          const scTitle = hasHiveCenter ? getItemServerCoords(item, tab) : null;
+          el.title = (item.name || item.type) + ' (' + item.size + '×' + item.size + ')' +
+            (scTitle ? ' — ' + scTitle.formatted : ' at (' + formatAxisCoord(item.x, tab.cols) + ', ' + formatAxisCoord(item.y, tab.rows) + ')') +
             (oh.isOutside ? ' — Half outside hive territory' : '');
 
           if (oh.isOutside) {
@@ -2250,6 +2259,10 @@
 
           if (item.type !== 'terrain') {
             const boxPx = item.size * cell;
+            if (boxPx < 54) {
+              el.style.padding = '1px';
+              el.style.gap = '0px';
+            }
             if (hasHiveCenter) {
               const anchorW = getWorldAnchorTile(item.x, item.y, item.size, hcRender.anchor, yDirRender, rotRender);
               const anchorS = fromWorldToScreen(anchorW.wx, anchorW.wy, yDirRender, rotRender);
@@ -2261,20 +2274,23 @@
               marker.style.height = Math.max(4, cell - 4) + 'px';
               el.appendChild(marker);
             }
-            const showCoord = hasHiveCenter && boxPx >= 38;
-            const showFullMeta = boxPx >= (showCoord ? 70 : 52);
-            const showOutOnly = !showFullMeta && oh.isOutside && boxPx >= 38;
+            const showCoord = hasHiveCenter;
+            const stackCoord = boxPx < 56;
+            const showFullMeta = boxPx >= (showCoord ? 72 : 52);
+            const showOutOnly = !showFullMeta && oh.isOutside && boxPx >= 36;
             const nameLen = String(item.name || item.type).length;
             const lenScale = nameLen > 12 ? 0.78 : (nameLen > 8 ? 0.88 : 1);
-            const namePx = Math.max(7, Math.min(14, Math.round(boxPx * 0.175 * lenScale)));
+            const namePx = Math.max(6.5, Math.min(14, Math.round(boxPx * (stackCoord ? 0.165 : 0.175) * lenScale)));
             const metaPx = Math.max(6.5, Math.min(10, Math.round(boxPx * 0.12)));
-            const coordPx = Math.max(6.5, Math.min(9.5, Math.round(boxPx * 0.135)));
+            const coordPx = stackCoord
+              ? Math.max(6.5, Math.min(9.5, Math.round(boxPx * 0.21)))
+              : Math.max(7, Math.min(10, Math.round(boxPx * 0.135)));
 
             const nameEl = document.createElement('div');
             nameEl.className = 'b-name';
             nameEl.textContent = item.name || item.type;
             nameEl.style.fontSize = namePx + 'px';
-            if (showCoord && boxPx < 60) {
+            if (showCoord && boxPx < 64) {
               nameEl.style.webkitLineClamp = '1';
             }
             el.appendChild(nameEl);
@@ -2298,9 +2314,18 @@
             if (showCoord) {
               const sc = getItemServerCoords(item, tab);
               const coordEl = document.createElement('div');
-              coordEl.className = 'b-coord notranslate';
+              coordEl.className = 'b-coord notranslate' + (stackCoord ? ' b-coord-stacked' : '');
               coordEl.style.fontSize = coordPx + 'px';
-              coordEl.textContent = sc.serverX + ',' + sc.serverY;
+              if (stackCoord) {
+                const xLine = document.createElement('span');
+                xLine.textContent = String(sc.serverX);
+                const yLine = document.createElement('span');
+                yLine.textContent = String(sc.serverY);
+                coordEl.appendChild(xLine);
+                coordEl.appendChild(yLine);
+              } else {
+                coordEl.textContent = sc.serverX + ',' + sc.serverY;
+              }
               el.appendChild(coordEl);
             }
           }
@@ -3287,10 +3312,18 @@
           try {
             const parsed = normalizeState(JSON.parse(reader.result));
             if (!parsed) throw new Error('Invalid layout');
+            // Preserve any Hive Centre X/Y already entered in this browser if the imported JSON lacks them
+            for (const tid of TAB_IDS) {
+              const curHc = state.tabs[tid] && state.tabs[tid].hiveCoords;
+              const newHc = parsed.tabs[tid] && parsed.tabs[tid].hiveCoords;
+              if (curHc && newHc && (newHc.x === null || newHc.y === null) && curHc.x !== null && curHc.y !== null) {
+                parsed.tabs[tid].hiveCoords = { ...curHc, coordsVersion: 3 };
+              }
+            }
             pushHistory();
             state = parsed;
             selectedId = null; swapFirstId = null;
-            setStatus('Layout imported!');
+            setStatus('Layout imported! Coordinates updated for all keeps.');
             render();
           } catch (err) {
             setStatus('Invalid JSON layout file.');
