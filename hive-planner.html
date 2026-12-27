@@ -601,20 +601,22 @@
     .building {
       position: absolute;
       border-radius: 5px;
-      border: 2px solid rgba(255, 255, 255, 0.72);
+      border: 1.5px solid rgba(255, 255, 255, 0.72);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
+      gap: 1px;
       text-align: center;
-      padding: 2px;
+      padding: 2px 3px;
       cursor: grab;
       overflow: hidden;
       font-weight: 700;
       color: #fff;
-      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95);
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.92);
       z-index: 2;
       touch-action: none;
+      box-sizing: border-box;
     }
     .building.just-placed {
       animation: vhm-tile-pop 200ms var(--ease-out);
@@ -646,30 +648,38 @@
       );
     }
 
-    .building .b-name, .building .b-meta, .building .b-coord { position: relative; z-index: 2; }
+    .building .b-name, .building .b-meta, .building .b-coord { position: relative; z-index: 2; max-width: 100%; }
     .building .b-name {
-      font-size: clamp(7px, calc(var(--cell) * 0.34), 13px);
-      line-height: 1.1;
-      word-break: break-word;
-      max-width: 100%;
+      font-size: 10px;
+      line-height: 1.08;
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      overflow: hidden;
+      overflow-wrap: anywhere;
     }
     .building .b-meta {
-      font-size: clamp(6px, calc(var(--cell) * 0.24), 10px);
-      opacity: 0.94;
+      font-size: 8px;
+      line-height: 1.08;
+      opacity: 0.9;
       font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .building .b-coord {
-      margin-top: 1px;
       font-family: 'JetBrains Mono', monospace;
-      font-size: clamp(6px, calc(var(--cell) * 0.22), 9px);
+      font-size: 8px;
       font-variant-numeric: tabular-nums;
-      letter-spacing: -0.02em;
-      padding: 1px 4px;
+      letter-spacing: -0.03em;
+      padding: 0 3px;
       border-radius: 3px;
-      background: rgba(7, 7, 10, 0.58);
+      background: rgba(7, 7, 10, 0.56);
       color: #fef08a;
-      line-height: 1.15;
+      line-height: 1.2;
       white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .type-castle .b-coord {
       background: rgba(22, 16, 5, 0.72);
@@ -679,13 +689,13 @@
       position: absolute;
       z-index: 1;
       pointer-events: none;
-      border: 1px dashed rgba(254, 240, 138, 0.7);
-      background: rgba(254, 240, 138, 0.14);
+      border: 1px dashed rgba(254, 240, 138, 0.42);
+      background: rgba(254, 240, 138, 0.08);
       border-radius: 2px;
     }
     .type-castle .anchor-tile-mark {
-      border-color: rgba(22, 16, 5, 0.65);
-      background: rgba(22, 16, 5, 0.12);
+      border-color: rgba(22, 16, 5, 0.45);
+      background: rgba(22, 16, 5, 0.08);
     }
     .building .b-meta .out-tag { color: #fecaca; font-weight: 700; }
 
@@ -2239,6 +2249,7 @@
           }
 
           if (item.type !== 'terrain') {
+            const boxPx = item.size * cell;
             if (hasHiveCenter) {
               const anchorW = getWorldAnchorTile(item.x, item.y, item.size, hcRender.anchor, yDirRender, rotRender);
               const anchorS = fromWorldToScreen(anchorW.wx, anchorW.wy, yDirRender, rotRender);
@@ -2250,24 +2261,45 @@
               marker.style.height = Math.max(4, cell - 4) + 'px';
               el.appendChild(marker);
             }
+            const showCoord = hasHiveCenter && boxPx >= 38;
+            const showFullMeta = boxPx >= (showCoord ? 70 : 52);
+            const showOutOnly = !showFullMeta && oh.isOutside && boxPx >= 38;
+            const nameLen = String(item.name || item.type).length;
+            const lenScale = nameLen > 12 ? 0.78 : (nameLen > 8 ? 0.88 : 1);
+            const namePx = Math.max(7, Math.min(14, Math.round(boxPx * 0.175 * lenScale)));
+            const metaPx = Math.max(6.5, Math.min(10, Math.round(boxPx * 0.12)));
+            const coordPx = Math.max(6.5, Math.min(9.5, Math.round(boxPx * 0.135)));
+
             const nameEl = document.createElement('div');
             nameEl.className = 'b-name';
             nameEl.textContent = item.name || item.type;
-            const metaEl = document.createElement('div');
-            metaEl.className = 'b-meta';
-            metaEl.textContent = item.size + '×' + item.size + (item.type === 'keep' ? ' · ' + item.rank : '');
-            if (oh.isOutside) {
-              const outTag = document.createElement('span');
-              outTag.className = 'out-tag';
-              outTag.textContent = oh.insideTiles > 0 ? ' · ½ OUT' : ' · OUT';
-              metaEl.appendChild(outTag);
+            nameEl.style.fontSize = namePx + 'px';
+            if (showCoord && boxPx < 60) {
+              nameEl.style.webkitLineClamp = '1';
             }
             el.appendChild(nameEl);
-            el.appendChild(metaEl);
-            if (hasHiveCenter && cell >= 18) {
+
+            if (showFullMeta || showOutOnly) {
+              const metaEl = document.createElement('div');
+              metaEl.className = 'b-meta';
+              metaEl.style.fontSize = metaPx + 'px';
+              if (showFullMeta) {
+                metaEl.textContent = item.size + '×' + item.size + (item.type === 'keep' ? ' · ' + item.rank : '');
+              }
+              if (oh.isOutside) {
+                const outTag = document.createElement('span');
+                outTag.className = 'out-tag';
+                outTag.textContent = (showFullMeta ? ' · ' : '') + (oh.insideTiles > 0 ? '½ OUT' : 'OUT');
+                metaEl.appendChild(outTag);
+              }
+              el.appendChild(metaEl);
+            }
+
+            if (showCoord) {
               const sc = getItemServerCoords(item, tab);
               const coordEl = document.createElement('div');
               coordEl.className = 'b-coord notranslate';
+              coordEl.style.fontSize = coordPx + 'px';
               coordEl.textContent = sc.serverX + ',' + sc.serverY;
               el.appendChild(coordEl);
             }
@@ -2852,7 +2884,7 @@
         const cell = 56;
         const pad = 24;
         const headerH = 54;
-        const axisW = 38;
+        const axisW = 44;
         const axisH = 26;
         const legendH = 48;
 
@@ -2910,6 +2942,14 @@
         for (let c = 0; c <= tab.cols; c++) { ctx.beginPath(); ctx.moveTo(tx + c * cell + 0.5, ty); ctx.lineTo(tx + c * cell + 0.5, ty + th); ctx.stroke(); }
         for (let r = 0; r <= tab.rows; r++) { ctx.beginPath(); ctx.moveTo(tx, ty + r * cell + 0.5); ctx.lineTo(tx + tw, ty + r * cell + 0.5); ctx.stroke(); }
 
+        const hcPng = getTabHiveCoords(tab);
+        const yDirPng = hcPng.yDir === 'up' ? 'up' : 'down';
+        const rotPng = [0, 90, 180, 270].includes(hcPng.rot) ? hcPng.rot : 0;
+        const hasPngCenter = hcPng.x !== null && hcPng.y !== null && Number.isFinite(hcPng.x) && Number.isFinite(hcPng.y);
+        const pngOriginW = getHiveOrigin(tab, hcPng.anchor, yDirPng, rotPng);
+        const pngOriginS = fromWorldToScreen(pngOriginW.wx, pngOriginW.wy, yDirPng, rotPng);
+        const pngAxisXIsWorldX = rotPng === 0 || rotPng === 180;
+
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         for (let i = 0; i < totalCols; i++) {
@@ -2921,8 +2961,13 @@
             ctx.fillStyle = '#fca5a5'; ctx.font = 'bold 10px monospace';
             ctx.fillText('OUT', ox + (i + 0.5) * cell, pad + headerH + axisH / 2);
           } else {
-            ctx.fillStyle = 'rgba(212, 175, 55, 0.85)'; ctx.font = 'bold 12px monospace';
-            ctx.fillText(String(lx + 1), ox + (i + 0.5) * cell, pad + headerH + axisH / 2);
+            let label = String(lx + 1);
+            if (hasPngCenter) {
+              const w = toWorldTile(lx, pngOriginS.sy, yDirPng, rotPng);
+              label = String(pngAxisXIsWorldX ? (hcPng.x + (w.wx - pngOriginW.wx)) : (hcPng.y + (w.wy - pngOriginW.wy)));
+            }
+            ctx.fillStyle = 'rgba(212, 175, 55, 0.88)'; ctx.font = 'bold 12px monospace';
+            ctx.fillText(label, ox + (i + 0.5) * cell, pad + headerH + axisH / 2);
           }
         }
         for (let j = 0; j < totalRows; j++) {
@@ -2934,8 +2979,13 @@
             ctx.fillStyle = '#fca5a5'; ctx.font = 'bold 10px monospace';
             ctx.fillText('OUT', pad + axisW / 2, oy + (j + 0.5) * cell);
           } else {
-            ctx.fillStyle = 'rgba(212, 175, 55, 0.85)'; ctx.font = 'bold 12px monospace';
-            ctx.fillText(String(ly + 1), pad + axisW / 2, oy + (j + 0.5) * cell);
+            let label = String(ly + 1);
+            if (hasPngCenter) {
+              const w = toWorldTile(pngOriginS.sx, ly, yDirPng, rotPng);
+              label = String(pngAxisXIsWorldX ? (hcPng.y + (w.wy - pngOriginW.wy)) : (hcPng.x + (w.wx - pngOriginW.wx)));
+            }
+            ctx.fillStyle = 'rgba(212, 175, 55, 0.88)'; ctx.font = 'bold 12px monospace';
+            ctx.fillText(label, pad + axisW / 2, oy + (j + 0.5) * cell);
           }
         }
 
@@ -2995,22 +3045,55 @@
           ctx.strokeStyle = border; ctx.lineWidth = 2; ctx.strokeRect(bx, by, bw, bh);
           if (item.type === 'terrain') { drawHatchedRect(ctx, bx, by, bw, bh, '#52525b', 12, 3); continue; }
 
+          ctx.save();
+          ctx.beginPath();
+          ctx.rect(bx + 2, by + 2, bw - 4, bh - 4);
+          ctx.clip();
+
           ctx.fillStyle = textColor;
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
-          const nameFontSize = Math.min(20, Math.max(12, Math.floor(item.size * 6.5)));
-          ctx.font = 'bold ' + nameFontSize + 'px "DM Sans", system-ui, sans-serif';
-          const lines = wrapCanvasText(ctx, item.name || item.type, bw - 10);
           const metaText = item.size + '×' + item.size +
             (item.type === 'keep' ? ' · ' + item.rank : '') +
             (oh.isOutside ? (oh.insideTiles > 0 ? ' · ½ OUT' : ' · OUT') : '');
+          const coordText = hasPngCenter ? (() => { const sc = getItemServerCoords(item, tab); return sc.serverX + ',' + sc.serverY; })() : '';
+          const rawName = item.name || item.type;
+          let nameFontSize = Math.min(20, Math.max(11, Math.floor(item.size * 6.2)));
+          let lines = [rawName];
+          while (nameFontSize >= 10) {
+            ctx.font = 'bold ' + nameFontSize + 'px "DM Sans", system-ui, sans-serif';
+            lines = wrapCanvasText(ctx, rawName, bw - 12);
+            const neededH = lines.length * (nameFontSize + 3) + 16 + (coordText ? 16 : 0);
+            if (lines.length <= 2 && neededH <= bh - 8) break;
+            nameFontSize--;
+          }
+          if (lines.length > 2) lines = [lines[0], lines[1].slice(0, Math.max(1, lines[1].length - 1)) + '…'];
+
           const lineH = nameFontSize + 3;
-          let textY = by + bh / 2 - (lines.length * lineH + 14) / 2 + lineH / 2;
+          const metaH = 15;
+          const coordH = coordText ? 17 : 0;
+          const totalTextH = lines.length * lineH + metaH + coordH;
+          let textY = by + (bh - totalTextH) / 2 + lineH / 2;
+
+          ctx.font = 'bold ' + nameFontSize + 'px "DM Sans", system-ui, sans-serif';
           for (const ln of lines) { ctx.fillText(ln, bx + bw / 2, textY); textY += lineH; }
+
           ctx.globalAlpha = 0.92;
-          ctx.font = '600 ' + Math.max(10, Math.min(13, nameFontSize - 3)) + 'px "DM Sans", system-ui, sans-serif';
-          ctx.fillText(metaText, bx + bw / 2, textY + 2);
+          ctx.font = '600 ' + Math.max(9.5, Math.min(12.5, nameFontSize - 2)) + 'px "DM Sans", system-ui, sans-serif';
+          ctx.fillText(metaText, bx + bw / 2, textY + 1, bw - 10);
           ctx.globalAlpha = 1;
+
+          if (coordText) {
+            const cyPos = textY + metaH + 2;
+            ctx.font = '700 11px monospace';
+            const cw = Math.min(bw - 10, ctx.measureText(coordText).width + 10);
+            ctx.fillStyle = item.type === 'castle' ? 'rgba(22, 16, 5, 0.72)' : 'rgba(7, 7, 10, 0.62)';
+            ctx.fillRect(bx + (bw - cw) / 2, cyPos - 7.5, cw, 15);
+            ctx.fillStyle = item.type === 'castle' ? '#fff5d6' : '#fef08a';
+            ctx.fillText(coordText, bx + bw / 2, cyPos, bw - 14);
+          }
+
+          ctx.restore();
         }
 
         ctx.save();
