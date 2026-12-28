@@ -330,6 +330,107 @@
       background: rgba(56, 189, 248, 0.16);
       box-shadow: inset 0 0 0 1px #38bdf8;
     }
+    .tool-btn.multi-tool {
+      border-color: rgba(232, 121, 249, 0.42);
+      background: rgba(24, 13, 30, 0.94);
+    }
+    .tool-btn.multi-tool.active {
+      border-color: #e879f9;
+      background: rgba(217, 70, 239, 0.2);
+      box-shadow: inset 0 0 0 1px #e879f9;
+    }
+    @keyframes vhm-batch-pulse {
+      0%, 100% { box-shadow: 0 0 0 3px #e879f9, 0 0 12px rgba(232, 121, 249, 0.65); }
+      50% { box-shadow: 0 0 0 3px #f5d0fe, 0 0 20px rgba(232, 121, 249, 0.95); }
+    }
+    .building.batch-selected {
+      animation: vhm-batch-pulse 1.8s ease-in-out infinite !important;
+      z-index: 5;
+    }
+    .building.batch-preview {
+      box-shadow: 0 0 0 2.5px #f0abfc, inset 0 0 0 1px rgba(255, 255, 255, 0.72);
+      z-index: 4;
+    }
+    .batch-check-badge {
+      position: absolute;
+      top: 2px;
+      right: 2px;
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: #d946ef;
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      color: #fff;
+      font-size: 9px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 6;
+      pointer-events: none;
+      line-height: 1;
+    }
+    .marquee-box {
+      position: absolute;
+      pointer-events: none;
+      border: 2px dashed #e879f9;
+      background: rgba(217, 70, 239, 0.18);
+      border-radius: 4px;
+      z-index: 12;
+      display: none;
+      box-shadow: 0 0 16px rgba(232, 121, 249, 0.35);
+    }
+    .board-scroll.multi-mode { cursor: crosshair; touch-action: none; }
+    .board-scroll.multi-mode .grid-canvas { touch-action: none; }
+    .board-scroll.multi-mode .building.type-keep { cursor: crosshair; }
+    .batch-bar {
+      display: none;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid rgba(232, 121, 249, 0.5);
+      background: rgba(28, 14, 34, 0.95);
+      box-shadow: 0 0 18px rgba(217, 70, 239, 0.18);
+    }
+    .batch-bar.visible { display: flex; }
+    .batch-swatch-btn {
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      color: #fff;
+      padding: 5px 9px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      border-radius: 6px;
+    }
+    .batch-swatch-btn:hover { filter: brightness(1.14); }
+    .batch-swatch-R5 { background: #b91c1c; }
+    .batch-swatch-R4 { background: #c2660c; }
+    .batch-swatch-Member { background: #1d4ed8; }
+    .batch-swatch-Farm { background: #15803d; }
+    .batch-panel {
+      display: none;
+      background: rgba(22, 12, 28, 0.94);
+      border: 1px solid rgba(232, 121, 249, 0.45);
+      border-radius: 9px;
+      padding: 11px;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .batch-panel.visible { display: flex; }
+    .batch-quick-row { display: flex; flex-wrap: wrap; gap: 5px; }
+    .batch-quick-row button { padding: 4px 8px; font-size: 0.71rem; }
+    .batch-swatch-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .roster-chip.batch-chip {
+      border-color: #e879f9;
+      background: rgba(217, 70, 239, 0.24);
+      color: #fae8ff;
+    }
+    body.fullview-active .batch-bar { display: none !important; }
+    .legend-swatch-batch {
+      width: 15px; height: 11px; border: 2px solid #e879f9; background: rgba(217, 70, 239, 0.24); border-radius: 2px; display: inline-block;
+    }
 
     .field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 8px; }
     .field label { font-size: 0.75rem; color: var(--muted); }
@@ -702,8 +803,220 @@
       border-radius: 2px;
     }
     .type-castle .anchor-tile-mark {
-      border-color: rgba(22, 16, 5, 0.45);
-      background: rgba(22, 16, 5, 0.08);
+      border-width: 2px;
+      border-color: rgba(22, 16, 5, 0.9);
+      background: rgba(255, 248, 220, 0.3);
+      border-radius: 3px;
+      box-shadow: inset 0 0 0 1px rgba(255, 250, 205, 0.65);
+    }
+    .type-castle .anchor-tile-mark::after {
+      content: "";
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: #161005;
+      box-shadow: 0 0 0 1px #fef08a;
+    }
+    .castle-marker-box {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid rgba(251, 191, 36, 0.28);
+      background: rgba(7, 7, 10, 0.82);
+    }
+    .castle-marker-grid {
+      display: grid;
+      gap: 3px;
+      padding: 6px;
+      border-radius: 6px;
+      border: 1px solid rgba(252, 211, 77, 0.5);
+      background: #1a1408;
+      flex-shrink: 0;
+    }
+    .castle-marker-cell {
+      height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 3px;
+      border: 1px solid rgba(251, 191, 36, 0.16);
+      background: #121015;
+      color: #a69d8c;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 9px;
+      font-variant-numeric: tabular-nums;
+      cursor: pointer;
+      padding: 0 2px;
+      transition: background 0.12s, border-color 0.12s, color 0.12s;
+    }
+    .castle-marker-cell:hover {
+      border-color: rgba(252, 211, 77, 0.55);
+      color: #f3efe6;
+    }
+    .castle-marker-cell.is-default {
+      border-color: rgba(251, 191, 36, 0.5);
+      background: rgba(245, 158, 11, 0.16);
+      color: #fde68a;
+    }
+    .castle-marker-cell.is-selected {
+      border-color: #161005;
+      background: linear-gradient(135deg, #fef08a, #d4af37);
+      color: #161005;
+      font-weight: 700;
+      box-shadow: 0 0 8px rgba(254, 240, 138, 0.55);
+    }
+    .castle-marker-info {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex: 1;
+      min-width: 190px;
+      font-size: 0.72rem;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+    .castle-marker-title {
+      font-family: "Cinzel", Georgia, serif;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--gold-bright);
+    }
+    .coord-step-box {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid rgba(251, 191, 36, 0.2);
+      background: rgba(7, 7, 10, 0.78);
+    }
+    .coord-corner-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    @media (max-width: 640px) {
+      .coord-corner-grid { grid-template-columns: 1fr; }
+    }
+    .coord-corner-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(251, 191, 36, 0.22);
+      background: #0a0a0e;
+    }
+    .coord-corner-tag {
+      width: 28px;
+      height: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 4px;
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      background: rgba(245, 158, 11, 0.14);
+      color: var(--gold-bright);
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.65rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .coord-corner-card input[type="number"] {
+      width: 62px;
+      text-align: center;
+      padding: 4px 5px;
+      border-radius: 5px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.76rem;
+    }
+    .coord-status-ok {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 5px;
+      border: 1px solid rgba(52, 211, 153, 0.45);
+      background: rgba(16, 185, 129, 0.14);
+      color: #a7f3d0;
+      font-size: 0.72rem;
+    }
+    .coord-status-warn {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 5px;
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      background: rgba(245, 158, 11, 0.14);
+      color: #fde68a;
+      font-size: 0.72rem;
+    }
+    .size-markers-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+    @media (max-width: 720px) {
+      .size-markers-grid { grid-template-columns: 1fr; }
+    }
+    .size-marker-card {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(251, 191, 36, 0.16);
+      background: #0e0d12;
+    }
+    .size-marker-mini {
+      display: grid;
+      gap: 2px;
+      padding: 4px;
+      border-radius: 4px;
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      background: #1a1408;
+      flex-shrink: 0;
+    }
+    .size-marker-tile {
+      border-radius: 2px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: #17161d;
+      padding: 0;
+      cursor: pointer;
+    }
+    .size-marker-tile.is-default {
+      border-color: rgba(251, 191, 36, 0.45);
+      background: rgba(245, 158, 11, 0.15);
+    }
+    .size-marker-tile.is-active {
+      border-color: #161005;
+      background: linear-gradient(135deg, #fef08a, #d4af37);
+      box-shadow: 0 0 6px rgba(254, 240, 138, 0.6);
+    }
+    .size-marker-tile.is-matched {
+      border-color: #a7f3d0;
+      background: linear-gradient(135deg, #6ee7b7, #10b981);
+      box-shadow: 0 0 7px rgba(110, 231, 183, 0.75);
+    }
+    .castle-marker-badge {
+      display: inline-block;
+      margin-left: 6px;
+      padding: 1px 6px;
+      border-radius: 4px;
+      border: 1px solid rgba(252, 211, 77, 0.4);
+      background: rgba(245, 158, 11, 0.15);
+      color: #fde68a;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.62rem;
+      font-weight: 600;
+      letter-spacing: 0;
+      text-transform: none;
     }
     .building .b-meta .out-tag { color: #fecaca; font-weight: 700; }
 
@@ -718,7 +1031,7 @@
     .type-keep.rank-Member { background: rgba(29, 78, 216, 0.86); border-color: #93c5fd; }
     .type-keep.rank-Farm { background: rgba(21, 128, 61, 0.86); border-color: #86efac; }
     .type-warehouse { background: rgba(126, 34, 206, 0.9); border-color: #e9d5ff; }
-    .type-mine { background: rgba(190, 24, 93, 0.9); border-color: #f9a8d4; }
+    .type-mine { background: rgba(15, 118, 110, 0.9); border-color: #5eead4; }
     .type-terrain {
       background: repeating-linear-gradient(45deg, #27272a, #27272a 5px, #18181b 5px, #18181b 10px);
       border-color: #71717a;
@@ -1110,7 +1423,7 @@
     .cd-badge-Member { background: rgba(29, 78, 216, 0.26); border-color: rgba(147, 197, 253, 0.45); color: #bfdbfe; }
     .cd-badge-Farm { background: rgba(21, 128, 61, 0.26); border-color: rgba(134, 239, 172, 0.45); color: #bbf7d0; }
     .cd-badge-Warehouse { background: rgba(126, 34, 206, 0.26); border-color: rgba(233, 213, 255, 0.45); color: #e9d5ff; }
-    .cd-badge-Mine { background: rgba(190, 24, 93, 0.26); border-color: rgba(249, 168, 212, 0.45); color: #fbcfe8; }
+    .cd-badge-Mine { background: rgba(15, 118, 110, 0.26); border-color: rgba(94, 234, 212, 0.45); color: #99f6e4; }
     .cd-badge-Castle { background: rgba(212, 175, 55, 0.24); border-color: rgba(254, 240, 138, 0.45); color: #fef08a; }
 
     @media (max-width: 980px) {
@@ -1133,9 +1446,10 @@
       }
       .building.selected { box-shadow: 0 0 0 3px #fde047; }
       .building.swap-source { box-shadow: 0 0 0 3px #38bdf8; }
+      .building.batch-selected { animation: none !important; box-shadow: 0 0 0 3px #e879f9; }
     }
   </style>
-</head>
+<script src="/_aistudio-iframe.js?v=b4dec409"></script></head>
 <body>
   <div id="vhm-planner-app">
     <header class="vhm-header">
@@ -1200,6 +1514,10 @@
             <button type="button" class="tool-btn" data-tool="mine">Alliance Mine<small>Alliance Bldg</small></button>
             <button type="button" class="tool-btn" data-tool="terrain">Blocked (1×1)<small>Node / Terrain</small></button>
             <button type="button" class="tool-btn" data-tool="select">Select / Drag<small>Edit &amp; Rearrange</small></button>
+            <button type="button" class="tool-btn wide-btn multi-tool" data-tool="multi">
+              <span>Multi-Select / Batch Edit</span>
+              <small>Highlight &amp; edit ranks</small>
+            </button>
             <button type="button" class="tool-btn wide-btn swap-tool" data-tool="swap">
               <span>Swap Two Keeps</span>
               <small>Tap 2 keeps to swap</small>
@@ -1253,7 +1571,55 @@
           </div>
         </div>
 
-        <div class="inspector-box">
+        <div class="batch-panel" id="batchPanel">
+          <div class="section-title" style="color:#f0abfc; border-color:rgba(232,121,249,0.28); margin-bottom:2px;">
+            Batch Edit Keeps <span id="batchCountLabel" style="float:right; color:#f5d0fe;">0 / 0</span>
+          </div>
+          <div style="font-size:0.72rem; color:rgba(245,208,254,0.8); line-height:1.4;">
+            Drag a highlight box across the map or tap keeps to toggle. Hold <strong>Shift</strong> to add, <strong>Alt</strong> to remove.
+          </div>
+          <div class="batch-quick-row">
+            <button type="button" id="batchSelAllBtn">All Keeps</button>
+            <button type="button" id="batchSelOutBtn">½ OUT</button>
+            <button type="button" id="batchSelInvertBtn">Invert</button>
+            <button type="button" id="batchSelClearBtn">Clear</button>
+          </div>
+          <div class="batch-quick-row" style="align-items:center;">
+            <span style="font-size:0.68rem; color:var(--muted);">Pick rank:</span>
+            <button type="button" data-batch-pick="R5">R5</button>
+            <button type="button" data-batch-pick="R4">R4</button>
+            <button type="button" data-batch-pick="Member">Member</button>
+            <button type="button" data-batch-pick="Farm">Farm</button>
+          </div>
+          <div id="batchEditControls" style="display:none; flex-direction:column; gap:8px; border-top:1px solid rgba(232,121,249,0.22); padding-top:8px;">
+            <div id="batchMixText" style="font-size:0.72rem; color:#f5d0fe;"></div>
+            <div class="batch-swatch-grid">
+              <button type="button" class="batch-swatch-btn batch-swatch-R5" data-batch-rank="R5">R5 Leader</button>
+              <button type="button" class="batch-swatch-btn batch-swatch-R4" data-batch-rank="R4">R4 Officer</button>
+              <button type="button" class="batch-swatch-btn batch-swatch-Member" data-batch-rank="Member">Member</button>
+              <button type="button" class="batch-swatch-btn batch-swatch-Farm" data-batch-rank="Farm">Farm / Alt</button>
+            </div>
+            <div style="display:flex; gap:6px;">
+              <select id="batchRankSelect" aria-label="Target rank for batch edit" style="flex:1; min-width:0;">
+                <option value="Member">Member (Blue)</option>
+                <option value="R5">R5 Leader (Crimson)</option>
+                <option value="R4">R4 Officer (Amber)</option>
+                <option value="Farm">Farm / Alt (Green)</option>
+              </select>
+              <button type="button" class="gold-btn" id="batchApplyRankBtn">Apply</button>
+            </div>
+            <div style="display:flex; gap:6px;">
+              <button type="button" id="batchResize2Btn" style="flex:1; padding:5px 6px; font-size:0.72rem;">All 2×2</button>
+              <button type="button" id="batchResize3Btn" style="flex:1; padding:5px 6px; font-size:0.72rem;">All 3×3</button>
+              <button type="button" class="danger-btn" id="batchDeleteBtn" style="padding:5px 9px; font-size:0.72rem;">Delete</button>
+            </div>
+          </div>
+          <div id="batchEmptyHint" style="font-size:0.72rem; color:rgba(245,208,254,0.72); border:1px dashed rgba(232,121,249,0.3); border-radius:6px; padding:7px 9px;">
+            No keeps highlighted yet. Drag over keeps on the grid or use a quick-select button above.
+          </div>
+        </div>
+
+        <div class="inspector-box" id="inspectorBox">
           <div class="section-title">Selected Item <span id="selectedCoords" class="notranslate" style="float:right; color:var(--muted);"></span></div>
           <div id="selectedServerCoords" class="notranslate" style="display:none; font-family:'JetBrains Mono',monospace; font-size:0.76rem; color:var(--gold-bright); margin-bottom:8px; padding:5px 8px; border-radius:6px; background:rgba(212,175,55,0.1); border:1px solid rgba(212,175,55,0.22);"></div>
           <div id="inspectorEmpty" style="font-size:0.79rem; color:var(--muted); line-height:1.45;">
@@ -1336,6 +1702,19 @@
         <div class="territory-legend">
           <span class="legend-item"><span class="legend-swatch-border"></span> Hive Territory Border</span>
           <span class="legend-item"><span class="legend-swatch-outer"></span> +1 Outer Overhang Ring (Half-In / Half-Out Zone)</span>
+          <span class="legend-item" style="color:#f0abfc;"><span class="legend-swatch-batch"></span> Batch Highlight (Multi-Select / Shift+Click)</span>
+        </div>
+
+        <div class="batch-bar" id="batchBar">
+          <span id="batchBarLabel" style="font-size:0.76rem; font-weight:700; color:#f5d0fe;">0 keeps highlighted</span>
+          <div style="display:flex; flex-wrap:wrap; gap:5px; align-items:center;">
+            <button type="button" class="batch-swatch-btn batch-swatch-R5" data-batch-rank="R5">R5 Leader</button>
+            <button type="button" class="batch-swatch-btn batch-swatch-R4" data-batch-rank="R4">R4 Officer</button>
+            <button type="button" class="batch-swatch-btn batch-swatch-Member" data-batch-rank="Member">Member</button>
+            <button type="button" class="batch-swatch-btn batch-swatch-Farm" data-batch-rank="Farm">Farm / Alt</button>
+            <button type="button" class="danger-btn" id="batchBarDeleteBtn" style="padding:5px 8px; font-size:0.72rem;">Delete</button>
+            <button type="button" id="batchBarClearBtn" style="padding:5px 8px; font-size:0.72rem;">Clear</button>
+          </div>
         </div>
 
         <div class="board-scroll" id="boardScroll">
@@ -1347,6 +1726,7 @@
               <div class="hive-territory-zone" id="hiveTerritoryZone"></div>
               <div class="hive-territory-border" id="hiveTerritoryBorder"></div>
               <div class="ghost" id="ghost"></div>
+              <div class="marquee-box" id="marqueeBox"></div>
             </div>
           </div>
         </div>
@@ -1364,95 +1744,67 @@
           <div class="roster-strip" id="rosterStrip"></div>
         </div>
 
-        <details class="coords-panel notranslate" id="coordsPanel">
+        <details class="coords-panel notranslate" id="coordsPanel" open>
           <summary class="coords-summary">
-            <span class="coords-summary-title">Alliance Coordinates &amp; Posting List</span>
-            <span class="coords-summary-meta" id="coordsSummaryMeta">Set Hive X/Y</span>
+            <span class="coords-summary-title">Hive Coordinates &amp; Posting List</span>
+            <span class="coords-summary-meta" id="coordsSummaryMeta">Enter 4 corners</span>
           </summary>
           <div class="coords-body">
-            <div class="coords-inputs-row">
-              <div class="coords-field">
-                <label for="hiveServerInput">Server (opt.)</label>
-                <input type="text" id="hiveServerInput" placeholder="e.g. S1234" />
+            <div class="coord-step-box">
+              <div class="coords-inputs-row" style="align-items:flex-end;">
+                <div class="coords-field">
+                  <label for="hiveServerInput">Server (opt.)</label>
+                  <input type="text" id="hiveServerInput" placeholder="S1234" style="width:82px;" />
+                </div>
+                <div class="coords-field">
+                  <label for="castleQuickX" id="castleQuickXLabel" style="color:var(--gold-bright);">Hive Castle X</label>
+                  <input type="number" id="castleQuickX" min="0" max="2000" placeholder="760" style="width:82px; border-color:rgba(251,191,36,0.4);" />
+                </div>
+                <div class="coords-field">
+                  <label for="castleQuickY" id="castleQuickYLabel" style="color:var(--gold-bright);">Hive Castle Y</label>
+                  <input type="number" id="castleQuickY" min="0" max="2000" placeholder="729" style="width:82px; border-color:rgba(251,191,36,0.4);" />
+                </div>
+                <button type="button" id="matchCastleBtn" style="display:none; border-color:rgba(52,211,153,0.45); color:#a7f3d0; background:rgba(16,185,129,0.14);">Match Marker</button>
+                <button type="button" id="fillCornersBtn" style="border-color:rgba(251,191,36,0.45); color:var(--gold-bright); background:rgba(245,158,11,0.14);">Fill 4 Corners</button>
+                <button type="button" id="clearCastleRefBtn" style="display:none; font-size:0.7rem; padding:4px 8px;">Clear</button>
+                <span id="castleLiveReadout" class="coords-mono" style="margin-left:auto; font-size:0.74rem;"></span>
               </div>
-              <div class="coords-field">
-                <label for="hiveCenterXInput">Hive Centre X</label>
-                <input type="number" id="hiveCenterXInput" min="0" max="2000" placeholder="760" />
+              <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
+                <span id="castleMatchMsg" style="font-size:0.72rem; color:var(--muted);"></span>
+                <button type="button" id="shiftCornersBtn" style="display:none; font-size:0.7rem; padding:4px 9px; border-color:rgba(251,191,36,0.45); color:var(--gold-bright); background:rgba(245,158,11,0.14);">Shift 4 Corners to Match</button>
               </div>
-              <div class="coords-field">
-                <label for="hiveCenterYInput">Hive Centre Y</label>
-                <input type="number" id="hiveCenterYInput" min="0" max="2000" placeholder="729" />
+            </div>
+
+            <div class="coord-step-box">
+              <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px;">
+                <span class="castle-marker-title" id="cornersHeading">In-Grid Territory Corners</span>
+                <span style="font-size:0.68rem; color:var(--muted);">Enter all 4 corners matching your plan. Paste <span class="coords-mono">751,720</span> into any box.</span>
               </div>
+              <div class="coord-corner-grid" id="cornerInputsGrid"></div>
+              <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
+                <span id="cornersValidationMsg" style="font-size:0.72rem; color:var(--muted);"></span>
+                <button type="button" id="clearHiveCoordsBtn" style="font-size:0.7rem; padding:4px 9px;">Clear Corners</button>
+              </div>
+            </div>
+
+            <div class="coord-step-box">
+              <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px;">
+                <div>
+                  <span class="castle-marker-title">Coordinate Marker Square by Building Size</span>
+                  <span style="font-size:0.68rem; color:var(--muted); margin-left:6px;">Click any square to choose which tile holds the coordinate pin.</span>
+                </div>
+                <button type="button" id="resetMarkersBtn" style="display:none; font-size:0.68rem; padding:3px 9px;">Reset Markers</button>
+              </div>
+              <div class="size-markers-grid" id="sizeMarkersGrid"></div>
+            </div>
+
+            <div class="coords-picker-row">
               <button type="button" class="gold-btn" id="copyAllCoordsBtn">Copy All Locations</button>
               <button type="button" id="copySelectedCoordBtn" disabled>Copy Selected</button>
               <button type="button" id="openCoordsTabBtn" style="border-color:rgba(52,211,153,0.5); color:#a7f3d0; background:rgba(16,185,129,0.14);">Open Full List Tab</button>
-            </div>
-            <div id="coordsAnchorHint" style="font-size:0.72rem; color:var(--muted); line-height:1.45;">
-              Using <strong style="color:var(--gold-bright);">Evony Default</strong>: X goes left → right, Y goes top → bottom (paste <span class="coords-mono">X:760 Y:729</span> into either box).
-            </div>
-
-            <details class="coords-adv-details" id="coordsAdvDetails">
-              <summary class="coords-adv-summary">
-                <span>Advanced Orientation &amp; Calibration (only if coords don't match in-game)</span>
-                <span class="coords-adv-badge" id="coordsAdvBadge"></span>
-              </summary>
-              <div class="coords-adv-body">
-                <div class="coords-inputs-row">
-                  <div class="coords-field">
-                    <label for="hiveRotSelect">Map Rotation</label>
-                    <select id="hiveRotSelect">
-                      <option value="0">Normal (0° — X→, Y↓)</option>
-                      <option value="90">Rotated 90° CW</option>
-                      <option value="180">Flipped 180°</option>
-                      <option value="270">Rotated 90° CCW</option>
-                    </select>
-                  </div>
-                  <div class="coords-field">
-                    <label for="hiveYDirSelect">Y Direction</label>
-                    <select id="hiveYDirSelect">
-                      <option value="down">Y+ Down (Evony Default)</option>
-                      <option value="up">Y+ Up (Reversed)</option>
-                    </select>
-                  </div>
-                  <div class="coords-field">
-                    <label for="hiveAnchorSelect">Tile Anchor</label>
-                    <select id="hiveAnchorSelect">
-                      <option value="center">Evony Exact (Default)</option>
-                      <option value="top-left">Top-Left Corner</option>
-                      <option value="top-right">Top-Right Corner</option>
-                      <option value="bottom-right">Bottom-Right Corner</option>
-                      <option value="bottom-left">Bottom-Left Corner</option>
-                    </select>
-                  </div>
-                  <button type="button" id="resetOrientationBtn">Reset to Evony Default</button>
-                </div>
-                <div id="coordsCompassHint" style="font-size:0.68rem; font-family:'JetBrains Mono',monospace; color:var(--muted);"></div>
-                <div class="coords-picker-row" style="align-items:flex-end;">
-                  <div class="coords-field" style="flex:1; min-width:150px;">
-                    <label for="calKeepSelect">Match using one placed keep</label>
-                    <select id="calKeepSelect">
-                      <option value="">Pick a placed keep...</option>
-                    </select>
-                  </div>
-                  <div class="coords-field">
-                    <label for="calXInput">In-Game X</label>
-                    <input type="number" id="calXInput" min="0" max="2000" placeholder="759" />
-                  </div>
-                  <div class="coords-field">
-                    <label for="calYInput">In-Game Y</label>
-                    <input type="number" id="calYInput" min="0" max="2000" placeholder="732" />
-                  </div>
-                  <button type="button" id="calibrateBtn">Auto-Match</button>
-                  <button type="button" id="setCentreFromKeepBtn" title="Calculate Hive Centre X/Y from this keep's real in-game coordinates">Set Centre from Keep</button>
-                </div>
-              </div>
-            </details>
-
-            <div class="coords-picker-row">
-              <select id="coordsDropdown" aria-label="Select a keep to jump to and copy coordinates">
-                <option value="">Jump to keep coordinates...</option>
+              <select id="coordsDropdown" aria-label="Select a keep to jump to and copy coordinates" style="margin-left:auto; min-width:170px;">
+                <option value="">Jump to keep...</option>
               </select>
-              <button type="button" id="clearHiveCoordsBtn">Clear X/Y</button>
             </div>
 
             <div class="coords-table-wrap">
@@ -1486,68 +1838,21 @@
       <div class="cd-setup-box" id="cdSetupBox">
         <div class="cd-controls-row">
           <div style="font-size:0.78rem;">
-            <strong id="cdSetupLabel">Active Hive Centre:</strong>
+            <strong id="cdSetupLabel">Active Hive:</strong>
             <span id="cdSetupSummary" class="coords-mono" style="margin-left:6px;"></span>
           </div>
-          <button type="button" id="cdToggleSetupBtn">Edit Centre X/Y</button>
+          <button type="button" id="cdToggleSetupBtn">Edit Corners</button>
         </div>
         <div id="cdSetupFields" style="display:none; flex-direction:column; gap:10px; padding-top:8px; border-top:1px solid rgba(212,175,55,0.14);">
-          <div class="coords-inputs-row">
+          <div class="coords-inputs-row" style="align-items:flex-end;">
             <div class="coords-field">
               <label for="cdServerInput">Server (opt.)</label>
-              <input type="text" id="cdServerInput" placeholder="e.g. S1234" />
+              <input type="text" id="cdServerInput" placeholder="S1234" style="width:82px;" />
             </div>
-            <div class="coords-field">
-              <label for="cdCenterXInput">Centre X</label>
-              <input type="number" id="cdCenterXInput" min="0" max="2000" placeholder="760" />
-            </div>
-            <div class="coords-field">
-              <label for="cdCenterYInput">Centre Y</label>
-              <input type="number" id="cdCenterYInput" min="0" max="2000" placeholder="729" />
-            </div>
-            <div style="font-size:0.72rem; color:var(--muted); padding-bottom:6px;">
-              Default: <strong style="color:var(--gold-bright);">X→ right, Y↓ down</strong>
-            </div>
+            <span style="font-size:0.7rem; color:var(--muted); padding-bottom:5px;">Paste <span class="coords-mono">751,720</span> into any corner box.</span>
           </div>
-          <div id="cdCornersHint" class="coords-mono" style="font-size:0.7rem;"></div>
-          <details class="coords-adv-details">
-            <summary class="coords-adv-summary">
-              <span>Advanced Orientation (only if rotated or reversed in-game)</span>
-              <span class="coords-adv-badge" id="cdAdvBadge"></span>
-            </summary>
-            <div class="coords-adv-body">
-              <div class="coords-inputs-row">
-                <div class="coords-field">
-                  <label for="cdRotSelect">Map Rotation</label>
-                  <select id="cdRotSelect">
-                    <option value="0">Normal (0° — X→, Y↓)</option>
-                    <option value="90">Rotated 90° CW</option>
-                    <option value="180">Flipped 180°</option>
-                    <option value="270">Rotated 90° CCW</option>
-                  </select>
-                </div>
-                <div class="coords-field">
-                  <label for="cdYDirSelect">Y Direction</label>
-                  <select id="cdYDirSelect">
-                    <option value="down">Y+ Down (Evony Default)</option>
-                    <option value="up">Y+ Up (Reversed)</option>
-                  </select>
-                </div>
-                <div class="coords-field">
-                  <label for="cdAnchorSelect">Tile Anchor</label>
-                  <select id="cdAnchorSelect">
-                    <option value="center">Evony Exact (Default)</option>
-                    <option value="top-left">Top-Left Corner</option>
-                    <option value="top-right">Top-Right Corner</option>
-                    <option value="bottom-right">Bottom-Right Corner</option>
-                    <option value="bottom-left">Bottom-Left Corner</option>
-                  </select>
-                </div>
-                <button type="button" id="cdResetOrientBtn">Reset to Default</button>
-              </div>
-              <div id="cdCompassHint" style="font-size:0.68rem; font-family:'JetBrains Mono',monospace; color:var(--muted);"></div>
-            </div>
-          </details>
+          <div class="coord-corner-grid" id="cdCornersGrid"></div>
+          <div id="cdCornersHint" style="font-size:0.72rem;"></div>
         </div>
       </div>
 
@@ -1673,7 +1978,7 @@
         return {
           cols: p.cols,
           rows: p.rows,
-          hiveCoords: { server: '', x: null, y: null, yDir: 'down', anchor: 'center', rot: 0, coordsVersion: 3 },
+          hiveCoords: { server: '', corners: { tl: { x: null, y: null }, tr: { x: null, y: null }, bl: { x: null, y: null }, br: { x: null, y: null } }, markers: { '2': { dx: 0, dy: 0 }, '3': { dx: 1, dy: 1 }, '4': { dx: 1, dy: 1 } } },
           items
         };
       }
@@ -1711,22 +2016,30 @@
             ? preset.rows
             : Math.max(8, Math.min(50, parseInt(src.rows, 10) || preset.rows));
 
-          const validAnchors = new Set(['center', 'top-right', 'top-left', 'bottom-right', 'bottom-left']);
-          const validRots = new Set([0, 90, 180, 270]);
+          const clampC = (v) => {
+            if (v === null || v === undefined || v === '') return null;
+            const n = Math.round(Number(v));
+            return Number.isFinite(n) ? Math.max(0, Math.min(2000, n)) : null;
+          };
+          const normPt = (p) => (p && typeof p === 'object') ? { x: clampC(p.x), y: clampC(p.y) } : { x: null, y: null };
+          const normOff = (o, sz, def) => {
+            if (!o || typeof o !== 'object') return { dx: def.dx, dy: def.dy };
+            const dx = parseInt(o.dx, 10), dy = parseInt(o.dy, 10);
+            if (!Number.isFinite(dx) || !Number.isFinite(dy)) return { dx: def.dx, dy: def.dy };
+            return { dx: Math.max(0, Math.min(sz - 1, dx)), dy: Math.max(0, Math.min(sz - 1, dy)) };
+          };
           const rawHc = src.hiveCoords && typeof src.hiveCoords === 'object' ? src.hiveCoords : {};
-          const hx = rawHc.x === null || rawHc.x === undefined || rawHc.x === '' ? null : parseInt(rawHc.x, 10);
-          const hy = rawHc.y === null || rawHc.y === undefined || rawHc.y === '' ? null : parseInt(rawHc.y, 10);
-          const isV3 = rawHc.coordsVersion === 3;
-          const rotVal = parseInt(rawHc.rot, 10);
-          // Migrate pre-v3 saved settings (which defaulted to yDir:'up') to Evony's verified Y+ Down grid orientation
+          const rawC = rawHc.corners && typeof rawHc.corners === 'object' ? rawHc.corners : null;
+          const rawM = rawHc.markers && typeof rawHc.markers === 'object' ? rawHc.markers : {};
           const hiveCoords = {
             server: typeof rawHc.server === 'string' ? rawHc.server.slice(0, 24) : '',
-            x: (hx !== null && Number.isFinite(hx)) ? Math.max(0, Math.min(2000, hx)) : null,
-            y: (hy !== null && Number.isFinite(hy)) ? Math.max(0, Math.min(2000, hy)) : null,
-            yDir: isV3 && rawHc.yDir === 'up' ? 'up' : 'down',
-            anchor: isV3 && validAnchors.has(rawHc.anchor) ? rawHc.anchor : 'center',
-            rot: isV3 && validRots.has(rotVal) ? rotVal : 0,
-            coordsVersion: 3
+            corners: rawC ? { tl: normPt(rawC.tl), tr: normPt(rawC.tr), bl: normPt(rawC.bl), br: normPt(rawC.br) } : { tl: { x: null, y: null }, tr: { x: null, y: null }, bl: { x: null, y: null }, br: { x: null, y: null } },
+            markers: {
+              '2': normOff(rawM['2'], 2, { dx: 0, dy: 0 }),
+              '3': normOff(rawM['3'], 3, { dx: 1, dy: 1 }),
+              '4': normOff(rawM['4'], 4, { dx: 1, dy: 1 })
+            },
+            castleRef: normPt(rawHc.castleRef)
           };
 
           const items = [];
@@ -1796,6 +2109,10 @@
       let state = loadState();
       let activeTool = 'keep2';
       let selectedId = null;
+      let selectedIds = [];
+      let marqueeState = null;
+      let batchPreviewIds = new Set();
+      let batchDelConfirmTimer = null;
       let swapFirstId = null;
       let lastPlacedId = null;
       let dragState = null;
@@ -1829,6 +2146,7 @@
         redoStack.push(JSON.stringify(state.tabs));
         state.tabs = JSON.parse(undoStack.pop());
         selectedId = null;
+        selectedIds = [];
         swapFirstId = null;
         syncHistoryButtons();
         setStatus('Undid last change.');
@@ -1840,6 +2158,7 @@
         undoStack.push(JSON.stringify(state.tabs));
         state.tabs = JSON.parse(redoStack.pop());
         selectedId = null;
+        selectedIds = [];
         swapFirstId = null;
         syncHistoryButtons();
         setStatus('Redid change.');
@@ -1890,6 +2209,18 @@
       const hiveTerritoryZone = document.getElementById('hiveTerritoryZone');
       const hiveTerritoryBorder = document.getElementById('hiveTerritoryBorder');
       const ghost = document.getElementById('ghost');
+      const marqueeBox = document.getElementById('marqueeBox');
+      const inspectorBox = document.getElementById('inspectorBox');
+      const batchPanel = document.getElementById('batchPanel');
+      const batchBar = document.getElementById('batchBar');
+      const batchBarLabel = document.getElementById('batchBarLabel');
+      const batchCountLabel = document.getElementById('batchCountLabel');
+      const batchEditControls = document.getElementById('batchEditControls');
+      const batchEmptyHint = document.getElementById('batchEmptyHint');
+      const batchMixText = document.getElementById('batchMixText');
+      const batchRankSelect = document.getElementById('batchRankSelect');
+      const batchDeleteBtn = document.getElementById('batchDeleteBtn');
+      const batchBarDeleteBtn = document.getElementById('batchBarDeleteBtn');
       const statsGroup = document.getElementById('statsGroup');
       const rosterStrip = document.getElementById('rosterStrip');
       const rosterSearchInput = document.getElementById('rosterSearchInput');
@@ -1898,16 +2229,21 @@
 
       const coordsSummaryMeta = document.getElementById('coordsSummaryMeta');
       const hiveServerInput = document.getElementById('hiveServerInput');
-      const hiveCenterXInput = document.getElementById('hiveCenterXInput');
-      const hiveCenterYInput = document.getElementById('hiveCenterYInput');
-      const hiveYDirSelect = document.getElementById('hiveYDirSelect');
-      const hiveAnchorSelect = document.getElementById('hiveAnchorSelect');
-      const hiveRotSelect = document.getElementById('hiveRotSelect');
-      const coordsAnchorHint = document.getElementById('coordsAnchorHint');
-      const calKeepSelect = document.getElementById('calKeepSelect');
-      const calXInput = document.getElementById('calXInput');
-      const calYInput = document.getElementById('calYInput');
-      const calibrateBtn = document.getElementById('calibrateBtn');
+      const castleQuickX = document.getElementById('castleQuickX');
+      const castleQuickY = document.getElementById('castleQuickY');
+      const castleQuickXLabel = document.getElementById('castleQuickXLabel');
+      const castleQuickYLabel = document.getElementById('castleQuickYLabel');
+      const matchCastleBtn = document.getElementById('matchCastleBtn');
+      const fillCornersBtn = document.getElementById('fillCornersBtn');
+      const clearCastleRefBtn = document.getElementById('clearCastleRefBtn');
+      const shiftCornersBtn = document.getElementById('shiftCornersBtn');
+      const castleMatchMsg = document.getElementById('castleMatchMsg');
+      const castleLiveReadout = document.getElementById('castleLiveReadout');
+      const cornersHeading = document.getElementById('cornersHeading');
+      const cornerInputsGrid = document.getElementById('cornerInputsGrid');
+      const cornersValidationMsg = document.getElementById('cornersValidationMsg');
+      const sizeMarkersGrid = document.getElementById('sizeMarkersGrid');
+      const resetMarkersBtn = document.getElementById('resetMarkersBtn');
       const copyAllCoordsBtn = document.getElementById('copyAllCoordsBtn');
       const copySelectedCoordBtn = document.getElementById('copySelectedCoordBtn');
       const coordsDropdown = document.getElementById('coordsDropdown');
@@ -1929,14 +2265,128 @@
       function setActiveTool(tool) {
         activeTool = tool;
         if (tool !== 'swap') swapFirstId = null;
+        if (tool === 'multi') {
+          if (selectedId) {
+            const cur = currentTab().items.find(i => i.id === selectedId);
+            if (cur && cur.type === 'keep' && !selectedIds.includes(selectedId)) selectedIds = [selectedId];
+          }
+          selectedId = null;
+        } else {
+          selectedIds = [];
+        }
         toolList.querySelectorAll('.tool-btn').forEach(b => b.classList.toggle('active', b.dataset.tool === tool));
         keepOptions.style.display = (tool === 'keep2' || tool === 'keep3') ? 'block' : 'none';
         allianceBldgOptions.style.display = (tool === 'warehouse' || tool === 'mine') ? 'block' : 'none';
         swapOptions.style.display = (tool === 'swap') ? 'block' : 'none';
         boardScroll.classList.toggle('pan-mode', !isFullView && tool === 'pan');
         boardScroll.classList.toggle('swap-mode', !isFullView && tool === 'swap');
+        boardScroll.classList.toggle('multi-mode', !isFullView && tool === 'multi');
         ghost.style.display = 'none';
+        marqueeBox.style.display = 'none';
+        batchPreviewIds = new Set();
         updateSwapPanel();
+      }
+
+      function updateBatchUI() {
+        const tab = currentTab();
+        const allKeeps = tab.items.filter(i => i.type === 'keep');
+        const selSet = new Set(selectedIds);
+        const selKeeps = allKeeps.filter(k => selSet.has(k.id));
+        selectedIds = selKeeps.map(k => k.id);
+        const showPanel = !isFullView && (activeTool === 'multi' || selKeeps.length > 1);
+        const showBar = !isFullView && (selKeeps.length > 1 || (activeTool === 'multi' && selKeeps.length > 0));
+        batchPanel.classList.toggle('visible', showPanel);
+        batchBar.classList.toggle('visible', showBar);
+        inspectorBox.style.display = showPanel ? 'none' : 'block';
+        batchCountLabel.textContent = selKeeps.length + ' / ' + allKeeps.length;
+        batchBarLabel.textContent = selKeeps.length + ' keep' + (selKeeps.length === 1 ? '' : 's') + ' highlighted';
+        if (selKeeps.length > 0) {
+          batchEditControls.style.display = 'flex';
+          batchEmptyHint.style.display = 'none';
+          const counts = {};
+          for (const k of selKeeps) {
+            const r = k.rank || 'Member';
+            counts[r] = (counts[r] || 0) + 1;
+          }
+          batchMixText.textContent = 'Current mix: ' + ['R5', 'R4', 'Member', 'Farm'].filter(r => counts[r]).map(r => counts[r] + ' ' + r).join(' · ');
+        } else {
+          batchEditControls.style.display = 'none';
+          batchEmptyHint.style.display = 'block';
+        }
+      }
+
+      function applyBatchRank(rank) {
+        const tab = currentTab();
+        const selSet = new Set(selectedIds);
+        const targets = tab.items.filter(i => i.type === 'keep' && selSet.has(i.id));
+        if (!targets.length) { setStatus('Highlight at least one keep first.'); return; }
+        pushHistory();
+        for (const t of targets) t.rank = rank;
+        setStatus('Changed ' + targets.length + ' keep' + (targets.length === 1 ? '' : 's') + ' to ' + rank + '.');
+        render();
+      }
+
+      function applyBatchResize(newSize) {
+        const tab = currentTab();
+        const selSet = new Set(selectedIds);
+        const targets = tab.items.filter(i => i.type === 'keep' && selSet.has(i.id) && i.size !== newSize);
+        if (!targets.length) { setStatus('All selected keeps are already ' + newSize + '×' + newSize + '.'); return; }
+        pushHistory();
+        let resized = 0, skipped = 0;
+        for (const t of targets) {
+          if (canPlace(t.x, t.y, newSize, t.id)) { t.size = newSize; resized++; }
+          else skipped++;
+        }
+        setStatus(skipped ? ('Resized ' + resized + ' (' + skipped + ' skipped — blocked).') : ('Resized ' + resized + ' keeps to ' + newSize + '×' + newSize + '.'));
+        render();
+      }
+
+      function triggerBatchDelete(btn) {
+        if (!btn.classList.contains('confirming')) {
+          batchDeleteBtn.classList.add('confirming');
+          batchBarDeleteBtn.classList.add('confirming');
+          batchDeleteBtn.textContent = 'Confirm?';
+          batchBarDeleteBtn.textContent = 'Confirm?';
+          clearTimeout(batchDelConfirmTimer);
+          batchDelConfirmTimer = setTimeout(() => {
+            batchDeleteBtn.classList.remove('confirming');
+            batchBarDeleteBtn.classList.remove('confirming');
+            batchDeleteBtn.textContent = 'Delete';
+            batchBarDeleteBtn.textContent = 'Delete';
+          }, 3800);
+          return;
+        }
+        clearTimeout(batchDelConfirmTimer);
+        batchDeleteBtn.classList.remove('confirming');
+        batchBarDeleteBtn.classList.remove('confirming');
+        batchDeleteBtn.textContent = 'Delete';
+        batchBarDeleteBtn.textContent = 'Delete';
+        const tab = currentTab();
+        const selSet = new Set(selectedIds);
+        const count = tab.items.filter(i => i.type === 'keep' && selSet.has(i.id) && !i.locked).length;
+        if (!count) return;
+        pushHistory();
+        tab.items = tab.items.filter(i => !(i.type === 'keep' && selSet.has(i.id) && !i.locked));
+        selectedIds = [];
+        selectedId = null;
+        setStatus('Deleted ' + count + ' keep' + (count === 1 ? '' : 's') + '. Undo with Ctrl+Z.');
+        render();
+      }
+
+      function findKeepsInPxRect(x1, y1, x2, y2) {
+        const minX = Math.min(x1, x2), minY = Math.min(y1, y2);
+        const maxX = Math.max(x1, x2), maxY = Math.max(y1, y2);
+        const cell = state.cellSize || computeFitCellSize();
+        const out = [];
+        for (const it of currentTab().items) {
+          if (it.type !== 'keep') continue;
+          const ix1 = (it.x + OUTER_PAD) * cell;
+          const iy1 = (it.y + OUTER_PAD) * cell;
+          const ix2 = ix1 + it.size * cell;
+          const iy2 = iy1 + it.size * cell;
+          if (!(maxX <= ix1 || ix2 <= minX || maxY <= iy1 || iy2 <= minY)) out.push(it.id);
+        }
+        return out;
       }
 
       // Safe DOM construction (fixes XSS vulnerability from innerHTML interpolation)
@@ -2035,6 +2485,7 @@
         isFullView = true;
         savedCellBeforeFullView = state.cellSize;
         selectedId = null;
+        selectedIds = [];
         swapFirstId = null;
         ghost.style.display = 'none';
         document.body.classList.add('fullview-active');
@@ -2106,77 +2557,176 @@
         return false;
       }
 
-      // Compute exact Evony server coordinates in integer world space.
-      // Verified against real 20×20 territory corners:
-      //   North (TL): 751,720 · East (TR): 770,720 · South (BR): 770,739 · West (BL): 751,739
-      //   => X increases Left→Right (751→770), Y increases Top→Bottom (720→739, i.e. yDir = 'down').
-      // Evony reports minX + floor((size - 1) / 2), minY + floor((size - 1) / 2) in world coords:
-      //   1×1 -> (+0,+0)  2×2 -> (+0,+0) top-left/N tile  3×3 -> (+1,+1) middle tile  4×4 -> (+1,+1) inner top-left/N tile
-      const ANCHOR_LABELS = {
-        'center': 'Evony exact tile (min X/Y inner tile for 2×2 / 4×4, middle for 3×3)',
-        'top-right': 'top-right corner tile',
-        'top-left': 'top-left corner tile',
-        'bottom-right': 'bottom-right corner tile',
-        'bottom-left': 'bottom-left corner tile'
+      const DEFAULT_SIZE_MARKERS = {
+        '2': { dx: 0, dy: 0 }, // 2×2 keep: top-left tile
+        '3': { dx: 1, dy: 1 }, // 3×3 keep: exact center tile
+        '4': { dx: 1, dy: 1 }  // 4×4 castle / alliance building: 3rd square up from bottom, 2nd from left (verified: 760,729)
       };
 
+      const CORNER_META = [
+        { key: 'tl', label: 'Top-Left on Plan', shortLabel: 'TL', hint: 'e.g. 751, 720' },
+        { key: 'tr', label: 'Top-Right on Plan', shortLabel: 'TR', hint: 'e.g. 770, 720' },
+        { key: 'bl', label: 'Bottom-Left on Plan', shortLabel: 'BL', hint: 'e.g. 751, 739' },
+        { key: 'br', label: 'Bottom-Right on Plan', shortLabel: 'BR', hint: 'e.g. 770, 739' }
+      ];
+
+      function createEmptyCorners() {
+        return { tl: { x: null, y: null }, tr: { x: null, y: null }, bl: { x: null, y: null }, br: { x: null, y: null } };
+      }
+
       function getTabHiveCoords(tab) {
-        if (!tab.hiveCoords || typeof tab.hiveCoords !== 'object') {
-          tab.hiveCoords = { server: '', x: null, y: null, yDir: 'down', anchor: 'center', rot: 0, coordsVersion: 3 };
+        if (!tab.hiveCoords || typeof tab.hiveCoords !== 'object' || !tab.hiveCoords.corners) {
+          const prevSrv = (tab.hiveCoords && typeof tab.hiveCoords.server === 'string') ? tab.hiveCoords.server.slice(0, 24) : '';
+          tab.hiveCoords = {
+            server: prevSrv,
+            corners: createEmptyCorners(),
+            markers: { '2': { dx: 0, dy: 0 }, '3': { dx: 1, dy: 1 }, '4': { dx: 1, dy: 1 } }
+          };
         }
-        if (tab.hiveCoords.coordsVersion !== 3) {
-          tab.hiveCoords.anchor = 'center';
-          tab.hiveCoords.yDir = 'down';
-          tab.hiveCoords.rot = 0;
-          tab.hiveCoords.coordsVersion = 3;
+        if (!tab.hiveCoords.markers) {
+          tab.hiveCoords.markers = { '2': { dx: 0, dy: 0 }, '3': { dx: 1, dy: 1 }, '4': { dx: 1, dy: 1 } };
         }
-        if (!ANCHOR_LABELS[tab.hiveCoords.anchor]) tab.hiveCoords.anchor = 'center';
-        if (![0, 90, 180, 270].includes(tab.hiveCoords.rot)) tab.hiveCoords.rot = 0;
+        if (!tab.hiveCoords.castleRef || typeof tab.hiveCoords.castleRef !== 'object') {
+          tab.hiveCoords.castleRef = { x: null, y: null };
+        }
         return tab.hiveCoords;
       }
 
-      function fromWorldToScreen(wx, wy, yDir, rot) {
-        const rx = wx;
-        const ry = yDir === 'down' ? wy : -wy;
-        if (rot === 90) return { sx: ry, sy: -rx };
-        if (rot === 180) return { sx: -rx, sy: -ry };
-        if (rot === 270) return { sx: -ry, sy: rx };
-        return { sx: rx, sy: ry };
+      function isValidPt(p) {
+        return Boolean(p && p.x !== null && p.y !== null && Number.isFinite(p.x) && Number.isFinite(p.y));
       }
 
-      function rotateDelta(dx, dy, rot) {
-        if (rot === 90) return { rx: -dy, ry: dx };
-        if (rot === 180) return { rx: -dx, ry: -dy };
-        if (rot === 270) return { rx: dy, ry: -dx };
-        return { rx: dx, ry: dy };
+      function resolveGridCorners(tab) {
+        const c = getTabHiveCoords(tab).corners;
+        const hasTL = isValidPt(c.tl), hasTR = isValidPt(c.tr), hasBL = isValidPt(c.bl), hasBR = isValidPt(c.br);
+        const enteredCount = (hasTL ? 1 : 0) + (hasTR ? 1 : 0) + (hasBL ? 1 : 0) + (hasBR ? 1 : 0);
+        let tl, tr, bl, br;
+        if (enteredCount === 4) {
+          tl = c.tl; tr = c.tr; bl = c.bl; br = c.br;
+        } else if (enteredCount === 3) {
+          if (!hasBR) { tl = c.tl; tr = c.tr; bl = c.bl; br = { x: tr.x + bl.x - tl.x, y: tr.y + bl.y - tl.y }; }
+          else if (!hasBL) { tl = c.tl; tr = c.tr; br = c.br; bl = { x: tl.x + br.x - tr.x, y: tl.y + br.y - tr.y }; }
+          else if (!hasTR) { tl = c.tl; bl = c.bl; br = c.br; tr = { x: tl.x + br.x - bl.x, y: tl.y + br.y - bl.y }; }
+          else { tr = c.tr; bl = c.bl; br = c.br; tl = { x: tr.x + bl.x - br.x, y: tr.y + bl.y - br.y }; }
+        } else if (hasTL && hasBR) {
+          tl = c.tl; br = c.br; tr = { x: br.x, y: tl.y }; bl = { x: tl.x, y: br.y };
+        } else if (hasTR && hasBL) {
+          tr = c.tr; bl = c.bl; tl = { x: bl.x, y: tr.y }; br = { x: tr.x, y: bl.y };
+        } else {
+          return null;
+        }
+        const expectedW = Math.max(0, tab.cols - 1);
+        const expectedH = Math.max(0, tab.rows - 1);
+        const widthTop = Math.abs(tr.x - tl.x) + Math.abs(tr.y - tl.y);
+        const widthBottom = Math.abs(br.x - bl.x) + Math.abs(br.y - bl.y);
+        const heightLeft = Math.abs(bl.x - tl.x) + Math.abs(bl.y - tl.y);
+        const heightRight = Math.abs(br.x - tr.x) + Math.abs(br.y - tr.y);
+        const isParallelogram = (tl.x + br.x === tr.x + bl.x) && (tl.y + br.y === tr.y + bl.y);
+        const matchesGrid = isParallelogram && widthTop === expectedW && widthBottom === expectedW && heightLeft === expectedH && heightRight === expectedH;
+        let warning = null;
+        if (!matchesGrid) {
+          if (!isParallelogram) warning = 'Corners do not form an even rectangle — double-check the opposite corner X/Y values.';
+          else warning = 'Expected span of ' + expectedW + ' across and ' + expectedH + ' down for this ' + tab.cols + '×' + tab.rows + ' grid (got W:' + widthTop + ', H:' + heightLeft + ').';
+        }
+        return { tl, tr, bl, br, enteredCount, matchesGrid, warning };
       }
 
-      function toWorldTile(sx, sy, yDir, rot) {
-        const { rx, ry } = rotateDelta(sx, sy, rot);
+      function getTileWorldCoords(col, row, tab, resolvedOverride) {
+        const r = resolvedOverride !== undefined ? resolvedOverride : resolveGridCorners(tab);
+        if (!r) return null;
+        const W = Math.max(1, tab.cols - 1);
+        const H = Math.max(1, tab.rows - 1);
+        const u = col / W;
+        const v = row / H;
         return {
-          wx: rx,
-          wy: yDir === 'down' ? ry : -ry
+          x: Math.round(r.tl.x * (1 - u) * (1 - v) + r.tr.x * u * (1 - v) + r.bl.x * (1 - u) * v + r.br.x * u * v),
+          y: Math.round(r.tl.y * (1 - u) * (1 - v) + r.tr.y * u * (1 - v) + r.bl.y * (1 - u) * v + r.br.y * u * v)
         };
       }
 
-      function getWorldAnchorTile(x, y, size, anchor, yDir, rot) {
-        if (anchor === 'top-left') return toWorldTile(x, y, yDir, rot);
-        if (anchor === 'top-right') return toWorldTile(x + size - 1, y, yDir, rot);
-        if (anchor === 'bottom-right') return toWorldTile(x + size - 1, y + size - 1, yDir, rot);
-        if (anchor === 'bottom-left') return toWorldTile(x, y + size - 1, yDir, rot);
-        // 'center': Evony exact rule — min world X/Y + floor((size - 1) / 2)
-        const p1 = toWorldTile(x, y, yDir, rot);
-        const p2 = toWorldTile(x + size - 1, y + size - 1, yDir, rot);
-        const minWX = Math.min(p1.wx, p2.wx);
-        const minWY = Math.min(p1.wy, p2.wy);
-        const off = Math.floor((size - 1) / 2);
-        return { wx: minWX + off, wy: minWY + off };
+      function getItemMarkerOffset(item, markers) {
+        const m = markers || DEFAULT_SIZE_MARKERS;
+        if (item.size === 2) return m['2'];
+        if (item.size === 3) return m['3'];
+        if (item.size === 4) return m['4'];
+        const off = Math.floor((item.size - 1) / 2);
+        return { dx: off, dy: off };
       }
 
-      function computeRequiredCenter(item, tab, anchor, yDir, rot, tx, ty) {
-        const origin = getHiveOrigin(tab, anchor, yDir, rot);
-        const pt = getWorldAnchorTile(item.x, item.y, item.size, anchor, yDir, rot);
-        return { cx: tx - (pt.wx - origin.wx), cy: ty - (pt.wy - origin.wy) };
+      function describeTilePosition(dx, dy, size) {
+        const upFromBottom = size - dy;
+        const ord = (n) => n === 1 ? '1st' : n === 2 ? '2nd' : n === 3 ? '3rd' : n + 'th';
+        if (size === 3 && dx === 1 && dy === 1) return 'Exact center tile';
+        if (size === 2 && dx === 0 && dy === 0) return 'Top-left tile';
+        if (size === 2 && dx === 1 && dy === 0) return 'Top-right tile';
+        if (size === 2 && dx === 0 && dy === 1) return 'Bottom-left tile';
+        if (size === 2 && dx === 1 && dy === 1) return 'Bottom-right tile';
+        return ord(upFromBottom) + ' up from bottom, ' + ord(dx + 1) + ' from left';
+      }
+
+      function computeCornersFromCastle(tab, castleX, castleY) {
+        const hc = getTabHiveCoords(tab);
+        const castle = tab.items.find(i => i.type === 'castle');
+        const mCol = castle ? castle.x + getItemMarkerOffset(castle, hc.markers).dx : Math.floor((tab.cols - 1) / 2);
+        const mRow = castle ? castle.y + getItemMarkerOffset(castle, hc.markers).dy : Math.floor((tab.rows - 1) / 2);
+        const tlX = Math.max(0, Math.min(2000, castleX - mCol));
+        const tlY = Math.max(0, Math.min(2000, castleY - mRow));
+        const maxC = Math.max(0, tab.cols - 1);
+        const maxR = Math.max(0, tab.rows - 1);
+        return {
+          tl: { x: tlX, y: tlY },
+          tr: { x: Math.min(2000, tlX + maxC), y: tlY },
+          bl: { x: tlX, y: Math.min(2000, tlY + maxR) },
+          br: { x: Math.min(2000, tlX + maxC), y: Math.min(2000, tlY + maxR) }
+        };
+      }
+
+      function matchCastleMarkerFromCoords(tab, castleX, castleY) {
+        const resolved = resolveGridCorners(tab);
+        if (!resolved) return null;
+        const castle = tab.items.find(i => i.type === 'castle');
+        if (!castle) return null;
+        let exact = null, closest = null, bestDist = Infinity;
+        for (let dy = 0; dy < castle.size; dy++) {
+          for (let dx = 0; dx < castle.size; dx++) {
+            const pt = getTileWorldCoords(castle.x + dx, castle.y + dy, tab, resolved);
+            if (!pt) continue;
+            const diffX = castleX - pt.x, diffY = castleY - pt.y;
+            const dist = Math.abs(diffX) + Math.abs(diffY);
+            const info = { castleSize: castle.size, matched: diffX === 0 && diffY === 0, dx, dy, tileX: pt.x, tileY: pt.y, diffX, diffY, description: describeTilePosition(dx, dy, castle.size) };
+            if (info.matched) { exact = info; break; }
+            if (dist < bestDist) { bestDist = dist; closest = info; }
+          }
+          if (exact) break;
+        }
+        return exact || closest;
+      }
+
+      function shiftCornersToMatchCastle(tab, castleX, castleY) {
+        const resolved = resolveGridCorners(tab);
+        if (!resolved) return null;
+        const castle = tab.items.find(i => i.type === 'castle');
+        if (!castle) return null;
+        const marker = getItemMarkerOffset(castle, getTabHiveCoords(tab).markers);
+        const cur = getTileWorldCoords(castle.x + marker.dx, castle.y + marker.dy, tab, resolved);
+        if (!cur) return null;
+        const sx = castleX - cur.x, sy = castleY - cur.y;
+        const sp = (p) => ({ x: Math.max(0, Math.min(2000, p.x + sx)), y: Math.max(0, Math.min(2000, p.y + sy)) });
+        return { tl: sp(resolved.tl), tr: sp(resolved.tr), bl: sp(resolved.bl), br: sp(resolved.br) };
+      }
+
+      function autoMatchCastleMarkerIfReady(tab) {
+        const hc = getTabHiveCoords(tab);
+        const ref = hc.castleRef;
+        if (!ref || ref.x === null || ref.y === null) return null;
+        const m = matchCastleMarkerFromCoords(tab, ref.x, ref.y);
+        if (m && m.matched) {
+          const sk = String(m.castleSize);
+          if (sk === '2' || sk === '3' || sk === '4') {
+            hc.markers[sk] = { dx: m.dx, dy: m.dy };
+          }
+        }
+        return m;
       }
 
       function parseCoordPair(text) {
@@ -2188,62 +2738,34 @@
         return { x: Math.max(0, Math.min(2000, x)), y: Math.max(0, Math.min(2000, y)) };
       }
 
-      function getHiveOrigin(tab, anchor, yDir, rot) {
-        const castle = tab.items.find(i => i.type === 'castle');
-        if (castle) {
-          return getWorldAnchorTile(castle.x, castle.y, castle.size, anchor, yDir, rot);
-        }
-        return toWorldTile(Math.floor((tab.cols - 1) / 2), Math.floor((tab.rows - 1) / 2), yDir, rot);
-      }
-
-      function computeCoordsWith(item, tab, anchor, yDir, rot, cx, cy) {
-        const origin = getHiveOrigin(tab, anchor, yDir, rot);
-        const pt = getWorldAnchorTile(item.x, item.y, item.size, anchor, yDir, rot);
-        const dx = pt.wx - origin.wx;
-        const dy = pt.wy - origin.wy;
-        const serverX = cx + dx;
-        const serverY = cy + dy;
-        return { dx, dy, serverX, serverY };
-      }
-
-      function formatAxisCompass(yDir, rot) {
-        const dirOf = (sx, sy) => {
-          const w = toWorldTile(sx, sy, yDir, rot);
-          if (w.wx === 1) return 'X+';
-          if (w.wx === -1) return 'X−';
-          if (w.wy === 1) return 'Y+';
-          return 'Y−';
-        };
-        return 'Grid axes: ↑ ' + dirOf(0, -1) + '  |  → ' + dirOf(1, 0) + '  |  ↓ ' + dirOf(0, 1) + '  |  ← ' + dirOf(-1, 0);
-      }
-
       function getItemServerCoords(item, tab) {
         const hc = getTabHiveCoords(tab);
-        const yDir = hc.yDir === 'up' ? 'up' : 'down';
-        const rot = [0, 90, 180, 270].includes(hc.rot) ? hc.rot : 0;
-        const origin = getHiveOrigin(tab, hc.anchor, yDir, rot);
-        const pt = getWorldAnchorTile(item.x, item.y, item.size, hc.anchor, yDir, rot);
-        const dx = pt.wx - origin.wx;
-        const dy = pt.wy - origin.wy;
-        let offsetText;
-        if (yDir === 'down') {
-          const ox = dx === 0 ? '' : 'X' + (dx > 0 ? '+' + dx : '−' + Math.abs(dx));
-          const oy = dy === 0 ? '' : 'Y' + (dy > 0 ? '+' + dy : '−' + Math.abs(dy));
-          offsetText = (ox || oy) ? [ox, oy].filter(Boolean).join(', ') : 'Centre';
-        } else {
-          const ew = dx === 0 ? '' : (dx > 0 ? dx + 'E' : Math.abs(dx) + 'W');
-          const ns = dy === 0 ? '' : (dy > 0 ? dy + 'N' : Math.abs(dy) + 'S');
-          offsetText = (ew || ns) ? [ew, ns].filter(Boolean).join(', ') : 'Centre';
-        }
+        const marker = getItemMarkerOffset(item, hc.markers);
+        const itemCol = item.x + marker.dx;
+        const itemRow = item.y + marker.dy;
+        const castle = tab.items.find(i => i.type === 'castle');
+        const originCol = castle ? castle.x + getItemMarkerOffset(castle, hc.markers).dx : Math.floor((tab.cols - 1) / 2);
+        const originRow = castle ? castle.y + getItemMarkerOffset(castle, hc.markers).dy : Math.floor((tab.rows - 1) / 2);
+        const dx = itemCol - originCol, dy = itemRow - originRow;
+        const ox = dx === 0 ? '' : 'Col ' + (dx > 0 ? '+' + dx : '−' + Math.abs(dx));
+        const oy = dy === 0 ? '' : 'Row ' + (dy > 0 ? '+' + dy : '−' + Math.abs(dy));
+        const offsetText = (ox || oy) ? [ox, oy].filter(Boolean).join(', ') : 'Castle';
 
-        const hasCenter = hc.x !== null && hc.y !== null && Number.isFinite(hc.x) && Number.isFinite(hc.y);
-        if (!hasCenter) {
-          return { hasCenter: false, serverX: null, serverY: null, offsetText, formatted: offsetText };
-        }
-        const serverX = hc.x + dx;
-        const serverY = hc.y + dy;
-        const formatted = 'X:' + serverX + ' Y:' + serverY;
-        return { hasCenter: true, serverX, serverY, offsetText, formatted };
+        const resolved = resolveGridCorners(tab);
+        if (!resolved) return { hasCoords: false, serverX: null, serverY: null, offsetText, formatted: offsetText };
+        const pt = getTileWorldCoords(itemCol, itemRow, tab, resolved);
+        const originPt = getTileWorldCoords(originCol, originRow, tab, resolved);
+        const wdx = originPt ? pt.x - originPt.x : dx;
+        const wdy = originPt ? pt.y - originPt.y : dy;
+        const wox = wdx === 0 ? '' : 'X' + (wdx > 0 ? '+' + wdx : '−' + Math.abs(wdx));
+        const woy = wdy === 0 ? '' : 'Y' + (wdy > 0 ? '+' + wdy : '−' + Math.abs(wdy));
+        return {
+          hasCoords: true,
+          serverX: pt.x,
+          serverY: pt.y,
+          offsetText: (wox || woy) ? [wox, woy].filter(Boolean).join(', ') : 'Castle',
+          formatted: 'X:' + pt.x + ' Y:' + pt.y
+        };
       }
 
       function copyTextSafe(text, okMsg) {
@@ -2269,83 +2791,209 @@
         const sc = getItemServerCoords(item, tab);
         const oh = getItemOverhang(item, tab);
         const prefix = hc.server ? hc.server + ' ' : '';
-        const role = item.type === 'keep' ? (item.rank || 'Member') : (item.type === 'warehouse' ? 'Warehouse' : 'Mine');
+        const role = item.type === 'keep' ? (item.rank || 'Member') : (item.type === 'warehouse' ? 'Warehouse' : item.type === 'castle' ? 'Castle' : 'Mine');
         const out = oh.isOutside ? (oh.insideTiles > 0 ? ' [½ OUT]' : ' [OUT]') : '';
-        if (sc.hasCenter) {
+        if (sc.hasCoords) {
           return (item.name || item.type) + ' (' + role + ', ' + item.size + '×' + item.size + out + ') — ' + prefix + sc.formatted + ' (' + sc.offsetText + ')';
         }
-        return (item.name || item.type) + ' (' + role + ', ' + item.size + '×' + item.size + out + ') — ' + sc.offsetText + ' of centre';
+        return (item.name || item.type) + ' (' + role + ', ' + item.size + '×' + item.size + out + ') — ' + sc.offsetText;
+      }
+
+      function buildCornerInputs(container, tab, onChanged) {
+        const hc = getTabHiveCoords(tab);
+        const resolved = resolveGridCorners(tab);
+        container.replaceChildren();
+        for (const cm of CORNER_META) {
+          const pt = hc.corners[cm.key];
+          const derived = resolved ? resolved[cm.key] : null;
+          const isAuto = (pt.x === null || pt.y === null) && derived !== null;
+
+          const card = document.createElement('div');
+          card.className = 'coord-corner-card';
+
+          const left = document.createElement('div');
+          left.style.cssText = 'display:flex;align-items:center;gap:8px;min-width:0;';
+          const tag = document.createElement('span');
+          tag.className = 'coord-corner-tag';
+          tag.textContent = cm.shortLabel;
+          const info = document.createElement('div');
+          info.style.cssText = 'display:flex;flex-direction:column;min-width:0;';
+          const lbl = document.createElement('span');
+          lbl.style.cssText = 'font-size:0.74rem;font-weight:600;color:#f3efe6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;';
+          lbl.textContent = cm.label;
+          const hint = document.createElement('span');
+          hint.style.cssText = 'font-size:0.65rem;color:var(--muted);';
+          hint.textContent = (isAuto && derived) ? ('Auto: ' + derived.x + ', ' + derived.y) : cm.hint;
+          info.append(lbl, hint);
+          left.append(tag, info);
+
+          const right = document.createElement('div');
+          right.style.cssText = 'display:flex;align-items:center;gap:4px;flex-shrink:0;';
+          const inX = document.createElement('input');
+          inX.type = 'number'; inX.min = '0'; inX.max = '2000';
+          inX.value = pt.x === null ? '' : String(pt.x);
+          inX.placeholder = derived ? String(derived.x) : 'X';
+          inX.setAttribute('aria-label', cm.label + ' X');
+
+          const sep = document.createElement('span');
+          sep.style.cssText = 'color:var(--muted);font-size:0.72rem;';
+          sep.textContent = ',';
+
+          const inY = document.createElement('input');
+          inY.type = 'number'; inY.min = '0'; inY.max = '2000';
+          inY.value = pt.y === null ? '' : String(pt.y);
+          inY.placeholder = derived ? String(derived.y) : 'Y';
+          inY.setAttribute('aria-label', cm.label + ' Y');
+
+          const handleEdit = (axis, el) => {
+            const v = el.value.trim();
+            hc.corners[cm.key][axis] = v === '' ? null : Math.max(0, Math.min(2000, parseInt(v, 10) || 0));
+            const m = autoMatchCastleMarkerIfReady(tab);
+            saveState();
+            onChanged();
+            if (m && m.matched) setStatus('Auto-matched ' + m.castleSize + '×' + m.castleSize + ' castle marker square: ' + m.description + ' (X:' + m.tileX + ' Y:' + m.tileY + ').');
+          };
+          inX.addEventListener('input', () => handleEdit('x', inX));
+          inY.addEventListener('input', () => handleEdit('y', inY));
+
+          const handlePaste = (e) => {
+            const text = e.clipboardData ? e.clipboardData.getData('text') : '';
+            const pair = parseCoordPair(text);
+            if (!pair) return;
+            e.preventDefault();
+            hc.corners[cm.key] = { x: pair.x, y: pair.y };
+            inX.value = String(pair.x);
+            inY.value = String(pair.y);
+            const m = autoMatchCastleMarkerIfReady(tab);
+            saveState();
+            onChanged();
+            if (m && m.matched) setStatus('Auto-matched ' + m.castleSize + '×' + m.castleSize + ' castle marker square: ' + m.description + ' (X:' + m.tileX + ' Y:' + m.tileY + ').');
+            else setStatus('Pasted ' + cm.label + ': X:' + pair.x + ' Y:' + pair.y);
+          };
+          inX.addEventListener('paste', handlePaste);
+          inY.addEventListener('paste', handlePaste);
+
+          right.append(inX, sep, inY);
+          card.append(left, right);
+          container.appendChild(card);
+        }
       }
 
       function renderCoordinatesPanel(rosterItems, tab, cell) {
         const hc = getTabHiveCoords(tab);
+        const resolved = resolveGridCorners(tab);
+        const hasCoords = resolved !== null;
+        const castle = tab.items.find(i => i.type === 'castle');
+        const castleSc = castle ? getItemServerCoords(castle, tab) : null;
+
+        const cRef = hc.castleRef || { x: null, y: null };
+        const hasCastleRef = cRef.x !== null && cRef.y !== null;
         if (document.activeElement !== hiveServerInput) hiveServerInput.value = hc.server || '';
-        if (document.activeElement !== hiveCenterXInput) hiveCenterXInput.value = hc.x === null ? '' : String(hc.x);
-        if (document.activeElement !== hiveCenterYInput) hiveCenterYInput.value = hc.y === null ? '' : String(hc.y);
-        hiveYDirSelect.value = hc.yDir === 'up' ? 'up' : 'down';
-        hiveAnchorSelect.value = hc.anchor || 'center';
-        hiveRotSelect.value = String(hc.rot || 0);
-        const yDirHint = hc.yDir === 'up' ? 'up' : 'down';
-        const rotHint = [0, 90, 180, 270].includes(hc.rot) ? hc.rot : 0;
-        const advBadge = document.getElementById('coordsAdvBadge');
-        if (advBadge) {
-          advBadge.textContent = (yDirHint !== 'down' || hc.anchor !== 'center' || rotHint !== 0) ? 'Custom active' : '';
-        }
-        const compassHintEl = document.getElementById('coordsCompassHint');
-        if (compassHintEl) compassHintEl.textContent = formatAxisCompass(yDirHint, rotHint);
-        if (coordsAnchorHint) {
-          coordsAnchorHint.replaceChildren();
-          coordsAnchorHint.appendChild(document.createTextNode('Using '));
-          const strongEl = document.createElement('strong');
-          strongEl.style.color = 'var(--gold-bright)';
-          strongEl.textContent = 'Evony Default';
-          coordsAnchorHint.appendChild(strongEl);
-          coordsAnchorHint.appendChild(document.createTextNode(': X goes left → right, Y goes top → bottom (paste X:760 Y:729 into either box).'));
-          const castleItem = tab.items.find(i => i.type === 'castle');
-          if (castleItem && castleItem.size === 2) {
-            const tip = document.createElement('span');
-            tip.style.color = '#fcd34d';
-            tip.textContent = ' (Tip: for a 4×4 Main Hive castle, use Chalons / Glory Lv 4.)';
-            coordsAnchorHint.appendChild(tip);
-          }
-          if (hc.x !== null && hc.y !== null && Number.isFinite(hc.x) && Number.isFinite(hc.y)) {
-            const origH = getHiveOrigin(tab, hc.anchor, yDirHint, rotHint);
-            const fmtC = (sx, sy) => {
-              const w = toWorldTile(sx, sy, yDirHint, rotHint);
-              return (hc.x + (w.wx - origH.wx)) + ',' + (hc.y + (w.wy - origH.wy));
-            };
-            const cornersDiv = document.createElement('div');
-            cornersDiv.style.fontFamily = "'JetBrains Mono', monospace";
-            cornersDiv.style.fontSize = '0.68rem';
-            cornersDiv.style.color = 'var(--gold-bright)';
-            cornersDiv.style.marginTop = '4px';
-            cornersDiv.textContent = 'Map corners — Top-Left: ' + fmtC(0, 0) + ' · Top-Right: ' + fmtC(tab.cols - 1, 0) + ' · Bottom-Right: ' + fmtC(tab.cols - 1, tab.rows - 1) + ' · Bottom-Left: ' + fmtC(0, tab.rows - 1);
-            coordsAnchorHint.appendChild(cornersDiv);
-          }
+        if (document.activeElement !== castleQuickX) castleQuickX.value = cRef.x === null ? '' : String(cRef.x);
+        if (document.activeElement !== castleQuickY) castleQuickY.value = cRef.y === null ? '' : String(cRef.y);
+        castleQuickXLabel.textContent = castle ? (castle.size + '×' + castle.size + ' Hive Castle X') : 'Hive Castle X';
+        castleQuickYLabel.textContent = castle ? (castle.size + '×' + castle.size + ' Hive Castle Y') : 'Hive Castle Y';
+        castleQuickX.placeholder = (castleSc && castleSc.hasCoords) ? String(castleSc.serverX) : '760';
+        castleQuickY.placeholder = (castleSc && castleSc.hasCoords) ? String(castleSc.serverY) : '729';
+        castleLiveReadout.textContent = (castleSc && castleSc.hasCoords) ? ('Castle now: ' + castleSc.serverX + ',' + castleSc.serverY) : '';
+        matchCastleBtn.style.display = (resolved && castle) ? 'inline-block' : 'none';
+        fillCornersBtn.style.display = (resolved && castle) ? 'none' : 'inline-block';
+        clearCastleRefBtn.style.display = hasCastleRef ? 'inline-block' : 'none';
+
+        const cMatch = (hasCastleRef && resolved && castle) ? matchCastleMarkerFromCoords(tab, cRef.x, cRef.y) : null;
+        shiftCornersBtn.style.display = (cMatch && !cMatch.matched) ? 'inline-block' : 'none';
+        if (!hasCastleRef) {
+          castleMatchMsg.className = '';
+          castleMatchMsg.style.color = 'var(--muted)';
+          castleMatchMsg.textContent = 'Enter the in-game ' + (castle ? castle.size + '×' + castle.size + ' ' : '') + 'Castle X/Y along with your 4 corners below — we will automatically pinpoint its exact marker square without changing your corners.';
+        } else if (!resolved) {
+          castleMatchMsg.className = '';
+          castleMatchMsg.style.color = 'var(--muted)';
+          castleMatchMsg.textContent = 'Saved Castle X:' + cRef.x + ' Y:' + cRef.y + '. Now enter your 4 corners below (or click "Fill 4 Corners" to estimate them).';
+        } else if (cMatch && cMatch.matched) {
+          castleMatchMsg.className = 'coord-status-ok';
+          castleMatchMsg.style.color = '';
+          castleMatchMsg.textContent = '✓ Matched ' + cMatch.castleSize + '×' + cMatch.castleSize + ' castle marker square: ' + cMatch.description + ' (X:' + cMatch.tileX + ' Y:' + cMatch.tileY + ')';
+        } else if (cMatch) {
+          castleMatchMsg.className = 'coord-status-warn';
+          castleMatchMsg.style.color = '';
+          const dxS = cMatch.diffX >= 0 ? '+' + cMatch.diffX : String(cMatch.diffX);
+          const dyS = cMatch.diffY >= 0 ? '+' + cMatch.diffY : String(cMatch.diffY);
+          castleMatchMsg.textContent = '⚠ Castle X:' + cRef.x + ' Y:' + cRef.y + ' is not inside the ' + cMatch.castleSize + '×' + cMatch.castleSize + ' castle footprint (closest: X:' + cMatch.tileX + ' Y:' + cMatch.tileY + ', off by ' + dxS + ', ' + dyS + ').';
+        } else {
+          castleMatchMsg.textContent = '';
         }
 
-        const prevCalId = calKeepSelect.value;
-        calKeepSelect.replaceChildren();
-        const calDef = document.createElement('option');
-        calDef.value = '';
-        calDef.textContent = rosterItems.length ? 'Pick a placed keep...' : 'No keeps placed yet';
-        calKeepSelect.appendChild(calDef);
-        for (const rItem of rosterItems) {
-          const opt = document.createElement('option');
-          opt.value = rItem.id;
-          opt.textContent = (rItem.name || rItem.type) + ' (' + rItem.size + '×' + rItem.size + ')';
-          calKeepSelect.appendChild(opt);
-        }
-        if (prevCalId && rosterItems.some(i => i.id === prevCalId)) {
-          calKeepSelect.value = prevCalId;
-        } else if (selectedId && rosterItems.some(i => i.id === selectedId)) {
-          calKeepSelect.value = selectedId;
+        cornersHeading.textContent = 'In-Grid Territory Corners (' + tab.cols + '×' + tab.rows + ')';
+
+        const focusedInCorners = cornerInputsGrid.contains(document.activeElement);
+        if (!focusedInCorners) {
+          buildCornerInputs(cornerInputsGrid, tab, () => render());
         }
 
-        const hasCenter = hc.x !== null && hc.y !== null && Number.isFinite(hc.x) && Number.isFinite(hc.y);
-        coordsSummaryMeta.textContent = hasCenter
-          ? (hc.server ? hc.server + ' · ' : '') + 'Centre X:' + hc.x + ' Y:' + hc.y + ' · ' + rosterItems.length + ' listed'
-          : 'Set Hive X/Y · ' + rosterItems.length + ' listed';
+        if (!resolved) {
+          cornersValidationMsg.className = '';
+          cornersValidationMsg.style.color = 'var(--muted)';
+          cornersValidationMsg.textContent = 'Enter all 4 corners (matching the corners on your plan above) to calculate coordinates for every building and keep.';
+        } else if (resolved.matchesGrid) {
+          cornersValidationMsg.className = 'coord-status-ok';
+          cornersValidationMsg.style.color = '';
+          cornersValidationMsg.textContent = '✓ Corners match your ' + tab.cols + '×' + tab.rows + ' grid — all building & keep coordinates updated.';
+        } else {
+          cornersValidationMsg.className = 'coord-status-warn';
+          cornersValidationMsg.style.color = '';
+          cornersValidationMsg.textContent = '⚠ ' + resolved.warning;
+        }
+
+        const isCustomM = ['2', '3', '4'].some(k => hc.markers[k].dx !== DEFAULT_SIZE_MARKERS[k].dx || hc.markers[k].dy !== DEFAULT_SIZE_MARKERS[k].dy);
+        resetMarkersBtn.style.display = isCustomM ? 'inline-block' : 'none';
+        sizeMarkersGrid.replaceChildren();
+        const markerDefs = [
+          { key: '2', size: 2, title: '2×2 Keep Marker' },
+          { key: '3', size: 3, title: '3×3 Keep Marker' },
+          { key: '4', size: 4, title: '4×4 Castle / Hive Bldg' }
+        ];
+        for (const md of markerDefs) {
+          const act = hc.markers[md.key];
+          const def = DEFAULT_SIZE_MARKERS[md.key];
+          const px = md.size === 4 ? 18 : (md.size === 3 ? 22 : 28);
+          const card = document.createElement('div');
+          card.className = 'size-marker-card';
+          const mini = document.createElement('div');
+          mini.className = 'size-marker-mini';
+          mini.style.gridTemplateColumns = 'repeat(' + md.size + ', ' + px + 'px)';
+          for (let i = 0; i < md.size * md.size; i++) {
+            const dx = i % md.size, dy = Math.floor(i / md.size);
+            const tileWorld = (castle && castle.size === md.size && resolved) ? getTileWorldCoords(castle.x + dx, castle.y + dy, tab, resolved) : null;
+            const isMatched = Boolean(tileWorld && hasCastleRef && tileWorld.x === cRef.x && tileWorld.y === cRef.y);
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'size-marker-tile' + (isMatched ? ' is-matched' : (act.dx === dx && act.dy === dy ? ' is-active' : (def.dx === dx && def.dy === dy ? ' is-default' : '')));
+            btn.style.width = px + 'px'; btn.style.height = px + 'px';
+            btn.title = md.title + ': ' + describeTilePosition(dx, dy, md.size) + (tileWorld ? (' — X:' + tileWorld.x + ' Y:' + tileWorld.y) : '') + (isMatched ? ' (Matches entered Castle X/Y)' : '');
+            btn.addEventListener('click', () => {
+              hc.markers[md.key] = { dx, dy };
+              saveState(); render();
+              setStatus(md.size + '×' + md.size + ' marker tile set to: ' + describeTilePosition(dx, dy, md.size) + '.');
+            });
+            mini.appendChild(btn);
+          }
+          const txt = document.createElement('div');
+          txt.style.cssText = 'display:flex;flex-direction:column;gap:2px;min-width:0;';
+          const t1 = document.createElement('span');
+          t1.style.cssText = 'font-size:0.74rem;font-weight:700;color:#f3efe6;';
+          t1.textContent = md.title;
+          const t2 = document.createElement('span');
+          t2.style.cssText = 'font-size:0.68rem;color:var(--muted);line-height:1.3;';
+          t2.textContent = describeTilePosition(act.dx, act.dy, md.size);
+          txt.append(t1, t2);
+          card.append(mini, txt);
+          sizeMarkersGrid.appendChild(card);
+        }
+
+        coordsSummaryMeta.textContent = hasCoords
+          ? (hc.server ? hc.server + ' · ' : '') + ((castleSc && castleSc.hasCoords) ? 'Castle ' + castleSc.serverX + ',' + castleSc.serverY : 'Corners set') + ' · ' + rosterItems.length + ' listed'
+          : 'Enter 4 corners · ' + rosterItems.length + ' listed';
 
         const rankOrder = { R5: 0, R4: 1, Member: 2, Farm: 3 };
         const sorted = [...rosterItems].sort((a, b) => {
@@ -2355,12 +3003,11 @@
           return String(a.name || '').localeCompare(String(b.name || ''));
         });
 
-        // Update Jump-to-Keep dropdown
         const prevSelected = selectedId || '';
         coordsDropdown.replaceChildren();
         const defOpt = document.createElement('option');
         defOpt.value = '';
-        defOpt.textContent = sorted.length ? 'Jump to keep coordinates (' + sorted.length + ')...' : 'No keeps placed yet';
+        defOpt.textContent = sorted.length ? 'Jump to keep (' + sorted.length + ')...' : 'No keeps placed yet';
         coordsDropdown.appendChild(defOpt);
         for (const item of sorted) {
           const sc = getItemServerCoords(item, tab);
@@ -2369,37 +3016,29 @@
           opt.textContent = (item.name || item.type) + ' — ' + sc.formatted;
           coordsDropdown.appendChild(opt);
         }
-        if (prevSelected && sorted.some(i => i.id === prevSelected)) {
-          coordsDropdown.value = prevSelected;
-        }
+        if (prevSelected && sorted.some(i => i.id === prevSelected)) coordsDropdown.value = prevSelected;
         copySelectedCoordBtn.disabled = !(selectedId && tab.items.some(i => i.id === selectedId));
 
-        // Populate Table
         coordsTableBody.replaceChildren();
         if (!sorted.length) {
           const tr = document.createElement('tr');
           const td = document.createElement('td');
-          td.colSpan = 5;
-          td.className = 'coords-empty';
+          td.colSpan = 5; td.className = 'coords-empty';
           td.textContent = 'Place keeps or alliance buildings on the grid to list their coordinates here.';
-          tr.appendChild(td);
-          coordsTableBody.appendChild(tr);
+          tr.appendChild(td); coordsTableBody.appendChild(tr);
           return;
         }
-
         for (const item of sorted) {
           const sc = getItemServerCoords(item, tab);
           const oh = getItemOverhang(item, tab);
           const tr = document.createElement('tr');
-
           const tdName = document.createElement('td');
           const nameBtn = document.createElement('button');
           nameBtn.type = 'button';
           nameBtn.style.cssText = 'background:none;border:none;padding:0;color:var(--text);font-weight:600;text-align:left;';
           nameBtn.textContent = item.name || item.type;
           nameBtn.addEventListener('click', () => {
-            selectedId = item.id;
-            render();
+            selectedId = item.id; render();
             boardScroll.scrollTo({
               left: Math.max(0, (item.x + OUTER_PAD) * cell - boardScroll.clientWidth / 2 + (item.size * cell) / 2),
               top: Math.max(0, (item.y + OUTER_PAD) * cell - boardScroll.clientHeight / 2 + (item.size * cell) / 2),
@@ -2407,31 +3046,24 @@
             });
           });
           tdName.appendChild(nameBtn);
-
           const tdType = document.createElement('td');
           tdType.style.color = 'var(--muted)';
           const typeLabel = item.type === 'keep' ? (item.rank || 'Member') : (item.type === 'warehouse' ? 'Warehouse' : 'Mine');
           tdType.textContent = typeLabel + ' · ' + item.size + '×' + item.size + (oh.isOutside ? ' · ½ OUT' : '');
-
           const tdCoord = document.createElement('td');
           tdCoord.className = 'coords-mono';
-          tdCoord.textContent = sc.hasCenter ? sc.formatted : 'Enter X/Y above';
-
+          tdCoord.textContent = sc.hasCoords ? sc.formatted : 'Enter corners above';
           const tdOff = document.createElement('td');
           tdOff.style.color = 'var(--muted)';
           tdOff.textContent = sc.offsetText;
-
           const tdAct = document.createElement('td');
           tdAct.style.textAlign = 'right';
           const cpBtn = document.createElement('button');
           cpBtn.type = 'button';
           cpBtn.style.cssText = 'padding:4px 8px;font-size:0.72rem;';
           cpBtn.textContent = 'Copy';
-          cpBtn.addEventListener('click', () => {
-            copyTextSafe(formatSinglePostLine(item, tab), 'Copied ' + (item.name || item.type) + ' coordinates!');
-          });
+          cpBtn.addEventListener('click', () => copyTextSafe(formatSinglePostLine(item, tab), 'Copied ' + (item.name || item.type) + ' coordinates!'));
           tdAct.appendChild(cpBtn);
-
           tr.append(tdName, tdType, tdCoord, tdOff, tdAct);
           coordsTableBody.appendChild(tr);
         }
@@ -2483,10 +3115,19 @@
           const oh = getItemOverhang(r, tab);
           const chip = document.createElement('button');
           chip.type = 'button';
-          chip.className = 'roster-chip' + (r.id === selectedId ? ' active' : '') + (oh.isOutside ? ' overhang-chip' : '');
-          chip.textContent = r.name + ' (' + r.size + '×' + r.size + ')' + (oh.isOutside ? ' · ½ Out' : '');
-          chip.addEventListener('click', () => {
+          const isBatchChip = selectedIds.includes(r.id);
+          chip.className = 'roster-chip' + (isBatchChip ? ' batch-chip' : (r.id === selectedId ? ' active' : '')) + (oh.isOutside ? ' overhang-chip' : '');
+          chip.textContent = (isBatchChip ? '✓ ' : '') + r.name + ' (' + r.size + '×' + r.size + ')' + (oh.isOutside ? ' · ½ Out' : '');
+          chip.addEventListener('click', (ev) => {
+            if (r.type === 'keep' && (activeTool === 'multi' || ev.shiftKey || ev.ctrlKey || ev.metaKey)) {
+              if (activeTool !== 'multi') setActiveTool('multi');
+              selectedIds = selectedIds.includes(r.id) ? selectedIds.filter(id => id !== r.id) : [...selectedIds, r.id];
+              setStatus(selectedIds.length ? (selectedIds.length + ' keep' + (selectedIds.length === 1 ? '' : 's') + ' highlighted.') : 'Selection cleared.');
+              render();
+              return;
+            }
             selectedId = r.id;
+            selectedIds = [];
             render();
             boardScroll.scrollTo({
               left: Math.max(0, (r.x + OUTER_PAD) * cell - boardScroll.clientWidth / 2 + (r.size * cell) / 2),
@@ -2512,6 +3153,7 @@
         zoomSlider.value = Math.min(48, Math.max(14, cell));
         boardScroll.classList.toggle('pan-mode', !isFullView && activeTool === 'pan');
         boardScroll.classList.toggle('swap-mode', !isFullView && activeTool === 'swap');
+        boardScroll.classList.toggle('multi-mode', !isFullView && activeTool === 'multi');
 
         tabsBar.querySelectorAll('.tab-btn').forEach(btn => {
           btn.classList.toggle('active', coordsViewActive ? btn.dataset.tab === 'coords' : btn.dataset.tab === tabId);
@@ -2549,12 +3191,11 @@
         hiveTerritoryBorder.style.height = (tab.rows * cell) + 'px';
 
         const hcRender = getTabHiveCoords(tab);
-        const yDirRender = hcRender.yDir === 'up' ? 'up' : 'down';
-        const rotRender = [0, 90, 180, 270].includes(hcRender.rot) ? hcRender.rot : 0;
-        const hasHiveCenter = hcRender.x !== null && hcRender.y !== null && Number.isFinite(hcRender.x) && Number.isFinite(hcRender.y);
-        const originWorld = getHiveOrigin(tab, hcRender.anchor, yDirRender, rotRender);
-        const originScreen = fromWorldToScreen(originWorld.wx, originWorld.wy, yDirRender, rotRender);
-        const axisXIsWorldX = rotRender === 0 || rotRender === 180;
+        const resolvedRender = resolveGridCorners(tab);
+        const hasHiveCoords = resolvedRender !== null;
+        const xVariesWithCol = resolvedRender
+          ? Math.abs(resolvedRender.tr.x - resolvedRender.tl.x) >= Math.abs(resolvedRender.tr.y - resolvedRender.tl.y)
+          : true;
 
         axisX.replaceChildren();
         for (let x = -OUTER_PAD; x < tab.cols + OUTER_PAD; x++) {
@@ -2563,11 +3204,11 @@
           d.className = 'axis-cell' + (isOuter ? ' axis-outer' : '');
           if (isOuter) {
             d.textContent = 'OUT';
-          } else if (hasHiveCenter) {
-            const w = toWorldTile(x, originScreen.sy, yDirRender, rotRender);
-            const val = axisXIsWorldX ? (hcRender.x + (w.wx - originWorld.wx)) : (hcRender.y + (w.wy - originWorld.wy));
+          } else if (resolvedRender) {
+            const pt = getTileWorldCoords(x, 0, tab, resolvedRender);
+            const val = xVariesWithCol ? pt.x : pt.y;
             d.textContent = String(val);
-            d.title = (axisXIsWorldX ? 'X: ' : 'Y: ') + val;
+            d.title = (xVariesWithCol ? 'X: ' : 'Y: ') + val;
           } else {
             d.textContent = String(x + 1);
           }
@@ -2580,11 +3221,11 @@
           d.className = 'axis-cell' + (isOuter ? ' axis-outer' : '');
           if (isOuter) {
             d.textContent = 'OUT';
-          } else if (hasHiveCenter) {
-            const w = toWorldTile(originScreen.sx, y, yDirRender, rotRender);
-            const val = axisXIsWorldX ? (hcRender.y + (w.wy - originWorld.wy)) : (hcRender.x + (w.wx - originWorld.wx));
+          } else if (resolvedRender) {
+            const pt = getTileWorldCoords(0, y, tab, resolvedRender);
+            const val = xVariesWithCol ? pt.y : pt.x;
             d.textContent = String(val);
-            d.title = (axisXIsWorldX ? 'Y: ' : 'X: ') + val;
+            d.title = (xVariesWithCol ? 'Y: ' : 'X: ') + val;
           } else {
             d.textContent = String(y + 1);
           }
@@ -2611,8 +3252,17 @@
           if (item.locked) el.classList.add('locked');
           if (oh.isOutside) el.classList.add('has-overhang');
           if (item.id === lastPlacedId) el.classList.add('just-placed');
-          if (!isFullView && item.id === selectedId) el.classList.add('selected');
+          const isBatchSel = !isFullView && selectedIds.includes(item.id);
+          if (isBatchSel) el.classList.add('batch-selected');
+          if (!isFullView && batchPreviewIds.has(item.id)) el.classList.add('batch-preview');
+          if (!isFullView && item.id === selectedId && !isBatchSel) el.classList.add('selected');
           if (!isFullView && item.id === swapFirstId) el.classList.add('swap-source');
+          if (isBatchSel && item.type === 'keep') {
+            const bdg = document.createElement('div');
+            bdg.className = 'batch-check-badge';
+            bdg.textContent = '✓';
+            el.appendChild(bdg);
+          }
 
           el.style.left = ((item.x + OUTER_PAD) * cell) + 'px';
           el.style.top = ((item.y + OUTER_PAD) * cell) + 'px';
@@ -2655,18 +3305,18 @@
               el.style.padding = '1px';
               el.style.gap = '0px';
             }
-            if (hasHiveCenter) {
-              const anchorW = getWorldAnchorTile(item.x, item.y, item.size, hcRender.anchor, yDirRender, rotRender);
-              const anchorS = fromWorldToScreen(anchorW.wx, anchorW.wy, yDirRender, rotRender);
+            if (hasHiveCoords || item.type === 'castle') {
+              const off = getItemMarkerOffset(item, hcRender.markers);
               const marker = document.createElement('div');
               marker.className = 'anchor-tile-mark';
-              marker.style.left = ((anchorS.sx - item.x) * cell + 2) + 'px';
-              marker.style.top = ((anchorS.sy - item.y) * cell + 2) + 'px';
+              marker.title = item.type === 'castle' ? 'Main building coordinate marker tile' : 'Coordinate marker tile';
+              marker.style.left = (off.dx * cell + 2) + 'px';
+              marker.style.top = (off.dy * cell + 2) + 'px';
               marker.style.width = Math.max(4, cell - 4) + 'px';
               marker.style.height = Math.max(4, cell - 4) + 'px';
               el.appendChild(marker);
             }
-            const showCoord = hasHiveCenter;
+            const showCoord = hasHiveCoords;
             const stackCoord = boxPx < 56;
             const showFullMeta = boxPx >= (showCoord ? 72 : 52);
             const showOutOnly = !showFullMeta && oh.isOutside && boxPx >= 36;
@@ -2740,6 +3390,7 @@
         renderRoster(rosterItems, tab, cell);
         renderCoordinatesPanel(rosterItems, tab, cell);
         updateSwapPanel();
+        updateBatchUI();
         renderInspector();
         if (!isFullView) saveState();
       }
@@ -2764,9 +3415,9 @@
 
         if (item.type !== 'terrain') {
           selectedServerCoords.style.display = 'block';
-          selectedServerCoords.textContent = sc.hasCenter
+          selectedServerCoords.textContent = sc.hasCoords
             ? (hc.server ? hc.server + ' ' : '') + sc.formatted + ' (' + sc.offsetText + ')'
-            : 'Offset: ' + sc.offsetText + ' (set Hive X/Y below)';
+            : 'Offset: ' + sc.offsetText + ' (enter corners below)';
         } else {
           selectedServerCoords.style.display = 'none';
         }
@@ -2861,7 +3512,35 @@
           return;
         }
 
+        if (item.type === 'keep' && (e.shiftKey || e.ctrlKey || e.metaKey) && activeTool !== 'multi') {
+          setActiveTool('multi');
+          selectedIds = selectedIds.includes(item.id) ? selectedIds.filter(id => id !== item.id) : [...selectedIds, item.id];
+          setStatus(selectedIds.length + ' keep' + (selectedIds.length === 1 ? '' : 's') + ' highlighted.');
+          render();
+          return;
+        }
+
+        if (activeTool === 'multi') {
+          if (item.type !== 'keep') { setStatus('Multi-select edits keeps (rank/color). Tap or drag over keeps.'); return; }
+          const rect = gridCanvas.getBoundingClientRect();
+          marqueeState = {
+            pointerId: e.pointerId,
+            startPxX: e.clientX - rect.left,
+            startPxY: e.clientY - rect.top,
+            curPxX: e.clientX - rect.left,
+            curPxY: e.clientY - rect.top,
+            startClientX: e.clientX,
+            startClientY: e.clientY,
+            moved: false,
+            mode: e.altKey ? 'remove' : (e.shiftKey ? 'add' : 'replace'),
+            targetKeepId: item.id
+          };
+          gridCanvas.setPointerCapture(e.pointerId);
+          return;
+        }
+
         selectedId = item.id;
+        if (selectedIds.length) selectedIds = [];
         renderInspector();
         gridCanvas.querySelectorAll('.building').forEach(b => {
           b.classList.toggle('selected', b.dataset.id === selectedId);
@@ -2897,6 +3576,23 @@
           return;
         }
         if (e.target !== gridCanvas) return;
+        if (activeTool === 'multi') {
+          const rect = gridCanvas.getBoundingClientRect();
+          marqueeState = {
+            pointerId: e.pointerId,
+            startPxX: e.clientX - rect.left,
+            startPxY: e.clientY - rect.top,
+            curPxX: e.clientX - rect.left,
+            curPxY: e.clientY - rect.top,
+            startClientX: e.clientX,
+            startClientY: e.clientY,
+            moved: false,
+            mode: e.altKey ? 'remove' : (e.shiftKey ? 'add' : 'replace'),
+            targetKeepId: null
+          };
+          gridCanvas.setPointerCapture(e.pointerId);
+          return;
+        }
         tapStart = { pointerId: e.pointerId, x: e.clientX, y: e.clientY };
       });
 
@@ -2917,19 +3613,33 @@
 
       gridCanvas.addEventListener('pointermove', (e) => {
         if (isFullView || panState) return;
+        if (marqueeState && e.pointerId === marqueeState.pointerId) {
+          const rect = gridCanvas.getBoundingClientRect();
+          const cx = Math.max(0, Math.min(rect.width, e.clientX - rect.left));
+          const cy = Math.max(0, Math.min(rect.height, e.clientY - rect.top));
+          marqueeState.curPxX = cx;
+          marqueeState.curPxY = cy;
+          if (Math.hypot(e.clientX - marqueeState.startClientX, e.clientY - marqueeState.startClientY) > 6) {
+            marqueeState.moved = true;
+            marqueeBox.style.display = 'block';
+            marqueeBox.style.left = Math.min(marqueeState.startPxX, cx) + 'px';
+            marqueeBox.style.top = Math.min(marqueeState.startPxY, cy) + 'px';
+            marqueeBox.style.width = Math.abs(cx - marqueeState.startPxX) + 'px';
+            marqueeBox.style.height = Math.abs(cy - marqueeState.startPxY) + 'px';
+            batchPreviewIds = new Set(findKeepsInPxRect(marqueeState.startPxX, marqueeState.startPxY, cx, cy));
+            gridCanvas.querySelectorAll('.building').forEach(b => b.classList.toggle('batch-preview', batchPreviewIds.has(b.dataset.id)));
+          }
+          return;
+        }
         const { x, y } = getGridCoords(e.clientX, e.clientY);
         const tab = currentTab();
         const inBounds = x >= -OUTER_PAD && y >= -OUTER_PAD && x < tab.cols + OUTER_PAD && y < tab.rows + OUTER_PAD;
         const inOuterRing = inBounds && (x < 0 || y < 0 || x >= tab.cols || y >= tab.rows);
 
         if (inBounds) {
-          const hcCur = getTabHiveCoords(tab);
-          if (hcCur.x !== null && hcCur.y !== null && Number.isFinite(hcCur.x) && Number.isFinite(hcCur.y)) {
-            const yDirC = hcCur.yDir === 'up' ? 'up' : 'down';
-            const rotC = [0, 90, 180, 270].includes(hcCur.rot) ? hcCur.rot : 0;
-            const origC = getHiveOrigin(tab, hcCur.anchor, yDirC, rotC);
-            const curW = toWorldTile(x, y, yDirC, rotC);
-            coordsReadout.textContent = 'Cursor: X:' + (hcCur.x + (curW.wx - origC.wx)) + ' Y:' + (hcCur.y + (curW.wy - origC.wy)) + (inOuterRing ? ' · Outer Ring' : '');
+          const ptCur = getTileWorldCoords(x, y, tab);
+          if (ptCur) {
+            coordsReadout.textContent = 'Cursor: X:' + ptCur.x + ' Y:' + ptCur.y + (inOuterRing ? ' · Outer Ring' : '');
           } else {
             coordsReadout.textContent = 'Cursor: (' + formatAxisCoord(x, tab.cols) + ', ' + formatAxisCoord(y, tab.rows) + ')' + (inOuterRing ? ' · Outer Ring' : '');
           }
@@ -2967,6 +3677,27 @@
           }
           panState = null;
           boardScroll.classList.remove('panning');
+          return;
+        }
+
+        if (marqueeState && e.pointerId === marqueeState.pointerId) {
+          const m = marqueeState;
+          marqueeState = null;
+          marqueeBox.style.display = 'none';
+          batchPreviewIds = new Set();
+          if (m.moved) {
+            const hits = findKeepsInPxRect(m.startPxX, m.startPxY, m.curPxX, m.curPxY);
+            if (m.mode === 'add') selectedIds = Array.from(new Set([...selectedIds, ...hits]));
+            else if (m.mode === 'remove') { const rm = new Set(hits); selectedIds = selectedIds.filter(id => !rm.has(id)); }
+            else selectedIds = hits;
+            setStatus(selectedIds.length ? ('Highlighted ' + selectedIds.length + ' keep' + (selectedIds.length === 1 ? '' : 's') + '.') : 'No keeps inside highlight box.');
+          } else if (m.targetKeepId) {
+            selectedIds = selectedIds.includes(m.targetKeepId) ? selectedIds.filter(id => id !== m.targetKeepId) : [...selectedIds, m.targetKeepId];
+            setStatus(selectedIds.length ? (selectedIds.length + ' keep' + (selectedIds.length === 1 ? '' : 's') + ' highlighted.') : 'Selection cleared.');
+          } else if (!e.shiftKey && !e.altKey) {
+            selectedIds = [];
+          }
+          render();
           return;
         }
 
@@ -3028,7 +3759,8 @@
       });
 
       window.addEventListener('pointercancel', () => {
-        panState = null; tapStart = null; dragState = null;
+        panState = null; tapStart = null; dragState = null; marqueeState = null; batchPreviewIds = new Set();
+        marqueeBox.style.display = 'none';
         ghost.style.display = 'none';
         boardScroll.classList.remove('panning');
       });
@@ -3070,6 +3802,7 @@
         }
         state.activeTab = btn.dataset.tab;
         selectedId = null;
+        selectedIds = [];
         swapFirstId = null;
         setCoordsView(false);
       });
@@ -3111,110 +3844,12 @@
         render();
       });
 
-      function onHiveCoordsInput() {
-        const tab = currentTab();
-        const hc = getTabHiveCoords(tab);
+      hiveServerInput.addEventListener('input', () => {
+        const hc = getTabHiveCoords(currentTab());
         hc.server = hiveServerInput.value.trim().slice(0, 24);
-        const vx = hiveCenterXInput.value.trim();
-        const vy = hiveCenterYInput.value.trim();
-        hc.x = vx === '' ? null : Math.max(0, Math.min(2000, parseInt(vx, 10) || 0));
-        hc.y = vy === '' ? null : Math.max(0, Math.min(2000, parseInt(vy, 10) || 0));
-        hc.yDir = hiveYDirSelect.value === 'up' ? 'up' : 'down';
-        hc.anchor = ANCHOR_LABELS[hiveAnchorSelect.value] ? hiveAnchorSelect.value : 'center';
-        const rv = parseInt(hiveRotSelect.value, 10);
-        hc.rot = [0, 90, 180, 270].includes(rv) ? rv : 0;
-        hc.coordsVersion = 3;
         saveState();
         render();
-      }
-      hiveServerInput.addEventListener('input', onHiveCoordsInput);
-      hiveCenterXInput.addEventListener('input', onHiveCoordsInput);
-      hiveCenterYInput.addEventListener('input', onHiveCoordsInput);
-      hiveYDirSelect.addEventListener('change', onHiveCoordsInput);
-      hiveAnchorSelect.addEventListener('change', onHiveCoordsInput);
-      hiveRotSelect.addEventListener('change', onHiveCoordsInput);
-
-      calibrateBtn.addEventListener('click', () => {
-        const tab = currentTab();
-        const hc = getTabHiveCoords(tab);
-        if (hc.x === null || hc.y === null || !Number.isFinite(hc.x) || !Number.isFinite(hc.y)) {
-          setStatus('Enter your Hive Centre X and Y first.');
-          return;
-        }
-        const targetId = calKeepSelect.value;
-        const item = tab.items.find(i => i.id === targetId);
-        if (!item) {
-          setStatus('Pick a placed keep to calibrate against.');
-          return;
-        }
-        const tx = parseInt(calXInput.value.trim(), 10);
-        const ty = parseInt(calYInput.value.trim(), 10);
-        if (!Number.isFinite(tx) || !Number.isFinite(ty)) {
-          setStatus('Enter the real in-game X and Y for that keep.');
-          return;
-        }
-
-        const anchors = ['center', 'top-right', 'top-left', 'bottom-right', 'bottom-left'];
-        const yDirs = ['down', 'up'];
-        const rots = [0, 90, 180, 270];
-        for (const anchor of anchors) {
-          for (const rot of rots) {
-            for (const yDir of yDirs) {
-              const res = computeCoordsWith(item, tab, anchor, yDir, rot, hc.x, hc.y);
-              if (res.serverX === tx && res.serverY === ty) {
-                hc.anchor = anchor;
-                hc.rot = rot;
-                hc.yDir = yDir;
-                hc.coordsVersion = 3;
-                saveState();
-                render();
-                setStatus('Matched! ' + ANCHOR_LABELS[anchor] + ', Y+ ' + (yDir === 'down' ? 'Down' : 'Up') + (rot ? ', rotated ' + rot + '°.' : '.'));
-                return;
-              }
-            }
-          }
-        }
-        const req = computeRequiredCenter(item, tab, hc.anchor, hc.yDir, hc.rot, tx, ty);
-        const cur = getItemServerCoords(item, tab);
-        const diffMsg = cur.hasCenter ? ' Currently ' + cur.serverX + ',' + cur.serverY + ' (ΔX ' + (tx - cur.serverX) + ', ΔY ' + (ty - cur.serverY) + ').' : '';
-        setStatus('No orientation matched.' + diffMsg + ' Try "Set Centre from Keep" (sets Centre to X:' + req.cx + ' Y:' + req.cy + ').');
       });
-
-      const resetOrientationBtn = document.getElementById('resetOrientationBtn');
-      if (resetOrientationBtn) {
-        resetOrientationBtn.addEventListener('click', () => {
-          const tab = currentTab();
-          const hc = getTabHiveCoords(tab);
-          hc.yDir = 'down'; hc.anchor = 'center'; hc.rot = 0; hc.coordsVersion = 3;
-          saveState(); render();
-          setStatus('Reset orientation to Evony Default (X→, Y↓, 0°).');
-        });
-      }
-
-      const openCoordsTabBtn = document.getElementById('openCoordsTabBtn');
-      if (openCoordsTabBtn) {
-        openCoordsTabBtn.addEventListener('click', () => setCoordsView(true, state.activeTab));
-      }
-
-      const setCentreFromKeepBtn = document.getElementById('setCentreFromKeepBtn');
-      if (setCentreFromKeepBtn) {
-        setCentreFromKeepBtn.addEventListener('click', () => {
-          const tab = currentTab();
-          const hc = getTabHiveCoords(tab);
-          const item = tab.items.find(i => i.id === (calKeepSelect.value || selectedId));
-          if (!item) { setStatus('Pick a placed keep first.'); return; }
-          const tx = parseInt(calXInput.value.trim(), 10);
-          const ty = parseInt(calYInput.value.trim(), 10);
-          if (!Number.isFinite(tx) || !Number.isFinite(ty)) { setStatus('Enter the real in-game X and Y for that keep.'); return; }
-          const req = computeRequiredCenter(item, tab, hc.anchor, hc.yDir, hc.rot, tx, ty);
-          if (req.cx < 0 || req.cx > 2000 || req.cy < 0 || req.cy > 2000) {
-            setStatus('Calculated centre is out of range (0–2000). Check the keep X/Y.'); return;
-          }
-          hc.x = req.cx; hc.y = req.cy; hc.coordsVersion = 3;
-          saveState(); render();
-          setStatus('Hive Centre updated to X:' + req.cx + ' Y:' + req.cy + ' so ' + (item.name || item.type) + ' matches X:' + tx + ' Y:' + ty + '.');
-        });
-      }
 
       function attachPairPaste(elX, elY, onApply) {
         const handler = (e) => {
@@ -3230,26 +3865,95 @@
         if (elY) elY.addEventListener('paste', handler);
       }
 
-      attachPairPaste(hiveCenterXInput, hiveCenterYInput, (x, y) => {
-        onHiveCoordsInput();
-        setStatus('Pasted Hive Centre X:' + x + ' Y:' + y);
-      });
-      attachPairPaste(calXInput, calYInput, (x, y) => {
-        setStatus('Pasted keep coords X:' + x + ' Y:' + y);
+      function handleCastleRefInput(axis, el) {
+        const tab = currentTab();
+        const hc = getTabHiveCoords(tab);
+        const v = el.value.trim();
+        hc.castleRef[axis] = v === '' ? null : Math.max(0, Math.min(2000, parseInt(v, 10) || 0));
+        const m = autoMatchCastleMarkerIfReady(tab);
+        saveState(); render();
+        if (m && m.matched) setStatus('Auto-matched ' + m.castleSize + '×' + m.castleSize + ' castle marker square: ' + m.description + ' (X:' + m.tileX + ' Y:' + m.tileY + ').');
+      }
+      castleQuickX.addEventListener('input', () => handleCastleRefInput('x', castleQuickX));
+      castleQuickY.addEventListener('input', () => handleCastleRefInput('y', castleQuickY));
+
+      attachPairPaste(castleQuickX, castleQuickY, (x, y) => {
+        const tab = currentTab();
+        const hc = getTabHiveCoords(tab);
+        hc.castleRef = { x, y };
+        const m = autoMatchCastleMarkerIfReady(tab);
+        saveState(); render();
+        if (m && m.matched) setStatus('Auto-matched ' + m.castleSize + '×' + m.castleSize + ' castle marker square: ' + m.description + ' (X:' + m.tileX + ' Y:' + m.tileY + ').');
+        else setStatus('Set Hive Castle X:' + x + ' Y:' + y + (resolveGridCorners(tab) ? ' — check marker match below.' : ' — enter your 4 corners below.'));
       });
 
-      clearHiveCoordsBtn.addEventListener('click', () => {
+      matchCastleBtn.addEventListener('click', () => {
         const tab = currentTab();
-        tab.hiveCoords = { server: '', x: null, y: null, yDir: 'down', anchor: 'center', rot: 0, coordsVersion: 3 };
-        hiveServerInput.value = '';
-        hiveCenterXInput.value = '';
-        hiveCenterYInput.value = '';
-        hiveYDirSelect.value = 'down';
-        hiveAnchorSelect.value = 'center';
-        hiveRotSelect.value = '0';
+        const hc = getTabHiveCoords(tab);
+        const ref = hc.castleRef;
+        if (!ref || ref.x === null || ref.y === null) { setStatus('Enter your Hive Castle X and Y first.'); return; }
+        const m = autoMatchCastleMarkerIfReady(tab);
+        saveState(); render();
+        if (!m) setStatus('Enter your 4 corners first so we can match the castle marker square.');
+        else if (m.matched) setStatus('Matched ' + m.castleSize + '×' + m.castleSize + ' castle marker: ' + m.description + ' (X:' + m.tileX + ' Y:' + m.tileY + ').');
+        else setStatus('Castle X:' + ref.x + ' Y:' + ref.y + ' is off the ' + m.castleSize + '×' + m.castleSize + ' castle footprint (closest: X:' + m.tileX + ' Y:' + m.tileY + ').');
+      });
+
+      shiftCornersBtn.addEventListener('click', () => {
+        const tab = currentTab();
+        const hc = getTabHiveCoords(tab);
+        const ref = hc.castleRef;
+        if (!ref || ref.x === null || ref.y === null) return;
+        const shifted = shiftCornersToMatchCastle(tab, ref.x, ref.y);
+        if (!shifted) return;
+        hc.corners = shifted;
+        saveState(); render();
+        setStatus('Shifted all 4 corners so the castle marker lands on X:' + ref.x + ' Y:' + ref.y + '.');
+      });
+
+      clearCastleRefBtn.addEventListener('click', () => {
+        const hc = getTabHiveCoords(currentTab());
+        hc.castleRef = { x: null, y: null };
+        castleQuickX.value = ''; castleQuickY.value = '';
+        saveState(); render();
+        setStatus('Cleared saved Hive Castle X/Y reference.');
+      });
+
+      fillCornersBtn.addEventListener('click', () => {
+        const tab = currentTab();
+        const hc = getTabHiveCoords(tab);
+        const x = parseInt(castleQuickX.value.trim(), 10);
+        const y = parseInt(castleQuickY.value.trim(), 10);
+        if (!Number.isFinite(x) || !Number.isFinite(y)) {
+          setStatus('Enter your Hive Castle X and Y first.');
+          return;
+        }
+        const cx = Math.max(0, Math.min(2000, x));
+        const cy = Math.max(0, Math.min(2000, y));
+        hc.castleRef = { x: cx, y: cy };
+        hc.corners = computeCornersFromCastle(tab, cx, cy);
         saveState();
         render();
-        setStatus('Cleared Hive X/Y coordinates for this tab.');
+        setStatus('Estimated all 4 corners from Castle X:' + cx + ' Y:' + cy + ' (' + tab.cols + '×' + tab.rows + ' grid). Edit any corner to match the map.');
+      });
+
+      resetMarkersBtn.addEventListener('click', () => {
+        const hc = getTabHiveCoords(currentTab());
+        hc.markers = { '2': { dx: 0, dy: 0 }, '3': { dx: 1, dy: 1 }, '4': { dx: 1, dy: 1 } };
+        saveState(); render();
+        setStatus('Reset 2×2, 3×3, and 4×4 coordinate markers to default.');
+      });
+
+      const openCoordsTabBtn = document.getElementById('openCoordsTabBtn');
+      if (openCoordsTabBtn) {
+        openCoordsTabBtn.addEventListener('click', () => setCoordsView(true, state.activeTab));
+      }
+
+      clearHiveCoordsBtn.addEventListener('click', () => {
+        const hc = getTabHiveCoords(currentTab());
+        hc.corners = createEmptyCorners();
+        saveState(); render();
+        setStatus('Cleared grid corner coordinates for this tab.');
       });
 
       coordsDropdown.addEventListener('change', () => {
@@ -3258,8 +3962,7 @@
         const tab = currentTab();
         const item = tab.items.find(i => i.id === id);
         if (!item) return;
-        selectedId = item.id;
-        render();
+        selectedId = item.id; render();
         const cell = state.cellSize || computeFitCellSize();
         boardScroll.scrollTo({
           left: Math.max(0, (item.x + OUTER_PAD) * cell - boardScroll.clientWidth / 2 + (item.size * cell) / 2),
@@ -3287,19 +3990,15 @@
           const r = (it) => it.type === 'keep' ? (rankOrder[it.rank] ?? 2) : (it.type === 'warehouse' ? 4 : 5);
           return r(a) - r(b) || String(a.name || '').localeCompare(String(b.name || ''));
         });
+        const castle = tab.items.find(i => i.type === 'castle');
+        const cSc = castle ? getItemServerCoords(castle, tab) : null;
         const headerPrefix = hc.server ? hc.server + ' ' : '';
-        const headerCoords = (hc.x !== null && hc.y !== null)
-          ? headerPrefix + 'Centre X:' + hc.x + ' Y:' + hc.y
-          : 'Centre X/Y not set (offsets shown)';
-        const lines = [
-          '[VHM] ' + preset.label + ' — ' + headerCoords,
-          '------------------------------------'
-        ];
-        if (!items.length) {
-          lines.push('No keeps placed yet.');
-        } else {
-          for (const it of items) lines.push(formatSinglePostLine(it, tab));
-        }
+        const headerCoords = (cSc && cSc.hasCoords)
+          ? headerPrefix + 'Castle X:' + cSc.serverX + ' Y:' + cSc.serverY
+          : (resolveGridCorners(tab) ? headerPrefix + 'Corners set' : 'Corners not set yet');
+        const lines = ['[VHM] ' + preset.label + ' — ' + headerCoords, '------------------------------------'];
+        if (!items.length) lines.push('No keeps placed yet.');
+        else for (const it of items) lines.push(formatSinglePostLine(it, tab));
         copyTextSafe(lines.join('\n'), 'Copied all ' + items.length + ' locations for posting!');
       });
 
@@ -3334,7 +4033,15 @@
       window.addEventListener('keydown', (e) => {
         const inField = e.target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName);
         if (e.key === 'Escape' && isFullView) { exitFullView(); return; }
+        if (e.key === 'Escape' && !inField && selectedIds.length) { selectedIds = []; setStatus('Batch selection cleared.'); render(); return; }
         if (inField) return;
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'a' && activeTool === 'multi') {
+          e.preventDefault();
+          selectedIds = currentTab().items.filter(i => i.type === 'keep').map(i => i.id);
+          setStatus('Highlighted all ' + selectedIds.length + ' keeps.');
+          render();
+          return;
+        }
         if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
           e.preventDefault();
           if (e.shiftKey) performRedo(); else performUndo();
@@ -3447,13 +4154,11 @@
         for (let c = 0; c <= tab.cols; c++) { ctx.beginPath(); ctx.moveTo(tx + c * cell + 0.5, ty); ctx.lineTo(tx + c * cell + 0.5, ty + th); ctx.stroke(); }
         for (let r = 0; r <= tab.rows; r++) { ctx.beginPath(); ctx.moveTo(tx, ty + r * cell + 0.5); ctx.lineTo(tx + tw, ty + r * cell + 0.5); ctx.stroke(); }
 
-        const hcPng = getTabHiveCoords(tab);
-        const yDirPng = hcPng.yDir === 'up' ? 'up' : 'down';
-        const rotPng = [0, 90, 180, 270].includes(hcPng.rot) ? hcPng.rot : 0;
-        const hasPngCenter = hcPng.x !== null && hcPng.y !== null && Number.isFinite(hcPng.x) && Number.isFinite(hcPng.y);
-        const pngOriginW = getHiveOrigin(tab, hcPng.anchor, yDirPng, rotPng);
-        const pngOriginS = fromWorldToScreen(pngOriginW.wx, pngOriginW.wy, yDirPng, rotPng);
-        const pngAxisXIsWorldX = rotPng === 0 || rotPng === 180;
+        const pngResolved = resolveGridCorners(tab);
+        const hasPngCoords = pngResolved !== null;
+        const pngXVaries = pngResolved
+          ? Math.abs(pngResolved.tr.x - pngResolved.tl.x) >= Math.abs(pngResolved.tr.y - pngResolved.tl.y)
+          : true;
 
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
@@ -3467,9 +4172,9 @@
             ctx.fillText('OUT', ox + (i + 0.5) * cell, pad + headerH + axisH / 2);
           } else {
             let label = String(lx + 1);
-            if (hasPngCenter) {
-              const w = toWorldTile(lx, pngOriginS.sy, yDirPng, rotPng);
-              label = String(pngAxisXIsWorldX ? (hcPng.x + (w.wx - pngOriginW.wx)) : (hcPng.y + (w.wy - pngOriginW.wy)));
+            if (hasPngCoords) {
+              const pt = getTileWorldCoords(lx, 0, tab, pngResolved);
+              label = String(pngXVaries ? pt.x : pt.y);
             }
             ctx.fillStyle = 'rgba(212, 175, 55, 0.88)'; ctx.font = 'bold 12px monospace';
             ctx.fillText(label, ox + (i + 0.5) * cell, pad + headerH + axisH / 2);
@@ -3485,9 +4190,9 @@
             ctx.fillText('OUT', pad + axisW / 2, oy + (j + 0.5) * cell);
           } else {
             let label = String(ly + 1);
-            if (hasPngCenter) {
-              const w = toWorldTile(pngOriginS.sx, ly, yDirPng, rotPng);
-              label = String(pngAxisXIsWorldX ? (hcPng.y + (w.wy - pngOriginW.wy)) : (hcPng.x + (w.wx - pngOriginW.wx)));
+            if (hasPngCoords) {
+              const pt = getTileWorldCoords(0, ly, tab, pngResolved);
+              label = String(pngXVaries ? pt.y : pt.x);
             }
             ctx.fillStyle = 'rgba(212, 175, 55, 0.88)'; ctx.font = 'bold 12px monospace';
             ctx.fillText(label, pad + axisW / 2, oy + (j + 0.5) * cell);
@@ -3523,7 +4228,7 @@
           } else if (item.type === 'warehouse') {
             fill = 'rgba(126, 34, 206, 0.92)'; border = '#e9d5ff';
           } else if (item.type === 'mine') {
-            fill = 'rgba(190, 24, 93, 0.92)'; border = '#f9a8d4';
+            fill = 'rgba(15, 118, 110, 0.92)'; border = '#5eead4';
           }
 
           ctx.fillStyle = fill;
@@ -3561,7 +4266,7 @@
           const metaText = item.size + '×' + item.size +
             (item.type === 'keep' ? ' · ' + item.rank : '') +
             (oh.isOutside ? (oh.insideTiles > 0 ? ' · ½ OUT' : ' · OUT') : '');
-          const coordText = hasPngCenter ? (() => { const sc = getItemServerCoords(item, tab); return sc.serverX + ',' + sc.serverY; })() : '';
+          const coordText = hasPngCoords ? (() => { const sc = getItemServerCoords(item, tab); return sc.serverX + ',' + sc.serverY; })() : '';
           const rawName = item.name || item.type;
           let nameFontSize = Math.min(20, Math.max(11, Math.floor(item.size * 6.2)));
           let lines = [rawName];
@@ -3616,7 +4321,7 @@
           { color: '#1d4ed8', label: 'Member' },
           { color: '#15803d', label: 'Farm / Alt' },
           { color: '#7e22ce', label: 'Warehouse' },
-          { color: '#be185d', label: 'Mine' },
+          { color: '#0f766e', label: 'Mine' },
           { color: '#f59e0b', label: 'Hive Border' }
         ];
         ctx.textAlign = 'left';
@@ -3716,6 +4421,7 @@
           else skipped++;
         }
         swapFirstId = null;
+        selectedIds = [];
         setStatus(skipped ? 'Copied (' + skipped + ' skipped due to overlap/size).' : 'Layout copied!');
         render();
       });
@@ -3742,6 +4448,7 @@
         fresh.hiveCoords = { ...prevHiveCoords };
         state.tabs[state.activeTab] = fresh;
         selectedId = null;
+        selectedIds = [];
         swapFirstId = null;
         pendingNameSwap = null;
         setStatus('Tab reset! Use Undo (Ctrl+Z) anytime to restore.');
@@ -3792,17 +4499,14 @@
           try {
             const parsed = normalizeState(JSON.parse(reader.result));
             if (!parsed) throw new Error('Invalid layout');
-            // Preserve any Hive Centre X/Y already entered in this browser if the imported JSON lacks them
             for (const tid of TAB_IDS) {
-              const curHc = state.tabs[tid] && state.tabs[tid].hiveCoords;
-              const newHc = parsed.tabs[tid] && parsed.tabs[tid].hiveCoords;
-              if (curHc && newHc && (newHc.x === null || newHc.y === null) && curHc.x !== null && curHc.y !== null) {
-                parsed.tabs[tid].hiveCoords = { ...curHc, coordsVersion: 3 };
+              if (!resolveGridCorners(parsed.tabs[tid]) && resolveGridCorners(state.tabs[tid])) {
+                parsed.tabs[tid].hiveCoords = state.tabs[tid].hiveCoords;
               }
             }
             pushHistory();
             state = parsed;
-            selectedId = null; swapFirstId = null;
+            selectedId = null; selectedIds = []; swapFirstId = null;
             setStatus('Layout imported! Coordinates updated for all keeps.');
             if (coordsViewActive) renderCoordsDirectory();
             render();
@@ -3822,15 +4526,8 @@
       const cdSetupFields = document.getElementById('cdSetupFields');
       const cdSetupBox = document.getElementById('cdSetupBox');
       const cdServerInput = document.getElementById('cdServerInput');
-      const cdCenterXInput = document.getElementById('cdCenterXInput');
-      const cdCenterYInput = document.getElementById('cdCenterYInput');
+      const cdCornersGrid = document.getElementById('cdCornersGrid');
       const cdCornersHint = document.getElementById('cdCornersHint');
-      const cdAdvBadge = document.getElementById('cdAdvBadge');
-      const cdRotSelect = document.getElementById('cdRotSelect');
-      const cdYDirSelect = document.getElementById('cdYDirSelect');
-      const cdAnchorSelect = document.getElementById('cdAnchorSelect');
-      const cdResetOrientBtn = document.getElementById('cdResetOrientBtn');
-      const cdCompassHint = document.getElementById('cdCompassHint');
       const cdFormatBar = document.getElementById('cdFormatBar');
       const cdRoleBar = document.getElementById('cdRoleBar');
       const cdSearchInput = document.getElementById('cdSearchInput');
@@ -3882,18 +4579,18 @@
         const name = entry.item.name || entry.item.type;
         const prefix = cdChkServer.checked && entry.serverTag ? entry.serverTag + ' ' : '';
         const outPart = cdChkOut.checked && entry.outTag ? ' [' + entry.outTag + ']' : '';
-        const coordStr = entry.hasCenter ? (prefix + 'X:' + entry.serverX + ' Y:' + entry.serverY) : entry.offsetText;
-        const xyPair = entry.hasCenter ? (entry.serverX + ',' + entry.serverY) : entry.offsetText;
+        const coordStr = entry.hasCoords ? (prefix + 'X:' + entry.serverX + ' Y:' + entry.serverY) : entry.offsetText;
+        const xyPair = entry.hasCoords ? (entry.serverX + ',' + entry.serverY) : entry.offsetText;
 
         if (targetFormat === 'csv') {
-          const cols = [name, entry.role, entry.item.size + 'x' + entry.item.size, entry.hasCenter ? String(entry.serverX) : '', entry.hasCenter ? String(entry.serverY) : '', entry.offsetText];
+          const cols = [name, entry.role, entry.item.size + 'x' + entry.item.size, entry.hasCoords ? String(entry.serverX) : '', entry.hasCoords ? String(entry.serverY) : '', entry.offsetText];
           if (cdSource === 'all') cols.unshift(entry.tabLabel);
           if (cdChkServer.checked) cols.push(entry.serverTag);
           if (cdChkOut.checked) cols.push(entry.outTag);
           return cols.map(escapeCsvCell).join(',');
         }
         if (targetFormat === 'tsv') {
-          const cols = [name, entry.hasCenter ? String(entry.serverX) : '', entry.hasCenter ? String(entry.serverY) : ''];
+          const cols = [name, entry.hasCoords ? String(entry.serverX) : '', entry.hasCoords ? String(entry.serverY) : ''];
           if (cdChkRoleSize.checked) cols.splice(1, 0, entry.role, entry.item.size + 'x' + entry.item.size);
           if (cdChkOffset.checked) cols.push(entry.offsetText);
           if (cdSource === 'all') cols.unshift(entry.tabLabel);
@@ -3903,7 +4600,7 @@
         if (targetFormat === 'plain') return name + ' ' + coordStr + outPart;
         if (targetFormat === 'chat') {
           const meta = cdChkRoleSize.checked ? ' (' + entry.role + ')' : '';
-          const off = cdChkOffset.checked && entry.hasCenter ? ' (' + entry.offsetText + ')' : '';
+          const off = cdChkOffset.checked && entry.hasCoords ? ' (' + entry.offsetText + ')' : '';
           return name + meta + ' — ' + coordStr + off + outPart;
         }
         const details = [];
@@ -3911,7 +4608,7 @@
         if (cdChkOut.checked && entry.outTag) details.push(entry.outTag);
         const detailText = details.length ? ' (' + details.join(', ') + ')' : '';
         const layoutPrefix = cdSource === 'all' ? '[' + entry.tabLabel + '] ' : '';
-        const offText = cdChkOffset.checked && entry.hasCenter ? ' (' + entry.offsetText + ')' : (!entry.hasCenter ? ' of centre' : '');
+        const offText = cdChkOffset.checked && entry.hasCoords ? ' (' + entry.offsetText + ')' : (!entry.hasCoords ? ' of castle' : '');
         return layoutPrefix + name + detailText + ' — ' + coordStr + offText;
       }
 
@@ -3942,30 +4639,32 @@
           cdSetupBox.style.display = 'flex';
           const sTab = state.tabs[cdSource];
           const sHc = getTabHiveCoords(sTab);
-          const hasC = sHc.x !== null && sHc.y !== null && Number.isFinite(sHc.x) && Number.isFinite(sHc.y);
-          cdSetupLabel.textContent = TAB_PRESETS[cdSource].label + ' Centre:';
-          cdSetupSummary.textContent = hasC ? ((sHc.server ? sHc.server + ' ' : '') + 'X:' + sHc.x + ' Y:' + sHc.y) : 'Not set — enter X & Y below';
+          const sResolved = resolveGridCorners(sTab);
+          const sCastle = sTab.items.find(i => i.type === 'castle');
+          const sCastleSc = sCastle ? getItemServerCoords(sCastle, sTab) : null;
+          const hasC = sResolved !== null;
+          cdSetupLabel.textContent = TAB_PRESETS[cdSource].label + ':';
+          cdSetupSummary.textContent = hasC ? ((sHc.server ? sHc.server + ' ' : '') + ((sCastleSc && sCastleSc.hasCoords) ? 'Castle X:' + sCastleSc.serverX + ' Y:' + sCastleSc.serverY : 'Corners set')) : 'Corners not set — enter below';
           cdSetupSummary.style.color = hasC ? 'var(--gold-bright)' : '#fcd34d';
           const showFields = cdSetupExpanded || !hasC;
           cdSetupFields.style.display = showFields ? 'flex' : 'none';
-          cdToggleSetupBtn.textContent = showFields ? 'Hide Coords Setup' : (hasC ? 'Edit Centre X/Y' : 'Set Centre X/Y');
+          cdToggleSetupBtn.textContent = showFields ? 'Hide Corners' : (hasC ? 'Edit Corners' : 'Set Corners');
           if (document.activeElement !== cdServerInput) cdServerInput.value = sHc.server || '';
-          if (document.activeElement !== cdCenterXInput) cdCenterXInput.value = sHc.x === null ? '' : String(sHc.x);
-          if (document.activeElement !== cdCenterYInput) cdCenterYInput.value = sHc.y === null ? '' : String(sHc.y);
-          cdRotSelect.value = String(sHc.rot || 0);
-          cdYDirSelect.value = sHc.yDir === 'up' ? 'up' : 'down';
-          cdAnchorSelect.value = sHc.anchor || 'center';
-          cdAdvBadge.textContent = (sHc.yDir !== 'down' || sHc.anchor !== 'center' || sHc.rot !== 0) ? 'Custom' : '';
-          cdCompassHint.textContent = formatAxisCompass(sHc.yDir, sHc.rot);
-          if (hasC) {
-            const orig = getHiveOrigin(sTab, sHc.anchor, sHc.yDir, sHc.rot);
-            const fmt = (sx, sy) => {
-              const w = toWorldTile(sx, sy, sHc.yDir, sHc.rot);
-              return (sHc.x + (w.wx - orig.wx)) + ',' + (sHc.y + (w.wy - orig.wy));
-            };
-            cdCornersHint.textContent = 'Map corners — Top-Left: ' + fmt(0, 0) + ' · Top-Right: ' + fmt(sTab.cols - 1, 0) + ' · Bottom-Right: ' + fmt(sTab.cols - 1, sTab.rows - 1) + ' · Bottom-Left: ' + fmt(0, sTab.rows - 1);
+          if (!cdCornersGrid.contains(document.activeElement)) {
+            buildCornerInputs(cdCornersGrid, sTab, () => renderCoordsDirectory());
+          }
+          if (!sResolved) {
+            cdCornersHint.className = '';
+            cdCornersHint.style.color = 'var(--muted)';
+            cdCornersHint.textContent = 'Enter all 4 corners matching your plan.';
+          } else if (sResolved.matchesGrid) {
+            cdCornersHint.className = 'coord-status-ok';
+            cdCornersHint.style.color = '';
+            cdCornersHint.textContent = '✓ Matches ' + sTab.cols + '×' + sTab.rows + ' grid exactly.';
           } else {
-            cdCornersHint.textContent = '';
+            cdCornersHint.className = 'coord-status-warn';
+            cdCornersHint.style.color = '';
+            cdCornersHint.textContent = '⚠ ' + sResolved.warning;
           }
         }
 
@@ -3985,7 +4684,7 @@
               item,
               role: cdRoleOf(item),
               serverTag: hc.server || '',
-              hasCenter: sc.hasCenter,
+              hasCoords: sc.hasCoords,
               serverX: sc.serverX,
               serverY: sc.serverY,
               formattedCoord: sc.formatted,
@@ -4038,9 +4737,12 @@
             if (cdSource === 'all') {
               lines.push('[VHM] All Hive Coordinates (' + entries.length + ' listed)');
             } else {
-              const sHc = getTabHiveCoords(state.tabs[cdSource]);
+              const sTabHdr = state.tabs[cdSource];
+              const sHc = getTabHiveCoords(sTabHdr);
               const srv = cdChkServer.checked && sHc.server ? sHc.server + ' ' : '';
-              const cTxt = (sHc.x !== null && sHc.y !== null) ? (srv + 'Centre X:' + sHc.x + ' Y:' + sHc.y) : 'Centre X/Y not set (offsets shown)';
+              const cItem = sTabHdr.items.find(i => i.type === 'castle');
+              const cSc = cItem ? getItemServerCoords(cItem, sTabHdr) : null;
+              const cTxt = (cSc && cSc.hasCoords) ? (srv + 'Castle X:' + cSc.serverX + ' Y:' + cSc.serverY) : (resolveGridCorners(sTabHdr) ? srv + 'Corners configured' : 'Corners not set yet');
               lines.push('[VHM] ' + TAB_PRESETS[cdSource].label + ' — ' + cTxt);
             }
             lines.push('------------------------------------');
@@ -4124,7 +4826,7 @@
 
           const tdC = document.createElement('td');
           tdC.className = 'coords-mono';
-          tdC.textContent = entry.hasCenter ? ((entry.serverTag ? entry.serverTag + ' ' : '') + 'X:' + entry.serverX + ' Y:' + entry.serverY) : 'Enter X/Y';
+          tdC.textContent = entry.hasCoords ? ((entry.serverTag ? entry.serverTag + ' ' : '') + 'X:' + entry.serverX + ' Y:' + entry.serverY) : 'Enter corners';
           tr.appendChild(tdC);
 
           const tdO = document.createElement('td');
@@ -4150,39 +4852,13 @@
         }
       }
 
-      function onCdHcInput() {
+      cdToggleSetupBtn.addEventListener('click', () => { cdSetupExpanded = !cdSetupExpanded; renderCoordsDirectory(); });
+      cdServerInput.addEventListener('input', () => {
         if (cdSource === 'all') return;
         const hc = getTabHiveCoords(state.tabs[cdSource]);
         hc.server = cdServerInput.value.trim().slice(0, 24);
-        const vx = cdCenterXInput.value.trim();
-        const vy = cdCenterYInput.value.trim();
-        hc.x = vx === '' ? null : Math.max(0, Math.min(2000, parseInt(vx, 10) || 0));
-        hc.y = vy === '' ? null : Math.max(0, Math.min(2000, parseInt(vy, 10) || 0));
-        hc.yDir = cdYDirSelect.value === 'up' ? 'up' : 'down';
-        hc.anchor = ANCHOR_LABELS[cdAnchorSelect.value] ? cdAnchorSelect.value : 'center';
-        const rv = parseInt(cdRotSelect.value, 10);
-        hc.rot = [0, 90, 180, 270].includes(rv) ? rv : 0;
-        hc.coordsVersion = 3;
         saveState();
         renderCoordsDirectory();
-      }
-
-      cdToggleSetupBtn.addEventListener('click', () => { cdSetupExpanded = !cdSetupExpanded; renderCoordsDirectory(); });
-      cdServerInput.addEventListener('input', onCdHcInput);
-      cdCenterXInput.addEventListener('input', onCdHcInput);
-      cdCenterYInput.addEventListener('input', onCdHcInput);
-      cdRotSelect.addEventListener('change', onCdHcInput);
-      cdYDirSelect.addEventListener('change', onCdHcInput);
-      cdAnchorSelect.addEventListener('change', onCdHcInput);
-      cdResetOrientBtn.addEventListener('click', () => {
-        if (cdSource === 'all') return;
-        const hc = getTabHiveCoords(state.tabs[cdSource]);
-        hc.yDir = 'down'; hc.anchor = 'center'; hc.rot = 0; hc.coordsVersion = 3;
-        saveState(); renderCoordsDirectory(); setCdStatus('Reset orientation to Evony Default.');
-      });
-      attachPairPaste(cdCenterXInput, cdCenterYInput, (x, y) => {
-        onCdHcInput();
-        setCdStatus('Pasted Hive Centre X:' + x + ' Y:' + y);
       });
 
       cdFormatBar.addEventListener('click', (e) => {
@@ -4219,6 +4895,42 @@
         a.click();
         setTimeout(() => URL.revokeObjectURL(url), 1000);
         setCdStatus('Downloaded vhm-coords-' + cdSource + '.' + ext);
+      });
+
+      document.querySelectorAll('[data-batch-rank]').forEach(btn => {
+        btn.addEventListener('click', () => applyBatchRank(btn.dataset.batchRank));
+      });
+      document.getElementById('batchApplyRankBtn').addEventListener('click', () => applyBatchRank(batchRankSelect.value));
+      document.getElementById('batchResize2Btn').addEventListener('click', () => applyBatchResize(2));
+      document.getElementById('batchResize3Btn').addEventListener('click', () => applyBatchResize(3));
+      batchDeleteBtn.addEventListener('click', () => triggerBatchDelete(batchDeleteBtn));
+      batchBarDeleteBtn.addEventListener('click', () => triggerBatchDelete(batchBarDeleteBtn));
+      document.getElementById('batchBarClearBtn').addEventListener('click', () => { selectedIds = []; render(); });
+      document.getElementById('batchSelClearBtn').addEventListener('click', () => { selectedIds = []; setStatus('Selection cleared.'); render(); });
+      document.getElementById('batchSelAllBtn').addEventListener('click', () => {
+        selectedIds = currentTab().items.filter(i => i.type === 'keep').map(i => i.id);
+        setStatus('Highlighted all ' + selectedIds.length + ' keeps.');
+        render();
+      });
+      document.getElementById('batchSelOutBtn').addEventListener('click', () => {
+        const tab = currentTab();
+        selectedIds = tab.items.filter(i => i.type === 'keep' && getItemOverhang(i, tab).isOutside).map(i => i.id);
+        setStatus(selectedIds.length ? ('Highlighted ' + selectedIds.length + ' overhang keeps.') : 'No keeps on outer overhang ring.');
+        render();
+      });
+      document.getElementById('batchSelInvertBtn').addEventListener('click', () => {
+        const cur = new Set(selectedIds);
+        selectedIds = currentTab().items.filter(i => i.type === 'keep' && !cur.has(i.id)).map(i => i.id);
+        setStatus('Inverted selection — ' + selectedIds.length + ' keeps highlighted.');
+        render();
+      });
+      document.querySelectorAll('[data-batch-pick]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const r = btn.dataset.batchPick;
+          selectedIds = currentTab().items.filter(i => i.type === 'keep' && (i.rank || 'Member') === r).map(i => i.id);
+          setStatus(selectedIds.length ? ('Highlighted ' + selectedIds.length + ' ' + r + ' keeps.') : ('No ' + r + ' keeps placed.'));
+          render();
+        });
       });
 
       syncHistoryButtons();
