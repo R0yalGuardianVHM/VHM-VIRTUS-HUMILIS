@@ -330,6 +330,107 @@
       background: rgba(56, 189, 248, 0.16);
       box-shadow: inset 0 0 0 1px #38bdf8;
     }
+    .tool-btn.multi-tool {
+      border-color: rgba(232, 121, 249, 0.42);
+      background: rgba(24, 13, 30, 0.94);
+    }
+    .tool-btn.multi-tool.active {
+      border-color: #e879f9;
+      background: rgba(217, 70, 239, 0.2);
+      box-shadow: inset 0 0 0 1px #e879f9;
+    }
+    @keyframes vhm-batch-pulse {
+      0%, 100% { box-shadow: 0 0 0 3px #e879f9, 0 0 12px rgba(232, 121, 249, 0.65); }
+      50% { box-shadow: 0 0 0 3px #f5d0fe, 0 0 20px rgba(232, 121, 249, 0.95); }
+    }
+    .building.batch-selected {
+      animation: vhm-batch-pulse 1.8s ease-in-out infinite !important;
+      z-index: 5;
+    }
+    .building.batch-preview {
+      box-shadow: 0 0 0 2.5px #f0abfc, inset 0 0 0 1px rgba(255, 255, 255, 0.72);
+      z-index: 4;
+    }
+    .batch-check-badge {
+      position: absolute;
+      top: 2px;
+      right: 2px;
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: #d946ef;
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      color: #fff;
+      font-size: 9px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 6;
+      pointer-events: none;
+      line-height: 1;
+    }
+    .marquee-box {
+      position: absolute;
+      pointer-events: none;
+      border: 2px dashed #e879f9;
+      background: rgba(217, 70, 239, 0.18);
+      border-radius: 4px;
+      z-index: 12;
+      display: none;
+      box-shadow: 0 0 16px rgba(232, 121, 249, 0.35);
+    }
+    .board-scroll.multi-mode { cursor: crosshair; touch-action: none; }
+    .board-scroll.multi-mode .grid-canvas { touch-action: none; }
+    .board-scroll.multi-mode .building.type-keep { cursor: crosshair; }
+    .batch-bar {
+      display: none;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid rgba(232, 121, 249, 0.5);
+      background: rgba(28, 14, 34, 0.95);
+      box-shadow: 0 0 18px rgba(217, 70, 239, 0.18);
+    }
+    .batch-bar.visible { display: flex; }
+    .batch-swatch-btn {
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      color: #fff;
+      padding: 5px 9px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      border-radius: 6px;
+    }
+    .batch-swatch-btn:hover { filter: brightness(1.14); }
+    .batch-swatch-R5 { background: #b91c1c; }
+    .batch-swatch-R4 { background: #c2660c; }
+    .batch-swatch-Member { background: #1d4ed8; }
+    .batch-swatch-Farm { background: #15803d; }
+    .batch-panel {
+      display: none;
+      background: rgba(22, 12, 28, 0.94);
+      border: 1px solid rgba(232, 121, 249, 0.45);
+      border-radius: 9px;
+      padding: 11px;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .batch-panel.visible { display: flex; }
+    .batch-quick-row { display: flex; flex-wrap: wrap; gap: 5px; }
+    .batch-quick-row button { padding: 4px 8px; font-size: 0.71rem; }
+    .batch-swatch-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .roster-chip.batch-chip {
+      border-color: #e879f9;
+      background: rgba(217, 70, 239, 0.24);
+      color: #fae8ff;
+    }
+    body.fullview-active .batch-bar { display: none !important; }
+    .legend-swatch-batch {
+      width: 15px; height: 11px; border: 2px solid #e879f9; background: rgba(217, 70, 239, 0.24); border-radius: 2px; display: inline-block;
+    }
 
     .field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 8px; }
     .field label { font-size: 0.75rem; color: var(--muted); }
@@ -1133,9 +1234,10 @@
       }
       .building.selected { box-shadow: 0 0 0 3px #fde047; }
       .building.swap-source { box-shadow: 0 0 0 3px #38bdf8; }
+      .building.batch-selected { animation: none !important; box-shadow: 0 0 0 3px #e879f9; }
     }
   </style>
-</head>
+<script src="/_aistudio-iframe.js?v=b4dec409"></script></head>
 <body>
   <div id="vhm-planner-app">
     <header class="vhm-header">
@@ -1200,6 +1302,10 @@
             <button type="button" class="tool-btn" data-tool="mine">Alliance Mine<small>Alliance Bldg</small></button>
             <button type="button" class="tool-btn" data-tool="terrain">Blocked (1×1)<small>Node / Terrain</small></button>
             <button type="button" class="tool-btn" data-tool="select">Select / Drag<small>Edit &amp; Rearrange</small></button>
+            <button type="button" class="tool-btn wide-btn multi-tool" data-tool="multi">
+              <span>Multi-Select / Batch Edit</span>
+              <small>Highlight &amp; edit ranks</small>
+            </button>
             <button type="button" class="tool-btn wide-btn swap-tool" data-tool="swap">
               <span>Swap Two Keeps</span>
               <small>Tap 2 keeps to swap</small>
@@ -1253,7 +1359,55 @@
           </div>
         </div>
 
-        <div class="inspector-box">
+        <div class="batch-panel" id="batchPanel">
+          <div class="section-title" style="color:#f0abfc; border-color:rgba(232,121,249,0.28); margin-bottom:2px;">
+            Batch Edit Keeps <span id="batchCountLabel" style="float:right; color:#f5d0fe;">0 / 0</span>
+          </div>
+          <div style="font-size:0.72rem; color:rgba(245,208,254,0.8); line-height:1.4;">
+            Drag a highlight box across the map or tap keeps to toggle. Hold <strong>Shift</strong> to add, <strong>Alt</strong> to remove.
+          </div>
+          <div class="batch-quick-row">
+            <button type="button" id="batchSelAllBtn">All Keeps</button>
+            <button type="button" id="batchSelOutBtn">½ OUT</button>
+            <button type="button" id="batchSelInvertBtn">Invert</button>
+            <button type="button" id="batchSelClearBtn">Clear</button>
+          </div>
+          <div class="batch-quick-row" style="align-items:center;">
+            <span style="font-size:0.68rem; color:var(--muted);">Pick rank:</span>
+            <button type="button" data-batch-pick="R5">R5</button>
+            <button type="button" data-batch-pick="R4">R4</button>
+            <button type="button" data-batch-pick="Member">Member</button>
+            <button type="button" data-batch-pick="Farm">Farm</button>
+          </div>
+          <div id="batchEditControls" style="display:none; flex-direction:column; gap:8px; border-top:1px solid rgba(232,121,249,0.22); padding-top:8px;">
+            <div id="batchMixText" style="font-size:0.72rem; color:#f5d0fe;"></div>
+            <div class="batch-swatch-grid">
+              <button type="button" class="batch-swatch-btn batch-swatch-R5" data-batch-rank="R5">R5 Leader</button>
+              <button type="button" class="batch-swatch-btn batch-swatch-R4" data-batch-rank="R4">R4 Officer</button>
+              <button type="button" class="batch-swatch-btn batch-swatch-Member" data-batch-rank="Member">Member</button>
+              <button type="button" class="batch-swatch-btn batch-swatch-Farm" data-batch-rank="Farm">Farm / Alt</button>
+            </div>
+            <div style="display:flex; gap:6px;">
+              <select id="batchRankSelect" aria-label="Target rank for batch edit" style="flex:1; min-width:0;">
+                <option value="Member">Member (Blue)</option>
+                <option value="R5">R5 Leader (Crimson)</option>
+                <option value="R4">R4 Officer (Amber)</option>
+                <option value="Farm">Farm / Alt (Green)</option>
+              </select>
+              <button type="button" class="gold-btn" id="batchApplyRankBtn">Apply</button>
+            </div>
+            <div style="display:flex; gap:6px;">
+              <button type="button" id="batchResize2Btn" style="flex:1; padding:5px 6px; font-size:0.72rem;">All 2×2</button>
+              <button type="button" id="batchResize3Btn" style="flex:1; padding:5px 6px; font-size:0.72rem;">All 3×3</button>
+              <button type="button" class="danger-btn" id="batchDeleteBtn" style="padding:5px 9px; font-size:0.72rem;">Delete</button>
+            </div>
+          </div>
+          <div id="batchEmptyHint" style="font-size:0.72rem; color:rgba(245,208,254,0.72); border:1px dashed rgba(232,121,249,0.3); border-radius:6px; padding:7px 9px;">
+            No keeps highlighted yet. Drag over keeps on the grid or use a quick-select button above.
+          </div>
+        </div>
+
+        <div class="inspector-box" id="inspectorBox">
           <div class="section-title">Selected Item <span id="selectedCoords" class="notranslate" style="float:right; color:var(--muted);"></span></div>
           <div id="selectedServerCoords" class="notranslate" style="display:none; font-family:'JetBrains Mono',monospace; font-size:0.76rem; color:var(--gold-bright); margin-bottom:8px; padding:5px 8px; border-radius:6px; background:rgba(212,175,55,0.1); border:1px solid rgba(212,175,55,0.22);"></div>
           <div id="inspectorEmpty" style="font-size:0.79rem; color:var(--muted); line-height:1.45;">
@@ -1336,6 +1490,19 @@
         <div class="territory-legend">
           <span class="legend-item"><span class="legend-swatch-border"></span> Hive Territory Border</span>
           <span class="legend-item"><span class="legend-swatch-outer"></span> +1 Outer Overhang Ring (Half-In / Half-Out Zone)</span>
+          <span class="legend-item" style="color:#f0abfc;"><span class="legend-swatch-batch"></span> Batch Highlight (Multi-Select / Shift+Click)</span>
+        </div>
+
+        <div class="batch-bar" id="batchBar">
+          <span id="batchBarLabel" style="font-size:0.76rem; font-weight:700; color:#f5d0fe;">0 keeps highlighted</span>
+          <div style="display:flex; flex-wrap:wrap; gap:5px; align-items:center;">
+            <button type="button" class="batch-swatch-btn batch-swatch-R5" data-batch-rank="R5">R5 Leader</button>
+            <button type="button" class="batch-swatch-btn batch-swatch-R4" data-batch-rank="R4">R4 Officer</button>
+            <button type="button" class="batch-swatch-btn batch-swatch-Member" data-batch-rank="Member">Member</button>
+            <button type="button" class="batch-swatch-btn batch-swatch-Farm" data-batch-rank="Farm">Farm / Alt</button>
+            <button type="button" class="danger-btn" id="batchBarDeleteBtn" style="padding:5px 8px; font-size:0.72rem;">Delete</button>
+            <button type="button" id="batchBarClearBtn" style="padding:5px 8px; font-size:0.72rem;">Clear</button>
+          </div>
         </div>
 
         <div class="board-scroll" id="boardScroll">
@@ -1347,6 +1514,7 @@
               <div class="hive-territory-zone" id="hiveTerritoryZone"></div>
               <div class="hive-territory-border" id="hiveTerritoryBorder"></div>
               <div class="ghost" id="ghost"></div>
+              <div class="marquee-box" id="marqueeBox"></div>
             </div>
           </div>
         </div>
@@ -1796,6 +1964,10 @@
       let state = loadState();
       let activeTool = 'keep2';
       let selectedId = null;
+      let selectedIds = [];
+      let marqueeState = null;
+      let batchPreviewIds = new Set();
+      let batchDelConfirmTimer = null;
       let swapFirstId = null;
       let lastPlacedId = null;
       let dragState = null;
@@ -1829,6 +2001,7 @@
         redoStack.push(JSON.stringify(state.tabs));
         state.tabs = JSON.parse(undoStack.pop());
         selectedId = null;
+        selectedIds = [];
         swapFirstId = null;
         syncHistoryButtons();
         setStatus('Undid last change.');
@@ -1840,6 +2013,7 @@
         undoStack.push(JSON.stringify(state.tabs));
         state.tabs = JSON.parse(redoStack.pop());
         selectedId = null;
+        selectedIds = [];
         swapFirstId = null;
         syncHistoryButtons();
         setStatus('Redid change.');
@@ -1890,6 +2064,18 @@
       const hiveTerritoryZone = document.getElementById('hiveTerritoryZone');
       const hiveTerritoryBorder = document.getElementById('hiveTerritoryBorder');
       const ghost = document.getElementById('ghost');
+      const marqueeBox = document.getElementById('marqueeBox');
+      const inspectorBox = document.getElementById('inspectorBox');
+      const batchPanel = document.getElementById('batchPanel');
+      const batchBar = document.getElementById('batchBar');
+      const batchBarLabel = document.getElementById('batchBarLabel');
+      const batchCountLabel = document.getElementById('batchCountLabel');
+      const batchEditControls = document.getElementById('batchEditControls');
+      const batchEmptyHint = document.getElementById('batchEmptyHint');
+      const batchMixText = document.getElementById('batchMixText');
+      const batchRankSelect = document.getElementById('batchRankSelect');
+      const batchDeleteBtn = document.getElementById('batchDeleteBtn');
+      const batchBarDeleteBtn = document.getElementById('batchBarDeleteBtn');
       const statsGroup = document.getElementById('statsGroup');
       const rosterStrip = document.getElementById('rosterStrip');
       const rosterSearchInput = document.getElementById('rosterSearchInput');
@@ -1929,14 +2115,128 @@
       function setActiveTool(tool) {
         activeTool = tool;
         if (tool !== 'swap') swapFirstId = null;
+        if (tool === 'multi') {
+          if (selectedId) {
+            const cur = currentTab().items.find(i => i.id === selectedId);
+            if (cur && cur.type === 'keep' && !selectedIds.includes(selectedId)) selectedIds = [selectedId];
+          }
+          selectedId = null;
+        } else {
+          selectedIds = [];
+        }
         toolList.querySelectorAll('.tool-btn').forEach(b => b.classList.toggle('active', b.dataset.tool === tool));
         keepOptions.style.display = (tool === 'keep2' || tool === 'keep3') ? 'block' : 'none';
         allianceBldgOptions.style.display = (tool === 'warehouse' || tool === 'mine') ? 'block' : 'none';
         swapOptions.style.display = (tool === 'swap') ? 'block' : 'none';
         boardScroll.classList.toggle('pan-mode', !isFullView && tool === 'pan');
         boardScroll.classList.toggle('swap-mode', !isFullView && tool === 'swap');
+        boardScroll.classList.toggle('multi-mode', !isFullView && tool === 'multi');
         ghost.style.display = 'none';
+        marqueeBox.style.display = 'none';
+        batchPreviewIds = new Set();
         updateSwapPanel();
+      }
+
+      function updateBatchUI() {
+        const tab = currentTab();
+        const allKeeps = tab.items.filter(i => i.type === 'keep');
+        const selSet = new Set(selectedIds);
+        const selKeeps = allKeeps.filter(k => selSet.has(k.id));
+        selectedIds = selKeeps.map(k => k.id);
+        const showPanel = !isFullView && (activeTool === 'multi' || selKeeps.length > 1);
+        const showBar = !isFullView && (selKeeps.length > 1 || (activeTool === 'multi' && selKeeps.length > 0));
+        batchPanel.classList.toggle('visible', showPanel);
+        batchBar.classList.toggle('visible', showBar);
+        inspectorBox.style.display = showPanel ? 'none' : 'block';
+        batchCountLabel.textContent = selKeeps.length + ' / ' + allKeeps.length;
+        batchBarLabel.textContent = selKeeps.length + ' keep' + (selKeeps.length === 1 ? '' : 's') + ' highlighted';
+        if (selKeeps.length > 0) {
+          batchEditControls.style.display = 'flex';
+          batchEmptyHint.style.display = 'none';
+          const counts = {};
+          for (const k of selKeeps) {
+            const r = k.rank || 'Member';
+            counts[r] = (counts[r] || 0) + 1;
+          }
+          batchMixText.textContent = 'Current mix: ' + ['R5', 'R4', 'Member', 'Farm'].filter(r => counts[r]).map(r => counts[r] + ' ' + r).join(' · ');
+        } else {
+          batchEditControls.style.display = 'none';
+          batchEmptyHint.style.display = 'block';
+        }
+      }
+
+      function applyBatchRank(rank) {
+        const tab = currentTab();
+        const selSet = new Set(selectedIds);
+        const targets = tab.items.filter(i => i.type === 'keep' && selSet.has(i.id));
+        if (!targets.length) { setStatus('Highlight at least one keep first.'); return; }
+        pushHistory();
+        for (const t of targets) t.rank = rank;
+        setStatus('Changed ' + targets.length + ' keep' + (targets.length === 1 ? '' : 's') + ' to ' + rank + '.');
+        render();
+      }
+
+      function applyBatchResize(newSize) {
+        const tab = currentTab();
+        const selSet = new Set(selectedIds);
+        const targets = tab.items.filter(i => i.type === 'keep' && selSet.has(i.id) && i.size !== newSize);
+        if (!targets.length) { setStatus('All selected keeps are already ' + newSize + '×' + newSize + '.'); return; }
+        pushHistory();
+        let resized = 0, skipped = 0;
+        for (const t of targets) {
+          if (canPlace(t.x, t.y, newSize, t.id)) { t.size = newSize; resized++; }
+          else skipped++;
+        }
+        setStatus(skipped ? ('Resized ' + resized + ' (' + skipped + ' skipped — blocked).') : ('Resized ' + resized + ' keeps to ' + newSize + '×' + newSize + '.'));
+        render();
+      }
+
+      function triggerBatchDelete(btn) {
+        if (!btn.classList.contains('confirming')) {
+          batchDeleteBtn.classList.add('confirming');
+          batchBarDeleteBtn.classList.add('confirming');
+          batchDeleteBtn.textContent = 'Confirm?';
+          batchBarDeleteBtn.textContent = 'Confirm?';
+          clearTimeout(batchDelConfirmTimer);
+          batchDelConfirmTimer = setTimeout(() => {
+            batchDeleteBtn.classList.remove('confirming');
+            batchBarDeleteBtn.classList.remove('confirming');
+            batchDeleteBtn.textContent = 'Delete';
+            batchBarDeleteBtn.textContent = 'Delete';
+          }, 3800);
+          return;
+        }
+        clearTimeout(batchDelConfirmTimer);
+        batchDeleteBtn.classList.remove('confirming');
+        batchBarDeleteBtn.classList.remove('confirming');
+        batchDeleteBtn.textContent = 'Delete';
+        batchBarDeleteBtn.textContent = 'Delete';
+        const tab = currentTab();
+        const selSet = new Set(selectedIds);
+        const count = tab.items.filter(i => i.type === 'keep' && selSet.has(i.id) && !i.locked).length;
+        if (!count) return;
+        pushHistory();
+        tab.items = tab.items.filter(i => !(i.type === 'keep' && selSet.has(i.id) && !i.locked));
+        selectedIds = [];
+        selectedId = null;
+        setStatus('Deleted ' + count + ' keep' + (count === 1 ? '' : 's') + '. Undo with Ctrl+Z.');
+        render();
+      }
+
+      function findKeepsInPxRect(x1, y1, x2, y2) {
+        const minX = Math.min(x1, x2), minY = Math.min(y1, y2);
+        const maxX = Math.max(x1, x2), maxY = Math.max(y1, y2);
+        const cell = state.cellSize || computeFitCellSize();
+        const out = [];
+        for (const it of currentTab().items) {
+          if (it.type !== 'keep') continue;
+          const ix1 = (it.x + OUTER_PAD) * cell;
+          const iy1 = (it.y + OUTER_PAD) * cell;
+          const ix2 = ix1 + it.size * cell;
+          const iy2 = iy1 + it.size * cell;
+          if (!(maxX <= ix1 || ix2 <= minX || maxY <= iy1 || iy2 <= minY)) out.push(it.id);
+        }
+        return out;
       }
 
       // Safe DOM construction (fixes XSS vulnerability from innerHTML interpolation)
@@ -2035,6 +2335,7 @@
         isFullView = true;
         savedCellBeforeFullView = state.cellSize;
         selectedId = null;
+        selectedIds = [];
         swapFirstId = null;
         ghost.style.display = 'none';
         document.body.classList.add('fullview-active');
@@ -2483,10 +2784,19 @@
           const oh = getItemOverhang(r, tab);
           const chip = document.createElement('button');
           chip.type = 'button';
-          chip.className = 'roster-chip' + (r.id === selectedId ? ' active' : '') + (oh.isOutside ? ' overhang-chip' : '');
-          chip.textContent = r.name + ' (' + r.size + '×' + r.size + ')' + (oh.isOutside ? ' · ½ Out' : '');
-          chip.addEventListener('click', () => {
+          const isBatchChip = selectedIds.includes(r.id);
+          chip.className = 'roster-chip' + (isBatchChip ? ' batch-chip' : (r.id === selectedId ? ' active' : '')) + (oh.isOutside ? ' overhang-chip' : '');
+          chip.textContent = (isBatchChip ? '✓ ' : '') + r.name + ' (' + r.size + '×' + r.size + ')' + (oh.isOutside ? ' · ½ Out' : '');
+          chip.addEventListener('click', (ev) => {
+            if (r.type === 'keep' && (activeTool === 'multi' || ev.shiftKey || ev.ctrlKey || ev.metaKey)) {
+              if (activeTool !== 'multi') setActiveTool('multi');
+              selectedIds = selectedIds.includes(r.id) ? selectedIds.filter(id => id !== r.id) : [...selectedIds, r.id];
+              setStatus(selectedIds.length ? (selectedIds.length + ' keep' + (selectedIds.length === 1 ? '' : 's') + ' highlighted.') : 'Selection cleared.');
+              render();
+              return;
+            }
             selectedId = r.id;
+            selectedIds = [];
             render();
             boardScroll.scrollTo({
               left: Math.max(0, (r.x + OUTER_PAD) * cell - boardScroll.clientWidth / 2 + (r.size * cell) / 2),
@@ -2512,6 +2822,7 @@
         zoomSlider.value = Math.min(48, Math.max(14, cell));
         boardScroll.classList.toggle('pan-mode', !isFullView && activeTool === 'pan');
         boardScroll.classList.toggle('swap-mode', !isFullView && activeTool === 'swap');
+        boardScroll.classList.toggle('multi-mode', !isFullView && activeTool === 'multi');
 
         tabsBar.querySelectorAll('.tab-btn').forEach(btn => {
           btn.classList.toggle('active', coordsViewActive ? btn.dataset.tab === 'coords' : btn.dataset.tab === tabId);
@@ -2611,8 +2922,17 @@
           if (item.locked) el.classList.add('locked');
           if (oh.isOutside) el.classList.add('has-overhang');
           if (item.id === lastPlacedId) el.classList.add('just-placed');
-          if (!isFullView && item.id === selectedId) el.classList.add('selected');
+          const isBatchSel = !isFullView && selectedIds.includes(item.id);
+          if (isBatchSel) el.classList.add('batch-selected');
+          if (!isFullView && batchPreviewIds.has(item.id)) el.classList.add('batch-preview');
+          if (!isFullView && item.id === selectedId && !isBatchSel) el.classList.add('selected');
           if (!isFullView && item.id === swapFirstId) el.classList.add('swap-source');
+          if (isBatchSel && item.type === 'keep') {
+            const bdg = document.createElement('div');
+            bdg.className = 'batch-check-badge';
+            bdg.textContent = '✓';
+            el.appendChild(bdg);
+          }
 
           el.style.left = ((item.x + OUTER_PAD) * cell) + 'px';
           el.style.top = ((item.y + OUTER_PAD) * cell) + 'px';
@@ -2740,6 +3060,7 @@
         renderRoster(rosterItems, tab, cell);
         renderCoordinatesPanel(rosterItems, tab, cell);
         updateSwapPanel();
+        updateBatchUI();
         renderInspector();
         if (!isFullView) saveState();
       }
@@ -2861,7 +3182,35 @@
           return;
         }
 
+        if (item.type === 'keep' && (e.shiftKey || e.ctrlKey || e.metaKey) && activeTool !== 'multi') {
+          setActiveTool('multi');
+          selectedIds = selectedIds.includes(item.id) ? selectedIds.filter(id => id !== item.id) : [...selectedIds, item.id];
+          setStatus(selectedIds.length + ' keep' + (selectedIds.length === 1 ? '' : 's') + ' highlighted.');
+          render();
+          return;
+        }
+
+        if (activeTool === 'multi') {
+          if (item.type !== 'keep') { setStatus('Multi-select edits keeps (rank/color). Tap or drag over keeps.'); return; }
+          const rect = gridCanvas.getBoundingClientRect();
+          marqueeState = {
+            pointerId: e.pointerId,
+            startPxX: e.clientX - rect.left,
+            startPxY: e.clientY - rect.top,
+            curPxX: e.clientX - rect.left,
+            curPxY: e.clientY - rect.top,
+            startClientX: e.clientX,
+            startClientY: e.clientY,
+            moved: false,
+            mode: e.altKey ? 'remove' : (e.shiftKey ? 'add' : 'replace'),
+            targetKeepId: item.id
+          };
+          gridCanvas.setPointerCapture(e.pointerId);
+          return;
+        }
+
         selectedId = item.id;
+        if (selectedIds.length) selectedIds = [];
         renderInspector();
         gridCanvas.querySelectorAll('.building').forEach(b => {
           b.classList.toggle('selected', b.dataset.id === selectedId);
@@ -2897,6 +3246,23 @@
           return;
         }
         if (e.target !== gridCanvas) return;
+        if (activeTool === 'multi') {
+          const rect = gridCanvas.getBoundingClientRect();
+          marqueeState = {
+            pointerId: e.pointerId,
+            startPxX: e.clientX - rect.left,
+            startPxY: e.clientY - rect.top,
+            curPxX: e.clientX - rect.left,
+            curPxY: e.clientY - rect.top,
+            startClientX: e.clientX,
+            startClientY: e.clientY,
+            moved: false,
+            mode: e.altKey ? 'remove' : (e.shiftKey ? 'add' : 'replace'),
+            targetKeepId: null
+          };
+          gridCanvas.setPointerCapture(e.pointerId);
+          return;
+        }
         tapStart = { pointerId: e.pointerId, x: e.clientX, y: e.clientY };
       });
 
@@ -2917,6 +3283,24 @@
 
       gridCanvas.addEventListener('pointermove', (e) => {
         if (isFullView || panState) return;
+        if (marqueeState && e.pointerId === marqueeState.pointerId) {
+          const rect = gridCanvas.getBoundingClientRect();
+          const cx = Math.max(0, Math.min(rect.width, e.clientX - rect.left));
+          const cy = Math.max(0, Math.min(rect.height, e.clientY - rect.top));
+          marqueeState.curPxX = cx;
+          marqueeState.curPxY = cy;
+          if (Math.hypot(e.clientX - marqueeState.startClientX, e.clientY - marqueeState.startClientY) > 6) {
+            marqueeState.moved = true;
+            marqueeBox.style.display = 'block';
+            marqueeBox.style.left = Math.min(marqueeState.startPxX, cx) + 'px';
+            marqueeBox.style.top = Math.min(marqueeState.startPxY, cy) + 'px';
+            marqueeBox.style.width = Math.abs(cx - marqueeState.startPxX) + 'px';
+            marqueeBox.style.height = Math.abs(cy - marqueeState.startPxY) + 'px';
+            batchPreviewIds = new Set(findKeepsInPxRect(marqueeState.startPxX, marqueeState.startPxY, cx, cy));
+            gridCanvas.querySelectorAll('.building').forEach(b => b.classList.toggle('batch-preview', batchPreviewIds.has(b.dataset.id)));
+          }
+          return;
+        }
         const { x, y } = getGridCoords(e.clientX, e.clientY);
         const tab = currentTab();
         const inBounds = x >= -OUTER_PAD && y >= -OUTER_PAD && x < tab.cols + OUTER_PAD && y < tab.rows + OUTER_PAD;
@@ -2967,6 +3351,27 @@
           }
           panState = null;
           boardScroll.classList.remove('panning');
+          return;
+        }
+
+        if (marqueeState && e.pointerId === marqueeState.pointerId) {
+          const m = marqueeState;
+          marqueeState = null;
+          marqueeBox.style.display = 'none';
+          batchPreviewIds = new Set();
+          if (m.moved) {
+            const hits = findKeepsInPxRect(m.startPxX, m.startPxY, m.curPxX, m.curPxY);
+            if (m.mode === 'add') selectedIds = Array.from(new Set([...selectedIds, ...hits]));
+            else if (m.mode === 'remove') { const rm = new Set(hits); selectedIds = selectedIds.filter(id => !rm.has(id)); }
+            else selectedIds = hits;
+            setStatus(selectedIds.length ? ('Highlighted ' + selectedIds.length + ' keep' + (selectedIds.length === 1 ? '' : 's') + '.') : 'No keeps inside highlight box.');
+          } else if (m.targetKeepId) {
+            selectedIds = selectedIds.includes(m.targetKeepId) ? selectedIds.filter(id => id !== m.targetKeepId) : [...selectedIds, m.targetKeepId];
+            setStatus(selectedIds.length ? (selectedIds.length + ' keep' + (selectedIds.length === 1 ? '' : 's') + ' highlighted.') : 'Selection cleared.');
+          } else if (!e.shiftKey && !e.altKey) {
+            selectedIds = [];
+          }
+          render();
           return;
         }
 
@@ -3028,7 +3433,8 @@
       });
 
       window.addEventListener('pointercancel', () => {
-        panState = null; tapStart = null; dragState = null;
+        panState = null; tapStart = null; dragState = null; marqueeState = null; batchPreviewIds = new Set();
+        marqueeBox.style.display = 'none';
         ghost.style.display = 'none';
         boardScroll.classList.remove('panning');
       });
@@ -3070,6 +3476,7 @@
         }
         state.activeTab = btn.dataset.tab;
         selectedId = null;
+        selectedIds = [];
         swapFirstId = null;
         setCoordsView(false);
       });
@@ -3334,7 +3741,15 @@
       window.addEventListener('keydown', (e) => {
         const inField = e.target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName);
         if (e.key === 'Escape' && isFullView) { exitFullView(); return; }
+        if (e.key === 'Escape' && !inField && selectedIds.length) { selectedIds = []; setStatus('Batch selection cleared.'); render(); return; }
         if (inField) return;
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'a' && activeTool === 'multi') {
+          e.preventDefault();
+          selectedIds = currentTab().items.filter(i => i.type === 'keep').map(i => i.id);
+          setStatus('Highlighted all ' + selectedIds.length + ' keeps.');
+          render();
+          return;
+        }
         if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
           e.preventDefault();
           if (e.shiftKey) performRedo(); else performUndo();
@@ -3716,6 +4131,7 @@
           else skipped++;
         }
         swapFirstId = null;
+        selectedIds = [];
         setStatus(skipped ? 'Copied (' + skipped + ' skipped due to overlap/size).' : 'Layout copied!');
         render();
       });
@@ -3742,6 +4158,7 @@
         fresh.hiveCoords = { ...prevHiveCoords };
         state.tabs[state.activeTab] = fresh;
         selectedId = null;
+        selectedIds = [];
         swapFirstId = null;
         pendingNameSwap = null;
         setStatus('Tab reset! Use Undo (Ctrl+Z) anytime to restore.');
@@ -3802,7 +4219,7 @@
             }
             pushHistory();
             state = parsed;
-            selectedId = null; swapFirstId = null;
+            selectedId = null; selectedIds = []; swapFirstId = null;
             setStatus('Layout imported! Coordinates updated for all keeps.');
             if (coordsViewActive) renderCoordsDirectory();
             render();
@@ -4219,6 +4636,42 @@
         a.click();
         setTimeout(() => URL.revokeObjectURL(url), 1000);
         setCdStatus('Downloaded vhm-coords-' + cdSource + '.' + ext);
+      });
+
+      document.querySelectorAll('[data-batch-rank]').forEach(btn => {
+        btn.addEventListener('click', () => applyBatchRank(btn.dataset.batchRank));
+      });
+      document.getElementById('batchApplyRankBtn').addEventListener('click', () => applyBatchRank(batchRankSelect.value));
+      document.getElementById('batchResize2Btn').addEventListener('click', () => applyBatchResize(2));
+      document.getElementById('batchResize3Btn').addEventListener('click', () => applyBatchResize(3));
+      batchDeleteBtn.addEventListener('click', () => triggerBatchDelete(batchDeleteBtn));
+      batchBarDeleteBtn.addEventListener('click', () => triggerBatchDelete(batchBarDeleteBtn));
+      document.getElementById('batchBarClearBtn').addEventListener('click', () => { selectedIds = []; render(); });
+      document.getElementById('batchSelClearBtn').addEventListener('click', () => { selectedIds = []; setStatus('Selection cleared.'); render(); });
+      document.getElementById('batchSelAllBtn').addEventListener('click', () => {
+        selectedIds = currentTab().items.filter(i => i.type === 'keep').map(i => i.id);
+        setStatus('Highlighted all ' + selectedIds.length + ' keeps.');
+        render();
+      });
+      document.getElementById('batchSelOutBtn').addEventListener('click', () => {
+        const tab = currentTab();
+        selectedIds = tab.items.filter(i => i.type === 'keep' && getItemOverhang(i, tab).isOutside).map(i => i.id);
+        setStatus(selectedIds.length ? ('Highlighted ' + selectedIds.length + ' overhang keeps.') : 'No keeps on outer overhang ring.');
+        render();
+      });
+      document.getElementById('batchSelInvertBtn').addEventListener('click', () => {
+        const cur = new Set(selectedIds);
+        selectedIds = currentTab().items.filter(i => i.type === 'keep' && !cur.has(i.id)).map(i => i.id);
+        setStatus('Inverted selection — ' + selectedIds.length + ' keeps highlighted.');
+        render();
+      });
+      document.querySelectorAll('[data-batch-pick]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const r = btn.dataset.batchPick;
+          selectedIds = currentTab().items.filter(i => i.type === 'keep' && (i.rank || 'Member') === r).map(i => i.id);
+          setStatus(selectedIds.length ? ('Highlighted ' + selectedIds.length + ' ' + r + ' keeps.') : ('No ' + r + ' keeps placed.'));
+          render();
+        });
       });
 
       syncHistoryButtons();
