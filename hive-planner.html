@@ -1,319 +1,4239 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
-    <meta http-equiv="Pragma" content="no-cache" />
-    <meta http-equiv="Expires" content="0" />
-    <title>Cookie check</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-    <style>
-      :root {
-        color-scheme: light dark;
-      }
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#070709" />
+  <title>[VHM] Hive Planner — Virtus Humilis</title>
+  <meta name="description" content="Tactical hive layout planner for [VHM] Virtus Humilis. Plan keep placements, +1 outer overhang rings, Chalons/Glory layouts, and BF grids." />
+  <meta property="og:title" content="[VHM] Hive Planner — Virtus Humilis" />
+  <meta property="og:description" content="Alliance hive layout planner with keep swapping, outer-ring overhang markers, Full View, and PNG export." />
+  <meta property="og:image" content="VHM-logo.png" />
+  <link rel="icon" type="image/png" href="VHM-logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --vhm-logo: url('VHM-logo.png');
+      --bg-obsidian: #070709;
+      --panel-bg: rgba(16, 15, 20, 0.9);
+      --panel-inner: rgba(10, 10, 14, 0.94);
+      --gold: #d4af37;
+      --gold-bright: #f3d27a;
+      --gold-dim: rgba(212, 175, 55, 0.28);
+      --border: rgba(212, 175, 55, 0.24);
+      --text: #f3efe6;
+      --muted: #a69d8c;
+      --cell: 28px;
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+    }
 
-      body {
-        font-family: 'Inter', Helvetica, Arial, sans-serif;
-        background: light-dark(#F8F8F7, #191919);
-        color: light-dark(#1f1f1f, #e3e3e3);
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        box-sizing: border-box;
-        min-height: 100vh;
-        margin: 0;
-        padding: 20px;
-        text-align: center;
-      }
+    * { box-sizing: border-box; }
 
-      .container {
-        background: light-dark(#FFFFFF, #1F1F1F);
-        padding: 32px;
-        border-radius: 16px;
-        border: 1px solid light-dark(#E2E3E4, #3E3E3E);
-        max-width: min(80%, 500px);
-        width: 100%;
-        color: light-dark(#2B2D31, #D4D4D4);
-      }
+    body {
+      margin: 0;
+      padding: 14px;
+      min-height: 100vh;
+      color: var(--text);
+      font-family: 'DM Sans', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-obsidian);
+      position: relative;
+      overflow-x: hidden;
+    }
 
-      h1 {
-        font-size: 20px;
-        font-weight: 500;
-        margin-top: 1rem;
-        margin-bottom: 1rem;
-        color: light-dark(#2B2D31, #D4D4D4);
-      }
+    /* Softened background watermark preserving your exact VHM-logo.png */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -3;
+      background-image: var(--vhm-logo);
+      background-position: center center;
+      background-size: cover;
+      background-repeat: no-repeat;
+      opacity: 0.2;
+      filter: contrast(1.06) brightness(0.55);
+      transform: translateZ(0);
+    }
 
-      p {
-        font-size: 14px;
-        color: light-dark(#2B2D31, #D4D4D4);
-        line-height: 21px;
-        margin: 0 0 1.5rem 0;
-      }
+    /* Atmospheric golden crown glow + deep vignette */
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      background:
+        radial-gradient(ellipse 68% 44% at 50% -6%, rgba(212, 175, 55, 0.16) 0%, transparent 65%),
+        radial-gradient(circle at center, rgba(10, 10, 14, 0.42) 0%, rgba(5, 5, 7, 0.94) 84%);
+      pointer-events: none;
+    }
 
-      .icon {
-        margin-bottom: 1rem;
-        line-height: 0;
-      }
+    #vhm-planner-app {
+      max-width: 1380px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
 
-      .button-container {
-        display: flex;
-        justify-content: flex-end;
-        gap: 10px;
-        margin-top: 2rem;
-      }
+    /* Header (standalone full bar; compact utility strip when embedded in Hub) */
+    .vhm-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      background: linear-gradient(135deg, rgba(22, 20, 26, 0.94), rgba(10, 10, 14, 0.96));
+      border: 1px solid var(--gold-dim);
+      border-radius: 12px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(243, 210, 122, 0.14);
+      backdrop-filter: blur(10px);
+    }
 
-      button {
-        background-color: light-dark(#fff, #323232);
-        color: light-dark(#2B2D31, #FCFCFC);
-        border: 1px solid light-dark(#E2E3E4, #3E3E3E);
-        border-radius: 12px;
-        padding: 8px 12px;
-        font-size: 14px;
-        line-height: 21px;
-        cursor: pointer;
-        transition: background-color 0.2s;
-        font-weight: 400;
-        font-family: 'Inter', Helvetica, Arial, sans-serif;
-        width: 100%;
-      }
+    body.embedded-in-hub {
+      padding: 12px;
+    }
+    body.embedded-in-hub .brand-box,
+    body.embedded-in-hub .gtranslate_wrapper {
+      display: none !important;
+    }
+    body.embedded-in-hub .vhm-header {
+      padding: 9px 12px;
+      justify-content: space-between;
+    }
+    .embed-label {
+      display: none;
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--gold-bright);
+    }
+    body.embedded-in-hub .embed-label {
+      display: inline-block;
+    }
 
-      button:hover {
-        background-color: light-dark(#EAEAEB, #424242);
-      }
+    .brand-box { display: flex; align-items: center; gap: 12px; }
 
-      .hidden {
-        display: none;
-      }
+    .brand-crest {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      border: 2px solid var(--gold);
+      background-color: #0b0b0f;
+      object-fit: cover;
+      box-shadow: 0 0 16px rgba(212, 175, 55, 0.32);
+      flex-shrink: 0;
+      display: block;
+    }
 
-      /* Loading Spinner Animation */
-      .spinner {
-        margin: 0 auto 1.5rem auto;
-        width: 40px;
-        height: 40px;
-        border: 4px solid light-dark(#f0f0f0, #262626);
-        border-top: 4px solid light-dark(#076eff, #87a9ff); /* Blue color */
-        border-radius: 50%;
-        animation: spin 1s linear infinite;
-      }
+    .brand-title h1 {
+      margin: 0;
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: clamp(1.05rem, 2.4vw, 1.4rem);
+      letter-spacing: 0.08em;
+      background: linear-gradient(180deg, #fff5d6 0%, #d4af37 55%, #9c7422 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-transform: uppercase;
+    }
 
-      .logo {
-        border-radius: 10px;
-        display: block;
-        margin: 0 auto 2rem auto;
-      }
+    .brand-title p {
+      margin: 2px 0 0;
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 0.68rem;
+      letter-spacing: 0.18em;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
 
-      .logo.hidden {
-        display: none;
-      }
+    .header-actions { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
 
-      @keyframes spin {
-        0% {
-          transform: rotate(0deg);
-        }
-        100% {
-          transform: rotate(360deg);
-        }
+    .gtranslate_wrapper select.gt_selector {
+      background: var(--panel-inner) !important;
+      color: var(--gold-bright) !important;
+      border: 1px solid rgba(212, 175, 55, 0.32) !important;
+      border-radius: 7px !important;
+      padding: 7px 10px !important;
+      font-family: 'DM Sans', system-ui, sans-serif !important;
+      font-size: 0.8rem !important;
+      font-weight: 600 !important;
+      outline: none !important;
+      cursor: pointer;
+      max-width: 165px;
+    }
+
+    button {
+      background: rgba(26, 25, 33, 0.94);
+      color: var(--text);
+      border: 1px solid rgba(212, 175, 55, 0.28);
+      border-radius: 7px;
+      padding: 7px 11px;
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 150ms ease, border-color 150ms ease, transform 120ms ease;
+    }
+    button:hover:not(:disabled) {
+      background: rgba(42, 39, 50, 0.96);
+      border-color: var(--gold);
+    }
+    button:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+    }
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible {
+      outline: 2px solid var(--gold-bright);
+      outline-offset: 2px;
+    }
+
+    button.gold-btn {
+      background: linear-gradient(180deg, #d4af37, #9e781f);
+      color: #110e07;
+      border-color: #f3d27a;
+      font-weight: 700;
+    }
+    button.gold-btn:hover:not(:disabled) {
+      background: linear-gradient(180deg, #e5c352, #b58c28);
+    }
+
+    button.swap-btn {
+      background: rgba(14, 116, 144, 0.85);
+      border-color: rgba(56, 189, 248, 0.55);
+      color: #e0f2fe;
+    }
+    button.swap-btn:hover:not(:disabled) { background: rgba(8, 145, 178, 0.95); }
+
+    button.danger-btn {
+      background: rgba(127, 29, 29, 0.86);
+      border-color: rgba(248, 113, 113, 0.42);
+      color: #fee2e2;
+    }
+    button.danger-btn:hover:not(:disabled) { background: rgba(185, 28, 28, 0.95); }
+
+    input[type="number"], input[type="text"], select {
+      background: var(--panel-inner);
+      color: var(--text);
+      border: 1px solid rgba(212, 175, 55, 0.25);
+      border-radius: 6px;
+      padding: 7px 9px;
+      font-family: inherit;
+      font-size: 0.83rem;
+      outline: none;
+    }
+    input[type="number"]:focus, input[type="text"]:focus, select:focus {
+      border-color: var(--gold);
+    }
+    input[type="number"] { width: 60px; }
+
+    /* Tabs */
+    .tabs-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 8px;
+    }
+
+    .tab-btn {
+      background: var(--panel-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      backdrop-filter: blur(8px);
+    }
+    .tab-btn .tab-name {
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 0.84rem;
+      color: var(--text);
+    }
+    .tab-btn small { color: var(--muted); font-weight: 500; font-size: 0.71rem; }
+    .tab-btn.active {
+      background: linear-gradient(135deg, rgba(212, 175, 55, 0.24), rgba(22, 20, 26, 0.96));
+      border-color: var(--gold);
+      box-shadow: 0 0 16px rgba(212, 175, 55, 0.2);
+    }
+    .tab-btn.active .tab-name { color: var(--gold-bright); }
+    .tab-btn.bf-tab.active {
+      background: linear-gradient(135deg, rgba(168, 85, 247, 0.24), rgba(22, 20, 26, 0.96));
+      border-color: #c084fc;
+    }
+    .tab-btn.bf-tab.active .tab-name { color: #e9d5ff; }
+
+    /* Workspace */
+    .workspace {
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+    }
+
+    .sidebar {
+      width: 298px;
+      flex-shrink: 0;
+      background: var(--panel-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5);
+    }
+
+    .section-title {
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 0.73rem;
+      letter-spacing: 0.1em;
+      color: var(--gold);
+      margin-bottom: 8px;
+      border-bottom: 1px solid rgba(212, 175, 55, 0.16);
+      padding-bottom: 4px;
+      text-transform: uppercase;
+    }
+
+    .tool-list {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+    }
+    .tool-btn {
+      text-align: left;
+      padding: 8px 10px;
+      font-size: 0.78rem;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      background: var(--panel-inner);
+    }
+    .tool-btn small { color: var(--muted); font-weight: 400; font-size: 0.68rem; }
+    .tool-btn.active {
+      border-color: var(--gold-bright);
+      background: rgba(212, 175, 55, 0.18);
+      box-shadow: inset 0 0 0 1px var(--gold);
+    }
+    .tool-btn.wide-btn {
+      grid-column: 1 / -1;
+      flex-direction: row;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .tool-btn.swap-tool.active {
+      border-color: #38bdf8;
+      background: rgba(56, 189, 248, 0.16);
+      box-shadow: inset 0 0 0 1px #38bdf8;
+    }
+
+    .field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 8px; }
+    .field label { font-size: 0.75rem; color: var(--muted); }
+
+    .inspector-box {
+      background: var(--panel-inner);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 11px;
+    }
+
+    .status-msg { font-size: 0.79rem; color: var(--gold-bright); min-height: 18px; font-weight: 500; }
+
+    /* Inline share link bar (safe iframe replacement for window.prompt) */
+    .share-bar {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--gold-dim);
+      background: rgba(14, 13, 18, 0.96);
+    }
+    .share-bar.visible { display: flex; }
+    .share-bar input {
+      flex: 1;
+      min-width: 0;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+    }
+
+    /* Board Panel */
+    .board-panel {
+      flex: 1;
+      min-width: 0;
+      width: 100%;
+      background: var(--panel-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55), 0 0 28px rgba(212, 175, 55, 0.06);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .board-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(212, 175, 55, 0.16);
+    }
+    .toolbar-group { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .dim-label { font-size: 0.79rem; color: var(--muted); display: flex; align-items: center; gap: 5px; }
+
+    .zoom-controls {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--panel-inner);
+      border: 1px solid rgba(212, 175, 55, 0.22);
+      border-radius: 7px;
+      padding: 3px 6px;
+    }
+    .zoom-controls button { padding: 4px 8px; font-size: 0.78rem; }
+    .zoom-controls input[type="range"] { width: 82px; accent-color: #d4af37; }
+
+    /* Territory Legend */
+    .territory-legend {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+      font-size: 0.73rem;
+      color: var(--muted);
+      padding: 4px 2px;
+    }
+    .legend-item { display: inline-flex; align-items: center; gap: 6px; }
+    .legend-swatch-border {
+      width: 15px; height: 11px; border: 2px dashed #f59e0b; border-radius: 2px; display: inline-block;
+    }
+    .legend-swatch-outer {
+      width: 15px; height: 11px;
+      border: 1px solid rgba(248, 113, 113, 0.55);
+      background: repeating-linear-gradient(45deg, rgba(239, 68, 68, 0.32), rgba(239, 68, 68, 0.32) 3px, rgba(16, 12, 15, 0.8) 3px, rgba(16, 12, 15, 0.8) 6px);
+      border-radius: 2px; display: inline-block;
+    }
+
+    /* Full View Bar */
+    .fullview-bar {
+      display: none;
+      width: 100%;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 7px 12px;
+      background: linear-gradient(135deg, rgba(22, 20, 26, 0.95), rgba(10, 10, 14, 0.97));
+      border: 1px solid var(--gold-dim);
+      border-radius: 8px;
+      flex-shrink: 0;
+    }
+    .fullview-title {
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: clamp(0.82rem, 2vw, 1rem);
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: var(--gold-bright);
+      text-transform: uppercase;
+    }
+    .fullview-actions { display: flex; gap: 8px; align-items: center; }
+
+    body.fullview-active { padding: 0; overflow: hidden; }
+    body.fullview-active .vhm-header,
+    body.fullview-active .tabs-bar,
+    body.fullview-active .sidebar,
+    body.fullview-active .share-bar,
+    body.fullview-active .board-toolbar,
+    body.fullview-active .territory-legend,
+    body.fullview-active .stats-bar,
+    body.fullview-active .roster-wrap {
+      display: none !important;
+    }
+    body.fullview-active .board-panel {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      border-radius: 0;
+      border: none;
+      padding: 8px 10px 10px;
+      background: var(--bg-obsidian);
+      backdrop-filter: none;
+      box-shadow: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    body.fullview-active .fullview-bar { display: flex; }
+    body.fullview-active .board-scroll {
+      flex: 1;
+      width: 100%;
+      max-height: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: none;
+      background: transparent;
+      cursor: default;
+    }
+    body.fullview-active .grid-frame { margin: auto; }
+    body.fullview-active .building { cursor: default; }
+
+    /* Grid Viewport */
+    .board-scroll {
+      overflow: auto;
+      max-height: 68vh;
+      border: 1px solid rgba(212, 175, 55, 0.34);
+      border-radius: 8px;
+      background: rgba(8, 9, 13, 0.97);
+      position: relative;
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-x pan-y;
+      box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.65);
+    }
+
+    .board-scroll.pan-mode { cursor: grab; touch-action: none; }
+    .board-scroll.pan-mode.panning { cursor: grabbing; }
+    .board-scroll.swap-mode .building.type-keep { cursor: pointer; }
+
+    .grid-frame {
+      display: inline-grid;
+      grid-template-columns: 32px auto;
+      grid-template-rows: 22px auto;
+      user-select: none;
+    }
+    .axis-corner {
+      grid-column: 1; grid-row: 1;
+      position: sticky; top: 0; left: 0; z-index: 9;
+      background: #0e0f14;
+      border-right: 1px solid rgba(212, 175, 55, 0.25);
+      border-bottom: 1px solid rgba(212, 175, 55, 0.25);
+    }
+    .axis-x {
+      grid-column: 2; grid-row: 1;
+      display: flex; position: sticky; top: 0; z-index: 8;
+      background: #0e0f14;
+      border-bottom: 1px solid rgba(212, 175, 55, 0.25);
+    }
+    .axis-y {
+      grid-column: 1; grid-row: 2;
+      display: flex; flex-direction: column; position: sticky; left: 0; z-index: 8;
+      background: #0e0f14;
+      border-right: 1px solid rgba(212, 175, 55, 0.25);
+    }
+    .axis-cell {
+      width: var(--cell); height: 22px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: clamp(7px, calc(var(--cell) * 0.28), 10px);
+      color: rgba(212, 175, 55, 0.85);
+      font-family: 'JetBrains Mono', monospace;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+      flex-shrink: 0;
+    }
+    .axis-y .axis-cell { width: 32px; height: var(--cell); }
+    .axis-cell.axis-outer {
+      color: #fca5a5;
+      background: rgba(127, 29, 29, 0.38);
+      font-size: clamp(7px, calc(var(--cell) * 0.27), 9px);
+      font-weight: 700;
+    }
+
+    .grid-canvas {
+      grid-column: 2; grid-row: 2;
+      position: relative;
+      background-color: #110c0f;
+      background-image:
+        repeating-linear-gradient(
+          -45deg,
+          rgba(239, 68, 68, 0.08),
+          rgba(239, 68, 68, 0.08) 5px,
+          transparent 5px,
+          transparent 10px
+        ),
+        linear-gradient(to right, rgba(248, 113, 113, 0.22) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(248, 113, 113, 0.22) 1px, transparent 1px);
+      background-size: auto, var(--cell) var(--cell), var(--cell) var(--cell);
+      touch-action: pan-x pan-y;
+    }
+    .board-scroll.pan-mode .grid-canvas { touch-action: none; }
+
+    .hive-territory-zone {
+      position: absolute;
+      pointer-events: none;
+      z-index: 1;
+      background-color: rgba(8, 9, 13, 0.96);
+      background-image:
+        linear-gradient(to right, rgba(212, 175, 55, 0.16) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(212, 175, 55, 0.16) 1px, transparent 1px);
+      background-size: var(--cell) var(--cell);
+    }
+
+    .hive-territory-border {
+      position: absolute;
+      pointer-events: none;
+      z-index: 6;
+      border: 2px dashed #f59e0b;
+      box-shadow: 0 0 12px rgba(245, 158, 11, 0.42), inset 0 0 10px rgba(245, 158, 11, 0.12);
+    }
+
+    /* Buildings + subtle pop-in & active selection glow pulse */
+    @keyframes vhm-tile-pop {
+      from { transform: scale(0.86); opacity: 0.72; }
+      to { transform: scale(1); opacity: 1; }
+    }
+    @keyframes vhm-select-pulse {
+      0%, 100% { box-shadow: 0 0 0 3px #fde047, 0 0 12px rgba(250, 204, 21, 0.55); }
+      50% { box-shadow: 0 0 0 3px #fef08a, 0 0 22px rgba(250, 204, 21, 0.88); }
+    }
+    @keyframes vhm-swap-pulse {
+      0%, 100% { box-shadow: 0 0 0 3px #38bdf8, 0 0 14px rgba(56, 189, 248, 0.65); }
+      50% { box-shadow: 0 0 0 3px #7dd3fc, 0 0 24px rgba(56, 189, 248, 0.96); }
+    }
+
+    .building {
+      position: absolute;
+      border-radius: 5px;
+      border: 1.5px solid rgba(255, 255, 255, 0.72);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1px;
+      text-align: center;
+      padding: 2px 3px;
+      cursor: grab;
+      overflow: hidden;
+      font-weight: 700;
+      color: #fff;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.92);
+      z-index: 2;
+      touch-action: none;
+      box-sizing: border-box;
+    }
+    .building.just-placed {
+      animation: vhm-tile-pop 200ms var(--ease-out);
+    }
+    .building:active { cursor: grabbing; }
+    .building.locked { cursor: pointer; touch-action: pan-x pan-y; }
+    .building.selected {
+      animation: vhm-select-pulse 2.2s ease-in-out infinite;
+      z-index: 5;
+    }
+    .building.swap-source {
+      animation: vhm-swap-pulse 1.6s ease-in-out infinite !important;
+      z-index: 5;
+    }
+    .building.has-overhang {
+      box-shadow: inset 0 0 0 1px rgba(248, 113, 113, 0.75);
+    }
+
+    .overhang-strip {
+      position: absolute;
+      pointer-events: none;
+      z-index: 1;
+      background: repeating-linear-gradient(
+        45deg,
+        rgba(220, 38, 38, 0.5),
+        rgba(220, 38, 38, 0.5) 4px,
+        rgba(10, 10, 14, 0.55) 4px,
+        rgba(10, 10, 14, 0.55) 8px
+      );
+    }
+
+    .building .b-name, .building .b-meta, .building .b-coord { position: relative; z-index: 2; max-width: 100%; }
+    .building .b-name {
+      font-size: 10px;
+      line-height: 1.08;
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      overflow: hidden;
+      overflow-wrap: anywhere;
+    }
+    .building .b-meta {
+      font-size: 8px;
+      line-height: 1.08;
+      opacity: 0.9;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .building .b-coord {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 8px;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+      padding: 0 3px;
+      border-radius: 3px;
+      background: rgba(7, 7, 10, 0.62);
+      color: #fef08a;
+      line-height: 1.15;
+      white-space: nowrap;
+    }
+    .building .b-coord.b-coord-stacked {
+      padding: 0 2px;
+      line-height: 1.02;
+      letter-spacing: -0.04em;
+      white-space: normal;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background: rgba(7, 7, 10, 0.68);
+    }
+    .type-castle .b-coord {
+      background: rgba(22, 16, 5, 0.72);
+      color: #fff5d6;
+    }
+    .anchor-tile-mark {
+      position: absolute;
+      z-index: 1;
+      pointer-events: none;
+      border: 1px dashed rgba(254, 240, 138, 0.42);
+      background: rgba(254, 240, 138, 0.08);
+      border-radius: 2px;
+    }
+    .type-castle .anchor-tile-mark {
+      border-color: rgba(22, 16, 5, 0.45);
+      background: rgba(22, 16, 5, 0.08);
+    }
+    .building .b-meta .out-tag { color: #fecaca; font-weight: 700; }
+
+    .type-castle {
+      background: linear-gradient(135deg, rgba(212, 175, 55, 0.94), rgba(138, 92, 18, 0.96));
+      border-color: #fef08a;
+      color: #161005;
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.35);
+    }
+    .type-keep.rank-R5 { background: rgba(185, 28, 28, 0.88); border-color: #fca5a5; }
+    .type-keep.rank-R4 { background: rgba(194, 102, 12, 0.88); border-color: #fcd34d; }
+    .type-keep.rank-Member { background: rgba(29, 78, 216, 0.86); border-color: #93c5fd; }
+    .type-keep.rank-Farm { background: rgba(21, 128, 61, 0.86); border-color: #86efac; }
+    .type-warehouse { background: rgba(126, 34, 206, 0.9); border-color: #e9d5ff; }
+    .type-mine { background: rgba(15, 118, 110, 0.9); border-color: #5eead4; }
+    .type-terrain {
+      background: repeating-linear-gradient(45deg, #27272a, #27272a 5px, #18181b 5px, #18181b 10px);
+      border-color: #71717a;
+    }
+
+    .ghost {
+      position: absolute;
+      pointer-events: none;
+      border-radius: 5px;
+      border: 2px dashed #4ade80;
+      background: rgba(74, 222, 128, 0.25);
+      z-index: 10;
+      display: none;
+    }
+    .ghost.invalid { border-color: #f87171; background: rgba(248, 113, 113, 0.32); }
+
+    .stats-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.78rem;
+      color: var(--muted);
+      padding-top: 8px;
+      border-top: 1px solid rgba(212, 175, 55, 0.16);
+      font-variant-numeric: tabular-nums;
+    }
+    .stats-group { display: flex; flex-wrap: wrap; gap: 12px; }
+    .stats-group strong { color: var(--gold-bright); }
+
+    .roster-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .roster-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .roster-search {
+      padding: 5px 9px !important;
+      font-size: 0.76rem !important;
+      width: 190px;
+      max-width: 100%;
+    }
+    .roster-strip { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .roster-chip {
+      font-size: 0.73rem;
+      padding: 4px 9px;
+      border-radius: 6px;
+      background: rgba(18, 18, 24, 0.92);
+      border: 1px solid rgba(212, 175, 55, 0.26);
+      color: var(--text);
+    }
+    .roster-chip:hover, .roster-chip.active {
+      border-color: var(--gold-bright);
+      background: rgba(212, 175, 55, 0.2);
+    }
+    .roster-chip.overhang-chip { border-color: rgba(248, 113, 113, 0.58); }
+
+    /* Inline confirm button highlight (replaces blocked browser confirm()) */
+    button.danger-btn.confirming {
+      background: #dc2626 !important;
+      border-color: #fecaca !important;
+      color: #ffffff !important;
+      box-shadow: 0 0 14px rgba(239, 68, 68, 0.55);
+    }
+
+    /* Alliance Hive & Keep Coordinates Dropdown Panel */
+    .coords-panel {
+      border: 1px solid rgba(212, 175, 55, 0.28);
+      border-radius: 10px;
+      background: rgba(11, 10, 15, 0.94);
+      overflow: hidden;
+    }
+    .coords-summary {
+      list-style: none;
+      cursor: pointer;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 14px;
+      background: linear-gradient(135deg, rgba(28, 24, 34, 0.92), rgba(14, 13, 18, 0.94));
+      user-select: none;
+    }
+    .coords-summary::-webkit-details-marker { display: none; }
+    .coords-summary-title {
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--gold-bright);
+      text-transform: uppercase;
+    }
+    .coords-summary-meta {
+      font-size: 0.74rem;
+      color: var(--muted);
+      font-family: 'JetBrains Mono', monospace;
+      font-variant-numeric: tabular-nums;
+    }
+    .coords-body {
+      padding: 12px 14px 14px;
+      border-top: 1px solid rgba(212, 175, 55, 0.16);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .coords-inputs-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      gap: 10px;
+    }
+    .coords-field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .coords-field label {
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+    .coords-field input[type="number"] { width: 84px; }
+    .coords-field input[type="text"] { width: 88px; }
+    .coords-picker-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(212, 175, 55, 0.12);
+    }
+    .coords-picker-row select {
+      flex: 1;
+      min-width: 190px;
+    }
+    .coords-table-wrap {
+      max-height: 240px;
+      overflow: auto;
+      border: 1px solid rgba(212, 175, 55, 0.16);
+      border-radius: 8px;
+      background: rgba(7, 7, 10, 0.85);
+    }
+    .coords-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.78rem;
+      font-variant-numeric: tabular-nums;
+    }
+    .coords-table th {
+      position: sticky;
+      top: 0;
+      background: #121118;
+      color: var(--muted);
+      font-weight: 600;
+      text-align: left;
+      padding: 7px 10px;
+      border-bottom: 1px solid rgba(212, 175, 55, 0.2);
+      white-space: nowrap;
+    }
+    .coords-table td {
+      padding: 7px 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      color: var(--text);
+      vertical-align: middle;
+    }
+    .coords-table tr:last-child td { border-bottom: none; }
+    .coords-table tr:hover td { background: rgba(212, 175, 55, 0.06); }
+    .coords-mono {
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--gold-bright);
+      white-space: nowrap;
+    }
+    .coords-empty {
+      padding: 14px;
+      font-size: 0.78rem;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    body.fullview-active .coords-panel {
+      display: none !important;
+    }
+    body.fullview-active .coords-dir-panel { display: none !important; }
+
+
+    .tab-btn.coords-tab.active {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.22), rgba(22, 20, 26, 0.96));
+      border-color: #34d399;
+      box-shadow: 0 0 16px rgba(16, 185, 129, 0.2);
+    }
+    .tab-btn.coords-tab.active .tab-name { color: #a7f3d0; }
+
+    .coords-adv-details {
+      border: 1px solid rgba(212, 175, 55, 0.16);
+      border-radius: 8px;
+      background: rgba(7, 7, 10, 0.62);
+      overflow: hidden;
+    }
+    .coords-adv-summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 8px 12px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      user-select: none;
+    }
+    .coords-adv-summary::-webkit-details-marker { display: none; }
+    .coords-adv-summary:hover { color: var(--text); }
+    .coords-adv-body {
+      padding: 10px 12px 12px;
+      border-top: 1px solid rgba(212, 175, 55, 0.12);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .coords-adv-badge {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.66rem;
+      color: #fcd34d;
+    }
+
+    /* Dedicated Names & Coordinates Copy-Paste Tab */
+    .coords-dir-panel {
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+      background: var(--panel-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+    }
+    body.coords-tab-active .workspace { display: none !important; }
+    body.coords-tab-active .coords-dir-panel { display: flex; }
+
+    .cd-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid rgba(212, 175, 55, 0.16);
+    }
+    .cd-header h2 {
+      margin: 0;
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 1.05rem;
+      color: var(--gold-bright);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+    .cd-header p { margin: 3px 0 0; font-size: 0.78rem; color: var(--muted); }
+
+    .cd-chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+    .cd-chip-label {
+      font-size: 0.69rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      font-weight: 700;
+      margin-right: 4px;
+    }
+    .cd-pill {
+      padding: 5px 10px;
+      font-size: 0.74rem;
+      border-radius: 7px;
+      background: var(--panel-inner);
+      border: 1px solid rgba(212, 175, 55, 0.22);
+      color: var(--muted);
+    }
+    .cd-pill:hover { color: var(--text); border-color: rgba(212, 175, 55, 0.55); }
+    .cd-pill.active {
+      background: rgba(212, 175, 55, 0.2);
+      border-color: var(--gold);
+      color: var(--gold-bright);
+    }
+    .cd-pill.all-active {
+      background: rgba(16, 185, 129, 0.2);
+      border-color: #34d399;
+      color: #a7f3d0;
+    }
+
+    .cd-setup-box {
+      border: 1px solid rgba(212, 175, 55, 0.2);
+      border-radius: 9px;
+      background: var(--panel-inner);
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .cd-controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .cd-checks {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 0.74rem;
+      color: var(--muted);
+    }
+    .cd-checks label {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .cd-checks input[type="checkbox"] { accent-color: #d4af37; }
+
+    .cd-grid {
+      display: grid;
+      grid-template-columns: minmax(290px, 5fr) minmax(0, 7fr);
+      gap: 14px;
+      align-items: start;
+    }
+    .cd-card {
+      background: var(--panel-inner);
+      border: 1px solid rgba(212, 175, 55, 0.24);
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 0;
+    }
+    .cd-card-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--gold-bright);
+    }
+    .cd-textarea {
+      width: 100%;
+      min-height: 260px;
+      resize: vertical;
+      border-radius: 8px;
+      padding: 10px 12px;
+      background: #070709;
+      color: var(--text);
+      border: 1px solid rgba(212, 175, 55, 0.22);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.76rem;
+      line-height: 1.5;
+      outline: none;
+    }
+    .cd-textarea:focus { border-color: var(--gold); }
+    .cd-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .cd-table-wrap { max-height: 430px; }
+    .cd-badge {
+      display: inline-block;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 0.68rem;
+      font-weight: 600;
+      border: 1px solid rgba(255,255,255,0.16);
+      white-space: nowrap;
+    }
+    .cd-badge-R5 { background: rgba(185, 28, 28, 0.26); border-color: rgba(248, 113, 113, 0.45); color: #fecaca; }
+    .cd-badge-R4 { background: rgba(194, 102, 12, 0.26); border-color: rgba(251, 191, 36, 0.45); color: #fde68a; }
+    .cd-badge-Member { background: rgba(29, 78, 216, 0.26); border-color: rgba(147, 197, 253, 0.45); color: #bfdbfe; }
+    .cd-badge-Farm { background: rgba(21, 128, 61, 0.26); border-color: rgba(134, 239, 172, 0.45); color: #bbf7d0; }
+    .cd-badge-Warehouse { background: rgba(126, 34, 206, 0.26); border-color: rgba(233, 213, 255, 0.45); color: #e9d5ff; }
+    .cd-badge-Mine { background: rgba(15, 118, 110, 0.26); border-color: rgba(94, 234, 212, 0.45); color: #99f6e4; }
+    .cd-badge-Castle { background: rgba(212, 175, 55, 0.24); border-color: rgba(254, 240, 138, 0.45); color: #fef08a; }
+
+    @media (max-width: 980px) {
+      .cd-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 920px) {
+      body { padding: 8px; }
+      .workspace { flex-direction: column; }
+      .board-panel { order: 1; }
+      .sidebar { order: 2; width: 100%; }
+      .board-scroll { max-height: 58vh; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .building.just-placed,
+      .building.selected,
+      .building.swap-source {
+        animation: none !important;
       }
-    </style>
-  </head>
-  <body>
-    <div class="container">
-      <img
-        class="logo"
-        src="https://www.gstatic.com/images/branding/productlogos/ai_studio/v1/web-512dp/logo_ai_studio_color_1x_web_512dp.png"
-        alt="AI Studio Logo"
-        width="256"
-        height="256"
-      />
-      <div class="spinner"></div>
-      <div id="error-ui" class="hidden">
-        <div class="icon">
-          <svg
-            version="1.1"
-            xmlns="http://www.w3.org/2000/svg"
-            viewBox="0 0 24 24"
-            width="48px"
-            height="48px"
-            fill="#D73A49"
-          >
-            <path
-              d="M12,2C6.486,2,2,6.486,2,12s4.486,10,10,10s10-4.486,10-10S17.514,2,12,2z M13,17h-2v-2h2V17z M13,13h-2V7h2V13z"
-            />
-          </svg>
+      .building.selected { box-shadow: 0 0 0 3px #fde047; }
+      .building.swap-source { box-shadow: 0 0 0 3px #38bdf8; }
+    }
+  </style>
+</head>
+<body>
+  <div id="vhm-planner-app">
+    <header class="vhm-header">
+      <div class="brand-box">
+        <img id="brandCrest" class="brand-crest" src="VHM-logo.png" alt="VHM Alliance Crest" />
+        <div class="brand-title">
+          <h1><span class="notranslate">[VHM]</span> Hive Planner</h1>
+          <p>Virtus Humilis • Alliance Tactical Layout</p>
         </div>
-        <div id="stepOne" class="text-container">
-          <h1>Action required to load your app</h1>
-          <p>
-            It looks like your browser is blocking a required security cookie, which is common on
-            older versions of iOS and Safari.
-          </p>
-          <div class="button-container">
-            <button id="authInSeparateWindowButton" onclick="redirectToReturnUrl(true)">Authenticate in new window</button>
+      </div>
+      <span class="embed-label notranslate">Hive Planner</span>
+      <div class="header-actions">
+        <button class="gold-btn" id="shareBtn">Copy Share Link</button>
+        <button id="exportBtn">Export JSON</button>
+        <button id="importBtn">Import JSON</button>
+        <input type="file" id="importFileInput" accept=".json,application/json" style="display:none;" />
+        <div class="gtranslate_wrapper"></div>
+      </div>
+    </header>
+
+    <div class="share-bar" id="shareBar">
+      <span style="font-size:0.76rem; color:var(--gold-bright); white-space:nowrap;">Share Link:</span>
+      <input type="text" id="shareUrlInput" readonly aria-label="Shareable layout link" />
+      <button id="closeShareBarBtn">Close</button>
+    </div>
+
+    <div class="tabs-bar" id="tabsBar">
+      <button type="button" class="tab-btn active" data-tab="lvl13">
+        <span class="tab-name">Standard Hive (Lv 1–3)</span>
+        <small>18×18 Territory (+1 Outer Ring) · 2×2 Centre</small>
+      </button>
+      <button type="button" class="tab-btn" data-tab="lvl4">
+        <span class="tab-name">Chalons / Glory (Lv 4)</span>
+        <small>20×20 Territory (+1 Outer Ring) · 4×4 Centre</small>
+      </button>
+      <button type="button" class="tab-btn" data-tab="lvl5">
+        <span class="tab-name">Upgraded Chalons / Glory (Lv 5)</span>
+        <small>22×22 Territory (+1 Outer Ring) · 4×4 Centre</small>
+      </button>
+      <button type="button" class="tab-btn bf-tab" data-tab="bf">
+        <span class="tab-name">BF Hive Plan (Custom)</span>
+        <small>Custom Territory (+1 Outer Ring) · Free Layout</small>
+      </button>
+      <button type="button" class="tab-btn coords-tab" data-tab="coords">
+        <span class="tab-name">Names &amp; Coords</span>
+        <small id="coordsTabSubtitle">Copy &amp; Paste List · 0 placed</small>
+      </button>
+    </div>
+
+    <div class="workspace">
+      <aside class="sidebar">
+        <div>
+          <div class="section-title">1. Placement &amp; Move Tool</div>
+          <div class="tool-list" id="toolList">
+            <button type="button" class="tool-btn wide-btn" data-tool="pan">
+              <span>Pan / Move Around Grid</span>
+              <small>Scroll zoomed map safely</small>
+            </button>
+            <button type="button" class="tool-btn active" data-tool="keep2">Keep (2×2)<small>Tap to place</small></button>
+            <button type="button" class="tool-btn" data-tool="keep3">Keep (3×3)<small>Tap to place</small></button>
+            <button type="button" class="tool-btn" data-tool="warehouse">Warehouse<small>Alliance Bldg</small></button>
+            <button type="button" class="tool-btn" data-tool="mine">Alliance Mine<small>Alliance Bldg</small></button>
+            <button type="button" class="tool-btn" data-tool="terrain">Blocked (1×1)<small>Node / Terrain</small></button>
+            <button type="button" class="tool-btn" data-tool="select">Select / Drag<small>Edit &amp; Rearrange</small></button>
+            <button type="button" class="tool-btn wide-btn swap-tool" data-tool="swap">
+              <span>Swap Two Keeps</span>
+              <small>Tap 2 keeps to swap</small>
+            </button>
           </div>
         </div>
-        <div id="stepTwo" class="text-container hidden">
-          <h1>Action required to load your app</h1>
-          <p>
-            It looks like your browser is blocking a required security cookie, which is common on
-            older versions of iOS and Safari.
-          </p>
-          <div class="button-container">
-            <button id="interactButton" onclick="redirectToReturnUrl(false)">Close and continue</button>
+
+        <div id="keepOptions">
+          <div class="section-title">2. Member Keep Details</div>
+          <div class="field">
+            <label for="memberNameInput">Player / Keep Name</label>
+            <input type="text" id="memberNameInput" placeholder="Enter member name..." />
+          </div>
+          <div class="field">
+            <label for="memberRankSelect">Rank / Color</label>
+            <select id="memberRankSelect">
+              <option value="Member">Member (Blue)</option>
+              <option value="R5">R5 Leader (Crimson)</option>
+              <option value="R4">R4 Officer (Amber)</option>
+              <option value="Farm">Farm / Alt (Green)</option>
+            </select>
           </div>
         </div>
-        <div id="stepThree" class="text-container hidden">
-          <h1>Almost there!</h1>
-          <p>
-            Grant permission for the required security cookie below.
-          </p>
-          <div class="button-container">
-            <button id="grantPermissionButton" onclick="grantStorageAccess()">Grant permission</button>
+
+        <div id="allianceBldgOptions" style="display:none;">
+          <div class="section-title">2. Alliance Building Size</div>
+          <div class="field">
+            <label for="bldgSizeSelect">Footprint Size</label>
+            <select id="bldgSizeSelect">
+              <option value="2">2×2</option>
+              <option value="3">3×3</option>
+              <option value="4">4×4</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="swapOptions" style="display:none;">
+          <div class="section-title">2. Swap Two Keeps</div>
+          <div id="swapStatusBox" style="font-size:0.79rem; color:var(--muted); line-height:1.45;">
+            Tap the <strong>first keep</strong> on the map, then tap the <strong>second keep</strong> to swap their places.
+          </div>
+          <button type="button" id="swapNamesConfirmBtn" class="swap-btn" style="display:none; width:100%; margin-top:8px;">Swap Names &amp; Ranks Only</button>
+          <button type="button" id="cancelSwapSelectionBtn" style="display:none; width:100%; margin-top:8px;">Clear 1st Keep Selection</button>
+        </div>
+
+        <div id="bfCastleOptions" style="display:none;">
+          <div class="section-title">BF Centre Castle (Optional)</div>
+          <div style="display:flex; gap:8px;">
+            <button type="button" id="addBfCastle2Btn" style="flex:1;">+ 2×2 Castle</button>
+            <button type="button" id="addBfCastle4Btn" style="flex:1;">+ 4×4 Castle</button>
+          </div>
+        </div>
+
+        <div class="inspector-box">
+          <div class="section-title">Selected Item <span id="selectedCoords" class="notranslate" style="float:right; color:var(--muted);"></span></div>
+          <div id="selectedServerCoords" class="notranslate" style="display:none; font-family:'JetBrains Mono',monospace; font-size:0.76rem; color:var(--gold-bright); margin-bottom:8px; padding:5px 8px; border-radius:6px; background:rgba(212,175,55,0.1); border:1px solid rgba(212,175,55,0.22);"></div>
+          <div id="inspectorEmpty" style="font-size:0.79rem; color:var(--muted); line-height:1.45;">
+            Tap any keep or building to rename, resize, swap, or delete it. Place keeps onto the <strong style="color:#fca5a5;">OUT</strong> ring to sit half-in / half-out of hive territory.
+          </div>
+          <div id="inspectorForm" style="display:none;">
+            <div class="field">
+              <label for="editNameInput">Name / Label</label>
+              <input type="text" id="editNameInput" />
+            </div>
+            <div class="field" id="editSizeWrap">
+              <label for="editSizeSelect">Size</label>
+              <select id="editSizeSelect"></select>
+            </div>
+            <div class="field" id="editRankWrap">
+              <label for="editRankSelect">Rank / Color</label>
+              <select id="editRankSelect">
+                <option value="Member">Member (Blue)</option>
+                <option value="R5">R5 Leader (Crimson)</option>
+                <option value="R4">R4 Officer (Amber)</option>
+                <option value="Farm">Farm / Alt (Green)</option>
+              </select>
+            </div>
+            <div style="display:flex; gap:6px; margin-top:8px; flex-wrap:wrap;">
+              <button type="button" class="gold-btn" id="saveEditBtn" style="flex:1;">Update</button>
+              <button type="button" class="swap-btn" id="swapSelectedBtn" style="display:none;">Swap</button>
+              <button type="button" class="danger-btn" id="deleteItemBtn">Delete</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="status-msg" id="statusMsg" role="status" aria-live="polite"></div>
+      </aside>
+
+      <section class="board-panel">
+        <div class="fullview-bar" id="fullViewBar">
+          <span class="fullview-title notranslate" id="fullViewTitle">[VHM] Hive Plan</span>
+          <div class="fullview-actions">
+            <button type="button" id="fullViewPngBtn">Save PNG</button>
+            <button type="button" class="gold-btn" id="exitFullViewBtn">Exit Full View</button>
+          </div>
+        </div>
+
+        <div class="board-toolbar">
+          <div class="toolbar-group">
+            <span class="dim-label" id="customDimControls" style="display:none;">
+              BF Territory:
+              <input type="number" id="gridCols" min="8" max="50" value="20" /> ×
+              <input type="number" id="gridRows" min="8" max="50" value="20" />
+              <button type="button" id="applyDimBtn">Apply</button>
+            </span>
+            <span class="dim-label" id="fixedDimLabel" style="color:var(--gold-bright); font-weight:600;"></span>
+
+            <div class="zoom-controls">
+              <button type="button" id="zoomOutBtn" title="Zoom out" aria-label="Zoom out">−</button>
+              <input type="range" id="zoomSlider" min="14" max="48" value="28" aria-label="Grid zoom" />
+              <button type="button" id="zoomInBtn" title="Zoom in" aria-label="Zoom in">+</button>
+              <button type="button" id="fitBtn" title="Fit whole hive to screen">Fit</button>
+            </div>
+
+            <button type="button" id="undoBtn" disabled title="Undo (Ctrl+Z)">Undo</button>
+            <button type="button" id="redoBtn" disabled title="Redo (Ctrl+Y)">Redo</button>
+            <button type="button" class="gold-btn" id="fullViewBtn" title="Clean full-screen view for screenshots">Full View</button>
+            <button type="button" id="downloadPngBtn" title="Download full map grid as PNG with rank legend">Save PNG</button>
+          </div>
+
+          <div class="toolbar-group">
+            <select id="copyFromSelect" aria-label="Copy layout from another tab">
+              <option value="">Copy layout from...</option>
+              <option value="lvl13">Standard Hive (Lv 1–3)</option>
+              <option value="lvl4">Chalons / Glory (Lv 4)</option>
+              <option value="lvl5">Upgraded (Lv 5)</option>
+              <option value="bf">BF Hive Plan</option>
+            </select>
+            <button type="button" id="copyFromBtn">Copy</button>
+            <button type="button" class="danger-btn" id="clearTabBtn">Reset Tab</button>
+          </div>
+        </div>
+
+        <div class="territory-legend">
+          <span class="legend-item"><span class="legend-swatch-border"></span> Hive Territory Border</span>
+          <span class="legend-item"><span class="legend-swatch-outer"></span> +1 Outer Overhang Ring (Half-In / Half-Out Zone)</span>
+        </div>
+
+        <div class="board-scroll" id="boardScroll">
+          <div class="grid-frame notranslate">
+            <div class="axis-corner"></div>
+            <div class="axis-x" id="axisX"></div>
+            <div class="axis-y" id="axisY"></div>
+            <div class="grid-canvas" id="gridCanvas">
+              <div class="hive-territory-zone" id="hiveTerritoryZone"></div>
+              <div class="hive-territory-border" id="hiveTerritoryBorder"></div>
+              <div class="ghost" id="ghost"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="stats-bar">
+          <div class="stats-group" id="statsGroup"></div>
+          <div id="coordsReadout" class="notranslate" style="font-family:'JetBrains Mono',monospace; color:var(--gold-bright);">Cursor: (–, –)</div>
+        </div>
+
+        <div class="roster-wrap notranslate">
+          <div class="roster-header">
+            <span style="font-size:0.74rem; color:var(--muted);">Member Roster</span>
+            <input type="text" id="rosterSearchInput" class="roster-search" placeholder="Filter keeps..." aria-label="Filter keeps in roster" />
+          </div>
+          <div class="roster-strip" id="rosterStrip"></div>
+        </div>
+
+        <details class="coords-panel notranslate" id="coordsPanel">
+          <summary class="coords-summary">
+            <span class="coords-summary-title">Alliance Coordinates &amp; Posting List</span>
+            <span class="coords-summary-meta" id="coordsSummaryMeta">Set Hive X/Y</span>
+          </summary>
+          <div class="coords-body">
+            <div class="coords-inputs-row">
+              <div class="coords-field">
+                <label for="hiveServerInput">Server (opt.)</label>
+                <input type="text" id="hiveServerInput" placeholder="e.g. S1234" />
+              </div>
+              <div class="coords-field">
+                <label for="hiveCenterXInput">Hive Centre X</label>
+                <input type="number" id="hiveCenterXInput" min="0" max="2000" placeholder="760" />
+              </div>
+              <div class="coords-field">
+                <label for="hiveCenterYInput">Hive Centre Y</label>
+                <input type="number" id="hiveCenterYInput" min="0" max="2000" placeholder="729" />
+              </div>
+              <button type="button" class="gold-btn" id="copyAllCoordsBtn">Copy All Locations</button>
+              <button type="button" id="copySelectedCoordBtn" disabled>Copy Selected</button>
+              <button type="button" id="openCoordsTabBtn" style="border-color:rgba(52,211,153,0.5); color:#a7f3d0; background:rgba(16,185,129,0.14);">Open Full List Tab</button>
+            </div>
+            <div id="coordsAnchorHint" style="font-size:0.72rem; color:var(--muted); line-height:1.45;">
+              Using <strong style="color:var(--gold-bright);">Evony Default</strong>: X goes left → right, Y goes top → bottom (paste <span class="coords-mono">X:760 Y:729</span> into either box).
+            </div>
+
+            <details class="coords-adv-details" id="coordsAdvDetails">
+              <summary class="coords-adv-summary">
+                <span>Advanced Orientation &amp; Calibration (only if coords don't match in-game)</span>
+                <span class="coords-adv-badge" id="coordsAdvBadge"></span>
+              </summary>
+              <div class="coords-adv-body">
+                <div class="coords-inputs-row">
+                  <div class="coords-field">
+                    <label for="hiveRotSelect">Map Rotation</label>
+                    <select id="hiveRotSelect">
+                      <option value="0">Normal (0° — X→, Y↓)</option>
+                      <option value="90">Rotated 90° CW</option>
+                      <option value="180">Flipped 180°</option>
+                      <option value="270">Rotated 90° CCW</option>
+                    </select>
+                  </div>
+                  <div class="coords-field">
+                    <label for="hiveYDirSelect">Y Direction</label>
+                    <select id="hiveYDirSelect">
+                      <option value="down">Y+ Down (Evony Default)</option>
+                      <option value="up">Y+ Up (Reversed)</option>
+                    </select>
+                  </div>
+                  <div class="coords-field">
+                    <label for="hiveAnchorSelect">Tile Anchor</label>
+                    <select id="hiveAnchorSelect">
+                      <option value="center">Evony Exact (Default)</option>
+                      <option value="top-left">Top-Left Corner</option>
+                      <option value="top-right">Top-Right Corner</option>
+                      <option value="bottom-right">Bottom-Right Corner</option>
+                      <option value="bottom-left">Bottom-Left Corner</option>
+                    </select>
+                  </div>
+                  <button type="button" id="resetOrientationBtn">Reset to Evony Default</button>
+                </div>
+                <div id="coordsCompassHint" style="font-size:0.68rem; font-family:'JetBrains Mono',monospace; color:var(--muted);"></div>
+                <div class="coords-picker-row" style="align-items:flex-end;">
+                  <div class="coords-field" style="flex:1; min-width:150px;">
+                    <label for="calKeepSelect">Match using one placed keep</label>
+                    <select id="calKeepSelect">
+                      <option value="">Pick a placed keep...</option>
+                    </select>
+                  </div>
+                  <div class="coords-field">
+                    <label for="calXInput">In-Game X</label>
+                    <input type="number" id="calXInput" min="0" max="2000" placeholder="759" />
+                  </div>
+                  <div class="coords-field">
+                    <label for="calYInput">In-Game Y</label>
+                    <input type="number" id="calYInput" min="0" max="2000" placeholder="732" />
+                  </div>
+                  <button type="button" id="calibrateBtn">Auto-Match</button>
+                  <button type="button" id="setCentreFromKeepBtn" title="Calculate Hive Centre X/Y from this keep's real in-game coordinates">Set Centre from Keep</button>
+                </div>
+              </div>
+            </details>
+
+            <div class="coords-picker-row">
+              <select id="coordsDropdown" aria-label="Select a keep to jump to and copy coordinates">
+                <option value="">Jump to keep coordinates...</option>
+              </select>
+              <button type="button" id="clearHiveCoordsBtn">Clear X/Y</button>
+            </div>
+
+            <div class="coords-table-wrap">
+              <table class="coords-table" aria-label="Keep server coordinates list">
+                <thead>
+                  <tr>
+                    <th>Player / Building</th>
+                    <th>Type</th>
+                    <th>Coordinates</th>
+                    <th>Offset</th>
+                    <th style="text-align:right;">Copy</th>
+                  </tr>
+                </thead>
+                <tbody id="coordsTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </details>
+      </section>
+    </div>
+
+    <section class="coords-dir-panel notranslate" id="coordsDirPanel" aria-label="Names and coordinates directory">
+      <div class="cd-header">
+        <div>
+          <h2>Names &amp; Coordinates Directory</h2>
+          <p>Ready-to-paste alliance keep list with exact coordinates, ranks, and offsets.</p>
+        </div>
+        <div class="cd-chip-row" id="cdSourceBar"></div>
+      </div>
+
+      <div class="cd-setup-box" id="cdSetupBox">
+        <div class="cd-controls-row">
+          <div style="font-size:0.78rem;">
+            <strong id="cdSetupLabel">Active Hive Centre:</strong>
+            <span id="cdSetupSummary" class="coords-mono" style="margin-left:6px;"></span>
+          </div>
+          <button type="button" id="cdToggleSetupBtn">Edit Centre X/Y</button>
+        </div>
+        <div id="cdSetupFields" style="display:none; flex-direction:column; gap:10px; padding-top:8px; border-top:1px solid rgba(212,175,55,0.14);">
+          <div class="coords-inputs-row">
+            <div class="coords-field">
+              <label for="cdServerInput">Server (opt.)</label>
+              <input type="text" id="cdServerInput" placeholder="e.g. S1234" />
+            </div>
+            <div class="coords-field">
+              <label for="cdCenterXInput">Centre X</label>
+              <input type="number" id="cdCenterXInput" min="0" max="2000" placeholder="760" />
+            </div>
+            <div class="coords-field">
+              <label for="cdCenterYInput">Centre Y</label>
+              <input type="number" id="cdCenterYInput" min="0" max="2000" placeholder="729" />
+            </div>
+            <div style="font-size:0.72rem; color:var(--muted); padding-bottom:6px;">
+              Default: <strong style="color:var(--gold-bright);">X→ right, Y↓ down</strong>
+            </div>
+          </div>
+          <div id="cdCornersHint" class="coords-mono" style="font-size:0.7rem;"></div>
+          <details class="coords-adv-details">
+            <summary class="coords-adv-summary">
+              <span>Advanced Orientation (only if rotated or reversed in-game)</span>
+              <span class="coords-adv-badge" id="cdAdvBadge"></span>
+            </summary>
+            <div class="coords-adv-body">
+              <div class="coords-inputs-row">
+                <div class="coords-field">
+                  <label for="cdRotSelect">Map Rotation</label>
+                  <select id="cdRotSelect">
+                    <option value="0">Normal (0° — X→, Y↓)</option>
+                    <option value="90">Rotated 90° CW</option>
+                    <option value="180">Flipped 180°</option>
+                    <option value="270">Rotated 90° CCW</option>
+                  </select>
+                </div>
+                <div class="coords-field">
+                  <label for="cdYDirSelect">Y Direction</label>
+                  <select id="cdYDirSelect">
+                    <option value="down">Y+ Down (Evony Default)</option>
+                    <option value="up">Y+ Up (Reversed)</option>
+                  </select>
+                </div>
+                <div class="coords-field">
+                  <label for="cdAnchorSelect">Tile Anchor</label>
+                  <select id="cdAnchorSelect">
+                    <option value="center">Evony Exact (Default)</option>
+                    <option value="top-left">Top-Left Corner</option>
+                    <option value="top-right">Top-Right Corner</option>
+                    <option value="bottom-right">Bottom-Right Corner</option>
+                    <option value="bottom-left">Bottom-Left Corner</option>
+                  </select>
+                </div>
+                <button type="button" id="cdResetOrientBtn">Reset to Default</button>
+              </div>
+              <div id="cdCompassHint" style="font-size:0.68rem; font-family:'JetBrains Mono',monospace; color:var(--muted);"></div>
+            </div>
+          </details>
+        </div>
+      </div>
+
+      <div class="cd-controls-row">
+        <div class="cd-chip-row" id="cdFormatBar">
+          <span class="cd-chip-label">Format:</span>
+          <button type="button" class="cd-pill active" data-format="posting">Posting</button>
+          <button type="button" class="cd-pill" data-format="chat">Chat</button>
+          <button type="button" class="cd-pill" data-format="plain">Plain</button>
+          <button type="button" class="cd-pill" data-format="compact">Compact</button>
+          <button type="button" class="cd-pill" data-format="tsv">Sheets (TSV)</button>
+          <button type="button" class="cd-pill" data-format="csv">CSV</button>
+        </div>
+        <div class="cd-chip-row">
+          <input type="text" id="cdSearchInput" placeholder="Search name or coords..." aria-label="Search names or coordinates" style="width:190px;" />
+          <select id="cdSortSelect" aria-label="Sort coordinates list">
+            <option value="rank">Sort: Rank (R5 → Farm)</option>
+            <option value="name">Sort: Name (A–Z)</option>
+            <option value="x">Sort: X Coordinate</option>
+            <option value="y">Sort: Y Coordinate</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="cd-controls-row">
+        <div class="cd-chip-row" id="cdRoleBar">
+          <span class="cd-chip-label">Show:</span>
+          <button type="button" class="cd-pill active" data-role="all">All</button>
+          <button type="button" class="cd-pill" data-role="R5">R5</button>
+          <button type="button" class="cd-pill" data-role="R4">R4</button>
+          <button type="button" class="cd-pill" data-role="Member">Member</button>
+          <button type="button" class="cd-pill" data-role="Farm">Farm</button>
+          <button type="button" class="cd-pill" data-role="buildings">Warehouse / Mine</button>
+        </div>
+        <div class="cd-checks">
+          <label><input type="checkbox" id="cdChkHeader" checked /> Header</label>
+          <label><input type="checkbox" id="cdChkRoleSize" checked /> Rank &amp; Size</label>
+          <label><input type="checkbox" id="cdChkOffset" /> Offset</label>
+          <label><input type="checkbox" id="cdChkServer" checked /> Server</label>
+          <label><input type="checkbox" id="cdChkOut" checked /> ½ OUT Tag</label>
+          <label><input type="checkbox" id="cdChkCastle" /> Castle</label>
+        </div>
+      </div>
+
+      <div class="cd-grid">
+        <div class="cd-card">
+          <div class="cd-card-title">
+            <span>Copy &amp; Paste Box</span>
+            <span id="cdEntryCount" style="font-family:'JetBrains Mono',monospace; font-size:0.7rem; color:var(--muted);">0 entries</span>
+          </div>
+          <textarea id="cdOutputArea" class="cd-textarea" readonly aria-label="Formatted names and coordinates ready to copy and paste"></textarea>
+          <div class="cd-actions">
+            <button type="button" class="gold-btn" id="cdCopyAllBtn" style="flex:1;">Copy All</button>
+            <button type="button" id="cdSelectAllBtn">Select All</button>
+            <button type="button" id="cdDownloadBtn">.TXT</button>
+          </div>
+          <div id="cdStatusMsg" class="status-msg" role="status" aria-live="polite"></div>
+        </div>
+
+        <div class="cd-card">
+          <div class="cd-card-title">
+            <span>All Placed Names &amp; Coordinates</span>
+            <span style="font-family:'DM Sans',sans-serif; font-size:0.7rem; font-weight:500; text-transform:none; letter-spacing:0; color:var(--muted);">Click a name to locate on map</span>
+          </div>
+          <div class="coords-table-wrap cd-table-wrap">
+            <table class="coords-table" aria-label="All names and coordinates">
+              <thead id="cdTableHead"></thead>
+              <tbody id="cdTableBody"></tbody>
+            </table>
           </div>
         </div>
       </div>
-    </div>
-    <script>
-      const AUTH_FLOW_TEST_COOKIE_NAME = '__SECURE-aistudio_auth_flow_may_set_cookies';
-      const COOKIE_VALUE = 'true';
+    </section>
 
-      function getCookie(name) {
-        const cookies = document.cookie.split(';');
-        for (let i = 0; i < cookies.length; i++) {
-          let cookie = cookies[i].trim();
-          if (cookie.startsWith(name + '=')) {
-            return cookie.substring(name.length + 1);
+  </div>
+
+  <script>
+    (() => {
+      // Auto-detect when loaded inside the Hub iframe to hide duplicate crest/language controls
+      try {
+        if (window.self !== window.top) {
+          document.body.classList.add('embedded-in-hub');
+        }
+      } catch (e) {
+        document.body.classList.add('embedded-in-hub');
+      }
+
+      const crestImg = document.getElementById('brandCrest');
+      if (crestImg) {
+        crestImg.addEventListener('error', () => {
+          crestImg.style.display = 'none';
+          document.documentElement.style.setProperty('--vhm-logo', 'none');
+        });
+      }
+
+      const STORAGE_KEY = 'vhm_hive_planner_v2';
+      const OUTER_PAD = 1;
+      const MAX_HISTORY = 25;
+
+      const TAB_PRESETS = {
+        lvl13: { cols: 18, rows: 18, lockedGrid: true, label: 'Standard Hive (Lv 1–3)', castle: { x: 8, y: 8, size: 2, name: 'Centre Castle' } },
+        lvl4:  { cols: 20, rows: 20, lockedGrid: true, label: 'Chalons / Glory (Lv 4)', castle: { x: 8, y: 8, size: 4, name: 'Chalons / Glory' } },
+        lvl5:  { cols: 22, rows: 22, lockedGrid: true, label: 'Upgraded Chalons / Glory (Lv 5)', castle: { x: 9, y: 9, size: 4, name: 'Sacred Radiance / Oracle' } },
+        bf:    { cols: 20, rows: 20, lockedGrid: false, label: 'BF Hive Plan (Custom)', castle: null }
+      };
+
+      const TAB_IDS = Object.keys(TAB_PRESETS);
+
+      function createDefaultTab(tabId) {
+        const p = TAB_PRESETS[tabId];
+        const items = [];
+        if (p.castle) {
+          items.push({
+            id: 'castle_' + tabId,
+            type: 'castle',
+            x: p.castle.x,
+            y: p.castle.y,
+            size: p.castle.size,
+            name: p.castle.name,
+            locked: true
+          });
+        }
+        return {
+          cols: p.cols,
+          rows: p.rows,
+          hiveCoords: { server: '', x: null, y: null, yDir: 'down', anchor: 'center', rot: 0, coordsVersion: 3 },
+          items
+        };
+      }
+
+      function createInitialState() {
+        return {
+          activeTab: 'lvl13',
+          cellSize: null,
+          tabs: {
+            lvl13: createDefaultTab('lvl13'),
+            lvl4: createDefaultTab('lvl4'),
+            lvl5: createDefaultTab('lvl5'),
+            bf: createDefaultTab('bf')
+          }
+        };
+      }
+
+      // Strictly validate & normalize imported JSON or share links
+      function normalizeState(raw) {
+        if (!raw || typeof raw !== 'object' || !raw.tabs || typeof raw.tabs !== 'object') {
+          return null;
+        }
+        const safe = createInitialState();
+        const validTypes = new Set(['castle', 'keep', 'warehouse', 'mine', 'terrain']);
+        const validRanks = new Set(['R5', 'R4', 'Member', 'Farm']);
+
+        for (const id of TAB_IDS) {
+          const src = raw.tabs[id];
+          if (!src || typeof src !== 'object') continue;
+          const preset = TAB_PRESETS[id];
+          const cols = preset.lockedGrid
+            ? preset.cols
+            : Math.max(8, Math.min(50, parseInt(src.cols, 10) || preset.cols));
+          const rows = preset.lockedGrid
+            ? preset.rows
+            : Math.max(8, Math.min(50, parseInt(src.rows, 10) || preset.rows));
+
+          const validAnchors = new Set(['center', 'top-right', 'top-left', 'bottom-right', 'bottom-left']);
+          const validRots = new Set([0, 90, 180, 270]);
+          const rawHc = src.hiveCoords && typeof src.hiveCoords === 'object' ? src.hiveCoords : {};
+          const hx = rawHc.x === null || rawHc.x === undefined || rawHc.x === '' ? null : parseInt(rawHc.x, 10);
+          const hy = rawHc.y === null || rawHc.y === undefined || rawHc.y === '' ? null : parseInt(rawHc.y, 10);
+          const isV3 = rawHc.coordsVersion === 3;
+          const rotVal = parseInt(rawHc.rot, 10);
+          // Migrate pre-v3 saved settings (which defaulted to yDir:'up') to Evony's verified Y+ Down grid orientation
+          const hiveCoords = {
+            server: typeof rawHc.server === 'string' ? rawHc.server.slice(0, 24) : '',
+            x: (hx !== null && Number.isFinite(hx)) ? Math.max(0, Math.min(2000, hx)) : null,
+            y: (hy !== null && Number.isFinite(hy)) ? Math.max(0, Math.min(2000, hy)) : null,
+            yDir: isV3 && rawHc.yDir === 'up' ? 'up' : 'down',
+            anchor: isV3 && validAnchors.has(rawHc.anchor) ? rawHc.anchor : 'center',
+            rot: isV3 && validRots.has(rotVal) ? rotVal : 0,
+            coordsVersion: 3
+          };
+
+          const items = [];
+          if (Array.isArray(src.items)) {
+            for (const it of src.items) {
+              if (!it || !validTypes.has(it.type)) continue;
+              const size = Math.max(1, Math.min(6, parseInt(it.size, 10) || 2));
+              const x = parseInt(it.x, 10);
+              const y = parseInt(it.y, 10);
+              if (Number.isNaN(x) || Number.isNaN(y)) continue;
+              if (x < -OUTER_PAD || y < -OUTER_PAD || x + size > cols + OUTER_PAD || y + size > rows + OUTER_PAD) continue;
+              items.push({
+                id: typeof it.id === 'string' && it.id ? it.id.slice(0, 64) : uid(),
+                type: it.type,
+                x,
+                y,
+                size,
+                name: typeof it.name === 'string' ? it.name.slice(0, 64) : it.type,
+                rank: it.type === 'keep' ? (validRanks.has(it.rank) ? it.rank : 'Member') : undefined,
+                locked: Boolean(it.locked)
+              });
+            }
+          }
+          safe.tabs[id] = { cols, rows, hiveCoords, items: items.length ? items : createDefaultTab(id).items };
+        }
+        safe.activeTab = TAB_IDS.includes(raw.activeTab) ? raw.activeTab : 'lvl13';
+        if (typeof raw.cellSize === 'number' && Number.isFinite(raw.cellSize)) {
+          safe.cellSize = Math.max(14, Math.min(48, Math.round(raw.cellSize)));
+        }
+        return safe;
+      }
+
+      // Modern UTF-8 Base64 helpers (replaces deprecated escape/unescape)
+      function encodePlan(obj) {
+        const bytes = new TextEncoder().encode(JSON.stringify(obj));
+        let binary = '';
+        for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
+        return btoa(binary);
+      }
+
+      function decodePlan(b64) {
+        const binary = atob(b64);
+        const bytes = new Uint8Array(binary.length);
+        for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+        return JSON.parse(new TextDecoder().decode(bytes));
+      }
+
+      function uid() { return 'b_' + Math.random().toString(36).slice(2, 9); }
+
+      function loadState() {
+        if (location.hash.startsWith('#plan=')) {
+          try {
+            const parsed = normalizeState(decodePlan(location.hash.slice(6)));
+            if (parsed) return parsed;
+          } catch (e) {}
+        }
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = normalizeState(JSON.parse(raw));
+            if (parsed) return parsed;
+          }
+        } catch (e) {}
+        return createInitialState();
+      }
+
+      let state = loadState();
+      let activeTool = 'keep2';
+      let selectedId = null;
+      let swapFirstId = null;
+      let lastPlacedId = null;
+      let dragState = null;
+      let panState = null;
+      let tapStart = null;
+      let isFullView = false;
+      let savedCellBeforeFullView = null;
+      let usedNativeFullscreen = false;
+      let rosterFilter = '';
+      let pendingNameSwap = null;
+      let resetConfirmTimer = null;
+
+      // Undo / Redo snapshot history
+      const undoStack = [];
+      const redoStack = [];
+
+      function pushHistory() {
+        undoStack.push(JSON.stringify(state.tabs));
+        if (undoStack.length > MAX_HISTORY) undoStack.shift();
+        redoStack.length = 0;
+        syncHistoryButtons();
+      }
+
+      function syncHistoryButtons() {
+        undoBtn.disabled = undoStack.length === 0;
+        redoBtn.disabled = redoStack.length === 0;
+      }
+
+      function performUndo() {
+        if (!undoStack.length) return;
+        redoStack.push(JSON.stringify(state.tabs));
+        state.tabs = JSON.parse(undoStack.pop());
+        selectedId = null;
+        swapFirstId = null;
+        syncHistoryButtons();
+        setStatus('Undid last change.');
+        render();
+      }
+
+      function performRedo() {
+        if (!redoStack.length) return;
+        undoStack.push(JSON.stringify(state.tabs));
+        state.tabs = JSON.parse(redoStack.pop());
+        selectedId = null;
+        swapFirstId = null;
+        syncHistoryButtons();
+        setStatus('Redid change.');
+        render();
+      }
+
+      const tabsBar = document.getElementById('tabsBar');
+      const customDimControls = document.getElementById('customDimControls');
+      const fixedDimLabel = document.getElementById('fixedDimLabel');
+      const gridColsInput = document.getElementById('gridCols');
+      const gridRowsInput = document.getElementById('gridRows');
+      const zoomSlider = document.getElementById('zoomSlider');
+      const undoBtn = document.getElementById('undoBtn');
+      const redoBtn = document.getElementById('redoBtn');
+      const toolList = document.getElementById('toolList');
+      const keepOptions = document.getElementById('keepOptions');
+      const allianceBldgOptions = document.getElementById('allianceBldgOptions');
+      const swapOptions = document.getElementById('swapOptions');
+      const swapStatusBox = document.getElementById('swapStatusBox');
+      const swapNamesConfirmBtn = document.getElementById('swapNamesConfirmBtn');
+      const cancelSwapSelectionBtn = document.getElementById('cancelSwapSelectionBtn');
+      const bfCastleOptions = document.getElementById('bfCastleOptions');
+      const memberNameInput = document.getElementById('memberNameInput');
+      const memberRankSelect = document.getElementById('memberRankSelect');
+      const bldgSizeSelect = document.getElementById('bldgSizeSelect');
+
+      const inspectorEmpty = document.getElementById('inspectorEmpty');
+      const inspectorForm = document.getElementById('inspectorForm');
+      const selectedCoords = document.getElementById('selectedCoords');
+      const selectedServerCoords = document.getElementById('selectedServerCoords');
+      const editNameInput = document.getElementById('editNameInput');
+      const editSizeWrap = document.getElementById('editSizeWrap');
+      const editSizeSelect = document.getElementById('editSizeSelect');
+      const editRankWrap = document.getElementById('editRankWrap');
+      const editRankSelect = document.getElementById('editRankSelect');
+      const saveEditBtn = document.getElementById('saveEditBtn');
+      const swapSelectedBtn = document.getElementById('swapSelectedBtn');
+      const deleteItemBtn = document.getElementById('deleteItemBtn');
+
+      const shareBar = document.getElementById('shareBar');
+      const shareUrlInput = document.getElementById('shareUrlInput');
+      const clearTabBtn = document.getElementById('clearTabBtn');
+      const boardScroll = document.getElementById('boardScroll');
+      const coordsReadout = document.getElementById('coordsReadout');
+      const axisX = document.getElementById('axisX');
+      const axisY = document.getElementById('axisY');
+      const gridCanvas = document.getElementById('gridCanvas');
+      const hiveTerritoryZone = document.getElementById('hiveTerritoryZone');
+      const hiveTerritoryBorder = document.getElementById('hiveTerritoryBorder');
+      const ghost = document.getElementById('ghost');
+      const statsGroup = document.getElementById('statsGroup');
+      const rosterStrip = document.getElementById('rosterStrip');
+      const rosterSearchInput = document.getElementById('rosterSearchInput');
+      const statusMsg = document.getElementById('statusMsg');
+      const fullViewTitle = document.getElementById('fullViewTitle');
+
+      const coordsSummaryMeta = document.getElementById('coordsSummaryMeta');
+      const hiveServerInput = document.getElementById('hiveServerInput');
+      const hiveCenterXInput = document.getElementById('hiveCenterXInput');
+      const hiveCenterYInput = document.getElementById('hiveCenterYInput');
+      const hiveYDirSelect = document.getElementById('hiveYDirSelect');
+      const hiveAnchorSelect = document.getElementById('hiveAnchorSelect');
+      const hiveRotSelect = document.getElementById('hiveRotSelect');
+      const coordsAnchorHint = document.getElementById('coordsAnchorHint');
+      const calKeepSelect = document.getElementById('calKeepSelect');
+      const calXInput = document.getElementById('calXInput');
+      const calYInput = document.getElementById('calYInput');
+      const calibrateBtn = document.getElementById('calibrateBtn');
+      const copyAllCoordsBtn = document.getElementById('copyAllCoordsBtn');
+      const copySelectedCoordBtn = document.getElementById('copySelectedCoordBtn');
+      const coordsDropdown = document.getElementById('coordsDropdown');
+      const clearHiveCoordsBtn = document.getElementById('clearHiveCoordsBtn');
+      const coordsTableBody = document.getElementById('coordsTableBody');
+
+      function setStatus(msg) {
+        statusMsg.textContent = msg;
+        clearTimeout(setStatus._t);
+        setStatus._t = setTimeout(() => { statusMsg.textContent = ''; }, 3400);
+      }
+
+      function saveState() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      }
+
+      function currentTab() { return state.tabs[state.activeTab]; }
+
+      function setActiveTool(tool) {
+        activeTool = tool;
+        if (tool !== 'swap') swapFirstId = null;
+        toolList.querySelectorAll('.tool-btn').forEach(b => b.classList.toggle('active', b.dataset.tool === tool));
+        keepOptions.style.display = (tool === 'keep2' || tool === 'keep3') ? 'block' : 'none';
+        allianceBldgOptions.style.display = (tool === 'warehouse' || tool === 'mine') ? 'block' : 'none';
+        swapOptions.style.display = (tool === 'swap') ? 'block' : 'none';
+        boardScroll.classList.toggle('pan-mode', !isFullView && tool === 'pan');
+        boardScroll.classList.toggle('swap-mode', !isFullView && tool === 'swap');
+        ghost.style.display = 'none';
+        updateSwapPanel();
+      }
+
+      // Safe DOM construction (fixes XSS vulnerability from innerHTML interpolation)
+      function updateSwapPanel() {
+        if (activeTool !== 'swap') {
+          pendingNameSwap = null;
+          swapNamesConfirmBtn.style.display = 'none';
+          return;
+        }
+        if (pendingNameSwap) {
+          swapStatusBox.replaceChildren();
+          swapStatusBox.appendChild(document.createTextNode('Different sizes cannot swap footprints directly. Click below to swap player names & ranks only.'));
+          swapNamesConfirmBtn.style.display = 'block';
+          cancelSwapSelectionBtn.style.display = 'block';
+          return;
+        }
+        swapNamesConfirmBtn.style.display = 'none';
+        const firstKeep = swapFirstId ? currentTab().items.find(i => i.id === swapFirstId && i.type === 'keep') : null;
+        swapStatusBox.replaceChildren();
+        if (!firstKeep) {
+          swapFirstId = null;
+          swapStatusBox.appendChild(document.createTextNode('Tap the '));
+          const s1 = document.createElement('strong'); s1.textContent = 'first keep';
+          swapStatusBox.appendChild(s1);
+          swapStatusBox.appendChild(document.createTextNode(' on the map, then tap the '));
+          const s2 = document.createElement('strong'); s2.textContent = 'second keep';
+          swapStatusBox.appendChild(s2);
+          swapStatusBox.appendChild(document.createTextNode(' to swap their places.'));
+          cancelSwapSelectionBtn.style.display = 'none';
+        } else {
+          swapStatusBox.appendChild(document.createTextNode('First keep: '));
+          const sName = document.createElement('strong');
+          sName.style.color = '#38bdf8';
+          sName.textContent = firstKeep.name;
+          swapStatusBox.appendChild(sName);
+          swapStatusBox.appendChild(document.createTextNode(' (' + firstKeep.size + '×' + firstKeep.size + '). Now tap the '));
+          const s2 = document.createElement('strong'); s2.textContent = 'second keep';
+          swapStatusBox.appendChild(s2);
+          swapStatusBox.appendChild(document.createTextNode(' to swap with.'));
+          cancelSwapSelectionBtn.style.display = 'block';
+        }
+      }
+
+      function getItemOverhang(item, tab) {
+        const left = Math.max(0, 0 - item.x);
+        const top = Math.max(0, 0 - item.y);
+        const right = Math.max(0, (item.x + item.size) - tab.cols);
+        const bottom = Math.max(0, (item.y + item.size) - tab.rows);
+        const isOutside = left > 0 || top > 0 || right > 0 || bottom > 0;
+        const insideW = Math.max(0, Math.min(tab.cols, item.x + item.size) - Math.max(0, item.x));
+        const insideH = Math.max(0, Math.min(tab.rows, item.y + item.size) - Math.max(0, item.y));
+        const insideTiles = insideW * insideH;
+        const totalTiles = item.size * item.size;
+        return { left, top, right, bottom, isOutside, insideTiles, outsideTiles: totalTiles - insideTiles };
+      }
+
+      function formatAxisCoord(val, max) {
+        return (val < 0 || val >= max) ? 'OUT' : String(val + 1);
+      }
+
+      function computeFitCellSize() {
+        const tab = currentTab();
+        const availW = Math.max(240, boardScroll.clientWidth - 36);
+        return Math.max(14, Math.min(36, Math.floor(availW / (tab.cols + OUTER_PAD * 2))));
+      }
+
+      function computeFullViewCellSize() {
+        const tab = currentTab();
+        const barH = document.getElementById('fullViewBar').offsetHeight || 48;
+        const availW = Math.max(200, window.innerWidth - 56);
+        const availH = Math.max(200, window.innerHeight - barH - 58);
+        return Math.max(10, Math.min(64, Math.floor(Math.min(
+          availW / (tab.cols + OUTER_PAD * 2),
+          availH / (tab.rows + OUTER_PAD * 2)
+        ))));
+      }
+
+      function setCellSize(newSize, keepCenter = true) {
+        const clamped = Math.max(14, Math.min(48, newSize));
+        const oldSize = state.cellSize || clamped;
+        if (keepCenter && oldSize !== clamped && boardScroll.clientWidth > 0) {
+          const cx = (boardScroll.scrollLeft + boardScroll.clientWidth / 2) / oldSize;
+          const cy = (boardScroll.scrollTop + boardScroll.clientHeight / 2) / oldSize;
+          state.cellSize = clamped;
+          render();
+          boardScroll.scrollLeft = Math.max(0, cx * clamped - boardScroll.clientWidth / 2);
+          boardScroll.scrollTop = Math.max(0, cy * clamped - boardScroll.clientHeight / 2);
+        } else {
+          state.cellSize = clamped;
+          render();
+        }
+      }
+
+      function enterFullView() {
+        if (isFullView) return;
+        isFullView = true;
+        savedCellBeforeFullView = state.cellSize;
+        selectedId = null;
+        swapFirstId = null;
+        ghost.style.display = 'none';
+        document.body.classList.add('fullview-active');
+        const tab = currentTab();
+        fullViewTitle.textContent = '[VHM] ' + TAB_PRESETS[state.activeTab].label + ' • ' + tab.cols + '×' + tab.rows + ' (+1 Outer Ring)';
+        if (document.documentElement.requestFullscreen) {
+          document.documentElement.requestFullscreen()
+            .then(() => { usedNativeFullscreen = true; if (isFullView) render(); })
+            .catch(() => { usedNativeFullscreen = false; });
+        }
+        render();
+      }
+
+      function exitFullView() {
+        if (!isFullView) return;
+        isFullView = false;
+        document.body.classList.remove('fullview-active');
+        if (savedCellBeforeFullView !== null) {
+          state.cellSize = savedCellBeforeFullView;
+          savedCellBeforeFullView = null;
+        }
+        if (usedNativeFullscreen && document.fullscreenElement && document.exitFullscreen) {
+          document.exitFullscreen().catch(() => {});
+        }
+        usedNativeFullscreen = false;
+        render();
+      }
+
+      function canPlace(x, y, size, ignoreIds = null) {
+        const tab = currentTab();
+        if (x < -OUTER_PAD || y < -OUTER_PAD || x + size > tab.cols + OUTER_PAD || y + size > tab.rows + OUTER_PAD) {
+          return false;
+        }
+        const ignoreList = Array.isArray(ignoreIds) ? ignoreIds : (ignoreIds ? [ignoreIds] : []);
+        for (const item of tab.items) {
+          if (ignoreList.includes(item.id)) continue;
+          const overlap = !(x + size <= item.x || item.x + item.size <= x || y + size <= item.y || item.y + item.size <= y);
+          if (overlap) return false;
+        }
+        return true;
+      }
+
+      function swapKeeps(idA, idB) {
+        const tab = currentTab();
+        const a = tab.items.find(i => i.id === idA);
+        const b = tab.items.find(i => i.id === idB);
+        if (!a || !b || a.type !== 'keep' || b.type !== 'keep' || a.id === b.id) return false;
+
+        if (a.size === b.size) {
+          pushHistory();
+          const ax = a.x, ay = a.y;
+          a.x = b.x; a.y = b.y; b.x = ax; b.y = ay;
+          setStatus('Swapped "' + a.name + '" and "' + b.name + '".');
+          return true;
+        }
+
+        const ignore = [a.id, b.id];
+        if (canPlace(b.x, b.y, a.size, ignore) && canPlace(a.x, a.y, b.size, ignore)) {
+          pushHistory();
+          const ax = a.x, ay = a.y;
+          a.x = b.x; a.y = b.y; b.x = ax; b.y = ay;
+          setStatus('Swapped "' + a.name + '" (' + a.size + '×' + a.size + ') and "' + b.name + '" (' + b.size + '×' + b.size + ').');
+          return true;
+        }
+
+        pendingNameSwap = { idA: a.id, idB: b.id };
+        setStatus('Different sizes did not fit — click "Swap Names & Ranks Only" in sidebar.');
+        updateSwapPanel();
+        return false;
+      }
+
+      // Compute exact Evony server coordinates in integer world space.
+      // Verified against real 20×20 territory corners:
+      //   North (TL): 751,720 · East (TR): 770,720 · South (BR): 770,739 · West (BL): 751,739
+      //   => X increases Left→Right (751→770), Y increases Top→Bottom (720→739, i.e. yDir = 'down').
+      // Evony reports minX + floor((size - 1) / 2), minY + floor((size - 1) / 2) in world coords:
+      //   1×1 -> (+0,+0)  2×2 -> (+0,+0) top-left/N tile  3×3 -> (+1,+1) middle tile  4×4 -> (+1,+1) inner top-left/N tile
+      const ANCHOR_LABELS = {
+        'center': 'Evony exact tile (min X/Y inner tile for 2×2 / 4×4, middle for 3×3)',
+        'top-right': 'top-right corner tile',
+        'top-left': 'top-left corner tile',
+        'bottom-right': 'bottom-right corner tile',
+        'bottom-left': 'bottom-left corner tile'
+      };
+
+      function getTabHiveCoords(tab) {
+        if (!tab.hiveCoords || typeof tab.hiveCoords !== 'object') {
+          tab.hiveCoords = { server: '', x: null, y: null, yDir: 'down', anchor: 'center', rot: 0, coordsVersion: 3 };
+        }
+        if (tab.hiveCoords.coordsVersion !== 3) {
+          tab.hiveCoords.anchor = 'center';
+          tab.hiveCoords.yDir = 'down';
+          tab.hiveCoords.rot = 0;
+          tab.hiveCoords.coordsVersion = 3;
+        }
+        if (!ANCHOR_LABELS[tab.hiveCoords.anchor]) tab.hiveCoords.anchor = 'center';
+        if (![0, 90, 180, 270].includes(tab.hiveCoords.rot)) tab.hiveCoords.rot = 0;
+        return tab.hiveCoords;
+      }
+
+      function fromWorldToScreen(wx, wy, yDir, rot) {
+        const rx = wx;
+        const ry = yDir === 'down' ? wy : -wy;
+        if (rot === 90) return { sx: ry, sy: -rx };
+        if (rot === 180) return { sx: -rx, sy: -ry };
+        if (rot === 270) return { sx: -ry, sy: rx };
+        return { sx: rx, sy: ry };
+      }
+
+      function rotateDelta(dx, dy, rot) {
+        if (rot === 90) return { rx: -dy, ry: dx };
+        if (rot === 180) return { rx: -dx, ry: -dy };
+        if (rot === 270) return { rx: dy, ry: -dx };
+        return { rx: dx, ry: dy };
+      }
+
+      function toWorldTile(sx, sy, yDir, rot) {
+        const { rx, ry } = rotateDelta(sx, sy, rot);
+        return {
+          wx: rx,
+          wy: yDir === 'down' ? ry : -ry
+        };
+      }
+
+      function getWorldAnchorTile(x, y, size, anchor, yDir, rot) {
+        if (anchor === 'top-left') return toWorldTile(x, y, yDir, rot);
+        if (anchor === 'top-right') return toWorldTile(x + size - 1, y, yDir, rot);
+        if (anchor === 'bottom-right') return toWorldTile(x + size - 1, y + size - 1, yDir, rot);
+        if (anchor === 'bottom-left') return toWorldTile(x, y + size - 1, yDir, rot);
+        // 'center': Evony exact rule — min world X/Y + floor((size - 1) / 2)
+        const p1 = toWorldTile(x, y, yDir, rot);
+        const p2 = toWorldTile(x + size - 1, y + size - 1, yDir, rot);
+        const minWX = Math.min(p1.wx, p2.wx);
+        const minWY = Math.min(p1.wy, p2.wy);
+        const off = Math.floor((size - 1) / 2);
+        return { wx: minWX + off, wy: minWY + off };
+      }
+
+      function computeRequiredCenter(item, tab, anchor, yDir, rot, tx, ty) {
+        const origin = getHiveOrigin(tab, anchor, yDir, rot);
+        const pt = getWorldAnchorTile(item.x, item.y, item.size, anchor, yDir, rot);
+        return { cx: tx - (pt.wx - origin.wx), cy: ty - (pt.wy - origin.wy) };
+      }
+
+      function parseCoordPair(text) {
+        const nums = String(text || '').match(/-?\d+/g);
+        if (!nums || nums.length < 2) return null;
+        const x = parseInt(nums[0], 10);
+        const y = parseInt(nums[1], 10);
+        if (!Number.isFinite(x) || !Number.isFinite(y)) return null;
+        return { x: Math.max(0, Math.min(2000, x)), y: Math.max(0, Math.min(2000, y)) };
+      }
+
+      function getHiveOrigin(tab, anchor, yDir, rot) {
+        const castle = tab.items.find(i => i.type === 'castle');
+        if (castle) {
+          return getWorldAnchorTile(castle.x, castle.y, castle.size, anchor, yDir, rot);
+        }
+        return toWorldTile(Math.floor((tab.cols - 1) / 2), Math.floor((tab.rows - 1) / 2), yDir, rot);
+      }
+
+      function computeCoordsWith(item, tab, anchor, yDir, rot, cx, cy) {
+        const origin = getHiveOrigin(tab, anchor, yDir, rot);
+        const pt = getWorldAnchorTile(item.x, item.y, item.size, anchor, yDir, rot);
+        const dx = pt.wx - origin.wx;
+        const dy = pt.wy - origin.wy;
+        const serverX = cx + dx;
+        const serverY = cy + dy;
+        return { dx, dy, serverX, serverY };
+      }
+
+      function formatAxisCompass(yDir, rot) {
+        const dirOf = (sx, sy) => {
+          const w = toWorldTile(sx, sy, yDir, rot);
+          if (w.wx === 1) return 'X+';
+          if (w.wx === -1) return 'X−';
+          if (w.wy === 1) return 'Y+';
+          return 'Y−';
+        };
+        return 'Grid axes: ↑ ' + dirOf(0, -1) + '  |  → ' + dirOf(1, 0) + '  |  ↓ ' + dirOf(0, 1) + '  |  ← ' + dirOf(-1, 0);
+      }
+
+      function getItemServerCoords(item, tab) {
+        const hc = getTabHiveCoords(tab);
+        const yDir = hc.yDir === 'up' ? 'up' : 'down';
+        const rot = [0, 90, 180, 270].includes(hc.rot) ? hc.rot : 0;
+        const origin = getHiveOrigin(tab, hc.anchor, yDir, rot);
+        const pt = getWorldAnchorTile(item.x, item.y, item.size, hc.anchor, yDir, rot);
+        const dx = pt.wx - origin.wx;
+        const dy = pt.wy - origin.wy;
+        let offsetText;
+        if (yDir === 'down') {
+          const ox = dx === 0 ? '' : 'X' + (dx > 0 ? '+' + dx : '−' + Math.abs(dx));
+          const oy = dy === 0 ? '' : 'Y' + (dy > 0 ? '+' + dy : '−' + Math.abs(dy));
+          offsetText = (ox || oy) ? [ox, oy].filter(Boolean).join(', ') : 'Centre';
+        } else {
+          const ew = dx === 0 ? '' : (dx > 0 ? dx + 'E' : Math.abs(dx) + 'W');
+          const ns = dy === 0 ? '' : (dy > 0 ? dy + 'N' : Math.abs(dy) + 'S');
+          offsetText = (ew || ns) ? [ew, ns].filter(Boolean).join(', ') : 'Centre';
+        }
+
+        const hasCenter = hc.x !== null && hc.y !== null && Number.isFinite(hc.x) && Number.isFinite(hc.y);
+        if (!hasCenter) {
+          return { hasCenter: false, serverX: null, serverY: null, offsetText, formatted: offsetText };
+        }
+        const serverX = hc.x + dx;
+        const serverY = hc.y + dy;
+        const formatted = 'X:' + serverX + ' Y:' + serverY;
+        return { hasCenter: true, serverX, serverY, offsetText, formatted };
+      }
+
+      function copyTextSafe(text, okMsg) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text)
+            .then(() => setStatus(okMsg))
+            .catch(() => {
+              shareUrlInput.value = text;
+              shareBar.classList.add('visible');
+              shareUrlInput.select();
+              setStatus('Press Ctrl+C to copy.');
+            });
+        } else {
+          shareUrlInput.value = text;
+          shareBar.classList.add('visible');
+          shareUrlInput.select();
+          setStatus('Press Ctrl+C to copy.');
+        }
+      }
+
+      function formatSinglePostLine(item, tab) {
+        const hc = getTabHiveCoords(tab);
+        const sc = getItemServerCoords(item, tab);
+        const oh = getItemOverhang(item, tab);
+        const prefix = hc.server ? hc.server + ' ' : '';
+        const role = item.type === 'keep' ? (item.rank || 'Member') : (item.type === 'warehouse' ? 'Warehouse' : 'Mine');
+        const out = oh.isOutside ? (oh.insideTiles > 0 ? ' [½ OUT]' : ' [OUT]') : '';
+        if (sc.hasCenter) {
+          return (item.name || item.type) + ' (' + role + ', ' + item.size + '×' + item.size + out + ') — ' + prefix + sc.formatted + ' (' + sc.offsetText + ')';
+        }
+        return (item.name || item.type) + ' (' + role + ', ' + item.size + '×' + item.size + out + ') — ' + sc.offsetText + ' of centre';
+      }
+
+      function renderCoordinatesPanel(rosterItems, tab, cell) {
+        const hc = getTabHiveCoords(tab);
+        if (document.activeElement !== hiveServerInput) hiveServerInput.value = hc.server || '';
+        if (document.activeElement !== hiveCenterXInput) hiveCenterXInput.value = hc.x === null ? '' : String(hc.x);
+        if (document.activeElement !== hiveCenterYInput) hiveCenterYInput.value = hc.y === null ? '' : String(hc.y);
+        hiveYDirSelect.value = hc.yDir === 'up' ? 'up' : 'down';
+        hiveAnchorSelect.value = hc.anchor || 'center';
+        hiveRotSelect.value = String(hc.rot || 0);
+        const yDirHint = hc.yDir === 'up' ? 'up' : 'down';
+        const rotHint = [0, 90, 180, 270].includes(hc.rot) ? hc.rot : 0;
+        const advBadge = document.getElementById('coordsAdvBadge');
+        if (advBadge) {
+          advBadge.textContent = (yDirHint !== 'down' || hc.anchor !== 'center' || rotHint !== 0) ? 'Custom active' : '';
+        }
+        const compassHintEl = document.getElementById('coordsCompassHint');
+        if (compassHintEl) compassHintEl.textContent = formatAxisCompass(yDirHint, rotHint);
+        if (coordsAnchorHint) {
+          coordsAnchorHint.replaceChildren();
+          coordsAnchorHint.appendChild(document.createTextNode('Using '));
+          const strongEl = document.createElement('strong');
+          strongEl.style.color = 'var(--gold-bright)';
+          strongEl.textContent = 'Evony Default';
+          coordsAnchorHint.appendChild(strongEl);
+          coordsAnchorHint.appendChild(document.createTextNode(': X goes left → right, Y goes top → bottom (paste X:760 Y:729 into either box).'));
+          const castleItem = tab.items.find(i => i.type === 'castle');
+          if (castleItem && castleItem.size === 2) {
+            const tip = document.createElement('span');
+            tip.style.color = '#fcd34d';
+            tip.textContent = ' (Tip: for a 4×4 Main Hive castle, use Chalons / Glory Lv 4.)';
+            coordsAnchorHint.appendChild(tip);
+          }
+          if (hc.x !== null && hc.y !== null && Number.isFinite(hc.x) && Number.isFinite(hc.y)) {
+            const origH = getHiveOrigin(tab, hc.anchor, yDirHint, rotHint);
+            const fmtC = (sx, sy) => {
+              const w = toWorldTile(sx, sy, yDirHint, rotHint);
+              return (hc.x + (w.wx - origH.wx)) + ',' + (hc.y + (w.wy - origH.wy));
+            };
+            const cornersDiv = document.createElement('div');
+            cornersDiv.style.fontFamily = "'JetBrains Mono', monospace";
+            cornersDiv.style.fontSize = '0.68rem';
+            cornersDiv.style.color = 'var(--gold-bright)';
+            cornersDiv.style.marginTop = '4px';
+            cornersDiv.textContent = 'Map corners — Top-Left: ' + fmtC(0, 0) + ' · Top-Right: ' + fmtC(tab.cols - 1, 0) + ' · Bottom-Right: ' + fmtC(tab.cols - 1, tab.rows - 1) + ' · Bottom-Left: ' + fmtC(0, tab.rows - 1);
+            coordsAnchorHint.appendChild(cornersDiv);
           }
         }
-        return null;
-      }
 
-      function setAuthFlowTestCookie() {
-        // Set the cookie's TTL to 1 minute. This is a short lived cookie because it is only used
-        // when the user does not have an auth token or their auth token needs to be reset.
-        // Making this cookie too long-lived allows the user to get into a state where they can't
-        // mint a new auth token.
-        document.cookie = `${AUTH_FLOW_TEST_COOKIE_NAME}=${COOKIE_VALUE}; Path=/; Secure; SameSite=None; Domain=${window.location.hostname}; Partitioned; Max-Age=60;`;
-      }
-
-      /**
-       * Returns true if the test cookie is set, false otherwise.
-       */
-      function authFlowTestCookieIsSet() {
-        return getCookie(AUTH_FLOW_TEST_COOKIE_NAME) === COOKIE_VALUE;
-      }
-
-      /**
-       * Returns the return_url query param as a URL if it has the same scheme and origin as this
-       * page, or null otherwise. The auth script only sends users here with a return url on the
-       * applet's own origin, so any other url (another site, or a scheme such as javascript:,
-       * data: or blob:) is rejected.
-       */
-      function getSameOriginReturnUrl() {
-        const returnUrlStr = new URLSearchParams(window.location.search).get('return_url');
-        if (!returnUrlStr) {
-          return null;
+        const prevCalId = calKeepSelect.value;
+        calKeepSelect.replaceChildren();
+        const calDef = document.createElement('option');
+        calDef.value = '';
+        calDef.textContent = rosterItems.length ? 'Pick a placed keep...' : 'No keeps placed yet';
+        calKeepSelect.appendChild(calDef);
+        for (const rItem of rosterItems) {
+          const opt = document.createElement('option');
+          opt.value = rItem.id;
+          opt.textContent = (rItem.name || rItem.type) + ' (' + rItem.size + '×' + rItem.size + ')';
+          calKeepSelect.appendChild(opt);
         }
-        let returnUrl;
-        try {
-          returnUrl = new URL(returnUrlStr);
-        } catch (err) {
-          return null;
+        if (prevCalId && rosterItems.some(i => i.id === prevCalId)) {
+          calKeepSelect.value = prevCalId;
+        } else if (selectedId && rosterItems.some(i => i.id === selectedId)) {
+          calKeepSelect.value = selectedId;
         }
-        if (
-          returnUrl.protocol !== window.location.protocol ||
-          returnUrl.origin !== window.location.origin
-        ) {
-          return null;
-        }
-        return returnUrl;
-      }
 
-      /**
-       * Redirects to the return url. If autoClose is true, then the return url will be opened in a
-       * new window, and it will be closed automatically when the page loads.
-       * Options:
-       *   storageAccessGranted: if true, appends __storage_access_granted=1 to
-       *   the return url so the Lua auth script can set the test cookie
-       *   server-side (needed for Safari/iOS where document.cookie is blocked).
-       */
-      async function redirectToReturnUrl(autoClose, storageAccessGranted = false) {
-        const returnUrl = getSameOriginReturnUrl();
-        if (!returnUrl) {
-          console.error('Return URL blocked: it must be on the same origin as this page');
+        const hasCenter = hc.x !== null && hc.y !== null && Number.isFinite(hc.x) && Number.isFinite(hc.y);
+        coordsSummaryMeta.textContent = hasCenter
+          ? (hc.server ? hc.server + ' · ' : '') + 'Centre X:' + hc.x + ' Y:' + hc.y + ' · ' + rosterItems.length + ' listed'
+          : 'Set Hive X/Y · ' + rosterItems.length + ' listed';
+
+        const rankOrder = { R5: 0, R4: 1, Member: 2, Farm: 3 };
+        const sorted = [...rosterItems].sort((a, b) => {
+          const typeRank = (it) => it.type === 'keep' ? (rankOrder[it.rank] ?? 2) : (it.type === 'warehouse' ? 4 : 5);
+          const d = typeRank(a) - typeRank(b);
+          if (d !== 0) return d;
+          return String(a.name || '').localeCompare(String(b.name || ''));
+        });
+
+        // Update Jump-to-Keep dropdown
+        const prevSelected = selectedId || '';
+        coordsDropdown.replaceChildren();
+        const defOpt = document.createElement('option');
+        defOpt.value = '';
+        defOpt.textContent = sorted.length ? 'Jump to keep coordinates (' + sorted.length + ')...' : 'No keeps placed yet';
+        coordsDropdown.appendChild(defOpt);
+        for (const item of sorted) {
+          const sc = getItemServerCoords(item, tab);
+          const opt = document.createElement('option');
+          opt.value = item.id;
+          opt.textContent = (item.name || item.type) + ' — ' + sc.formatted;
+          coordsDropdown.appendChild(opt);
+        }
+        if (prevSelected && sorted.some(i => i.id === prevSelected)) {
+          coordsDropdown.value = prevSelected;
+        }
+        copySelectedCoordBtn.disabled = !(selectedId && tab.items.some(i => i.id === selectedId));
+
+        // Populate Table
+        coordsTableBody.replaceChildren();
+        if (!sorted.length) {
+          const tr = document.createElement('tr');
+          const td = document.createElement('td');
+          td.colSpan = 5;
+          td.className = 'coords-empty';
+          td.textContent = 'Place keeps or alliance buildings on the grid to list their coordinates here.';
+          tr.appendChild(td);
+          coordsTableBody.appendChild(tr);
           return;
         }
 
-        if (storageAccessGranted) {
-          returnUrl.searchParams.set('__storage_access_granted', '1');
+        for (const item of sorted) {
+          const sc = getItemServerCoords(item, tab);
+          const oh = getItemOverhang(item, tab);
+          const tr = document.createElement('tr');
+
+          const tdName = document.createElement('td');
+          const nameBtn = document.createElement('button');
+          nameBtn.type = 'button';
+          nameBtn.style.cssText = 'background:none;border:none;padding:0;color:var(--text);font-weight:600;text-align:left;';
+          nameBtn.textContent = item.name || item.type;
+          nameBtn.addEventListener('click', () => {
+            selectedId = item.id;
+            render();
+            boardScroll.scrollTo({
+              left: Math.max(0, (item.x + OUTER_PAD) * cell - boardScroll.clientWidth / 2 + (item.size * cell) / 2),
+              top: Math.max(0, (item.y + OUTER_PAD) * cell - boardScroll.clientHeight / 2 + (item.size * cell) / 2),
+              behavior: 'smooth'
+            });
+          });
+          tdName.appendChild(nameBtn);
+
+          const tdType = document.createElement('td');
+          tdType.style.color = 'var(--muted)';
+          const typeLabel = item.type === 'keep' ? (item.rank || 'Member') : (item.type === 'warehouse' ? 'Warehouse' : 'Mine');
+          tdType.textContent = typeLabel + ' · ' + item.size + '×' + item.size + (oh.isOutside ? ' · ½ OUT' : '');
+
+          const tdCoord = document.createElement('td');
+          tdCoord.className = 'coords-mono';
+          tdCoord.textContent = sc.hasCenter ? sc.formatted : 'Enter X/Y above';
+
+          const tdOff = document.createElement('td');
+          tdOff.style.color = 'var(--muted)';
+          tdOff.textContent = sc.offsetText;
+
+          const tdAct = document.createElement('td');
+          tdAct.style.textAlign = 'right';
+          const cpBtn = document.createElement('button');
+          cpBtn.type = 'button';
+          cpBtn.style.cssText = 'padding:4px 8px;font-size:0.72rem;';
+          cpBtn.textContent = 'Copy';
+          cpBtn.addEventListener('click', () => {
+            copyTextSafe(formatSinglePostLine(item, tab), 'Copied ' + (item.name || item.type) + ' coordinates!');
+          });
+          tdAct.appendChild(cpBtn);
+
+          tr.append(tdName, tdType, tdCoord, tdOff, tdAct);
+          coordsTableBody.appendChild(tr);
+        }
+      }
+
+      function getToolFootprint() {
+        if (activeTool === 'keep2') return 2;
+        if (activeTool === 'keep3') return 3;
+        if (activeTool === 'warehouse' || activeTool === 'mine') return parseInt(bldgSizeSelect.value, 10);
+        if (activeTool === 'terrain') return 1;
+        return 0;
+      }
+
+      function makeStatNode(label, value) {
+        const span = document.createElement('span');
+        const strong = document.createElement('strong');
+        strong.textContent = label + ' ';
+        span.appendChild(strong);
+        span.appendChild(document.createTextNode(value));
+        return span;
+      }
+
+      function renderRoster(rosterItems, tab, cell) {
+        rosterStrip.replaceChildren();
+        const query = rosterFilter.trim().toLowerCase();
+        const filtered = query
+          ? rosterItems.filter(r => String(r.name || '').toLowerCase().includes(query))
+          : rosterItems;
+
+        if (!rosterItems.length) {
+          const empty = document.createElement('span');
+          empty.style.fontSize = '0.74rem';
+          empty.style.color = 'var(--muted)';
+          empty.textContent = 'No keeps or alliance buildings placed on this tab yet.';
+          rosterStrip.appendChild(empty);
+          return;
         }
 
-        if (autoClose) {
-          returnUrl.searchParams.set('__auto_close', '1');
-          const url = new URL(window.location.href);
-          url.searchParams.set('return_url', returnUrl.toString());
-          // Land on the cookie check page first, so the user can interact with it before proceeding
-          // to the return url where cookies can be set.
-          window.open(url.toString(), '_blank');
-          const hasAccess = await document.hasStorageAccess();
-          document.querySelector('#stepOne').classList.add('hidden');
-          if (!hasAccess) {
-            document.querySelector('#stepThree').classList.remove('hidden');
-          } else {
-            window.location.reload();
-          }
+        if (!filtered.length) {
+          const none = document.createElement('span');
+          none.style.fontSize = '0.74rem';
+          none.style.color = 'var(--muted)';
+          none.textContent = 'No matching keeps for "' + rosterFilter.trim() + '".';
+          rosterStrip.appendChild(none);
+          return;
+        }
+
+        for (const r of filtered) {
+          const oh = getItemOverhang(r, tab);
+          const chip = document.createElement('button');
+          chip.type = 'button';
+          chip.className = 'roster-chip' + (r.id === selectedId ? ' active' : '') + (oh.isOutside ? ' overhang-chip' : '');
+          chip.textContent = r.name + ' (' + r.size + '×' + r.size + ')' + (oh.isOutside ? ' · ½ Out' : '');
+          chip.addEventListener('click', () => {
+            selectedId = r.id;
+            render();
+            boardScroll.scrollTo({
+              left: Math.max(0, (r.x + OUTER_PAD) * cell - boardScroll.clientWidth / 2 + (r.size * cell) / 2),
+              top: Math.max(0, (r.y + OUTER_PAD) * cell - boardScroll.clientHeight / 2 + (r.size * cell) / 2),
+              behavior: 'smooth'
+            });
+          });
+          rosterStrip.appendChild(chip);
+        }
+      }
+
+      function render() {
+        const tabId = state.activeTab;
+        const tab = currentTab();
+        const preset = TAB_PRESETS[tabId];
+        if (!state.cellSize) state.cellSize = computeFitCellSize();
+        const cell = isFullView ? computeFullViewCellSize() : state.cellSize;
+
+        const totalCols = tab.cols + OUTER_PAD * 2;
+        const totalRows = tab.rows + OUTER_PAD * 2;
+
+        document.documentElement.style.setProperty('--cell', cell + 'px');
+        zoomSlider.value = Math.min(48, Math.max(14, cell));
+        boardScroll.classList.toggle('pan-mode', !isFullView && activeTool === 'pan');
+        boardScroll.classList.toggle('swap-mode', !isFullView && activeTool === 'swap');
+
+        tabsBar.querySelectorAll('.tab-btn').forEach(btn => {
+          btn.classList.toggle('active', coordsViewActive ? btn.dataset.tab === 'coords' : btn.dataset.tab === tabId);
+        });
+        const coordsTabSub = document.getElementById('coordsTabSubtitle');
+        if (coordsTabSub) {
+          const totalPlacedAll = TAB_IDS.reduce((acc, tid) => acc + state.tabs[tid].items.filter(i => i.type === 'keep' || i.type === 'warehouse' || i.type === 'mine').length, 0);
+          coordsTabSub.textContent = 'Copy & Paste List · ' + totalPlacedAll + ' placed';
+        }
+
+        if (preset.lockedGrid) {
+          customDimControls.style.display = 'none';
+          fixedDimLabel.style.display = 'inline';
+          fixedDimLabel.textContent = tab.cols + '×' + tab.rows + ' Territory (+1 Ring) · Centre ' + preset.castle.size + '×' + preset.castle.size;
+          bfCastleOptions.style.display = 'none';
         } else {
-          window.location.href = returnUrl.toString();
+          customDimControls.style.display = 'flex';
+          fixedDimLabel.style.display = 'none';
+          gridColsInput.value = tab.cols;
+          gridRowsInput.value = tab.rows;
+          bfCastleOptions.style.display = 'block';
         }
-      }
 
-      /**
-       * Grants the browser permission to set cookies. If successful, then it redirects to the
-       * return url.
-       */
-      async function grantStorageAccess() {
-        try {
-          await document.requestStorageAccess();
-          // Recent Safari/iOS versions block document.cookie entirely in
-          // cross-site iframes, even after requestStorageAccess(). Only
-          // server-side Set-Cookie headers work. Signal to the Lua auth script
-          // via query param so it can set the test cookie server-side.
-          redirectToReturnUrl(false, /* storageAccessGranted= */ true);
-        } catch (err) {
-          console.log('error after button click: ', err);
-        }
-      }
+        gridCanvas.style.width = (totalCols * cell) + 'px';
+        gridCanvas.style.height = (totalRows * cell) + 'px';
 
-      /**
-       * Verifies that the browser can set cookies. If it can, then it redirects to the return url.
-       * If it can't, then it shows the error UI.
-       */
-      function verifyCanSetCookies() {
-        setAuthFlowTestCookie();
-        if (authFlowTestCookieIsSet()) {
-          // Check if we are on the auto-close flow, and if so show the interact button.
-          const returnUrl = getSameOriginReturnUrl();
-          const autoClose = returnUrl !== null && returnUrl.searchParams.has('__auto_close');
-          if (autoClose) {
-            document.querySelector('#stepOne').classList.add('hidden');
-            document.querySelector('#stepTwo').classList.remove('hidden');
+        hiveTerritoryZone.style.left = (OUTER_PAD * cell) + 'px';
+        hiveTerritoryZone.style.top = (OUTER_PAD * cell) + 'px';
+        hiveTerritoryZone.style.width = (tab.cols * cell) + 'px';
+        hiveTerritoryZone.style.height = (tab.rows * cell) + 'px';
+
+        hiveTerritoryBorder.style.left = (OUTER_PAD * cell) + 'px';
+        hiveTerritoryBorder.style.top = (OUTER_PAD * cell) + 'px';
+        hiveTerritoryBorder.style.width = (tab.cols * cell) + 'px';
+        hiveTerritoryBorder.style.height = (tab.rows * cell) + 'px';
+
+        const hcRender = getTabHiveCoords(tab);
+        const yDirRender = hcRender.yDir === 'up' ? 'up' : 'down';
+        const rotRender = [0, 90, 180, 270].includes(hcRender.rot) ? hcRender.rot : 0;
+        const hasHiveCenter = hcRender.x !== null && hcRender.y !== null && Number.isFinite(hcRender.x) && Number.isFinite(hcRender.y);
+        const originWorld = getHiveOrigin(tab, hcRender.anchor, yDirRender, rotRender);
+        const originScreen = fromWorldToScreen(originWorld.wx, originWorld.wy, yDirRender, rotRender);
+        const axisXIsWorldX = rotRender === 0 || rotRender === 180;
+
+        axisX.replaceChildren();
+        for (let x = -OUTER_PAD; x < tab.cols + OUTER_PAD; x++) {
+          const d = document.createElement('div');
+          const isOuter = x < 0 || x >= tab.cols;
+          d.className = 'axis-cell' + (isOuter ? ' axis-outer' : '');
+          if (isOuter) {
+            d.textContent = 'OUT';
+          } else if (hasHiveCenter) {
+            const w = toWorldTile(x, originScreen.sy, yDirRender, rotRender);
+            const val = axisXIsWorldX ? (hcRender.x + (w.wx - originWorld.wx)) : (hcRender.y + (w.wy - originWorld.wy));
+            d.textContent = String(val);
+            d.title = (axisXIsWorldX ? 'X: ' : 'Y: ') + val;
           } else {
-            redirectToReturnUrl(false);
+            d.textContent = String(x + 1);
+          }
+          axisX.appendChild(d);
+        }
+        axisY.replaceChildren();
+        for (let y = -OUTER_PAD; y < tab.rows + OUTER_PAD; y++) {
+          const d = document.createElement('div');
+          const isOuter = y < 0 || y >= tab.rows;
+          d.className = 'axis-cell' + (isOuter ? ' axis-outer' : '');
+          if (isOuter) {
+            d.textContent = 'OUT';
+          } else if (hasHiveCenter) {
+            const w = toWorldTile(originScreen.sx, y, yDirRender, rotRender);
+            const val = axisXIsWorldX ? (hcRender.y + (w.wy - originWorld.wy)) : (hcRender.x + (w.wx - originWorld.wx));
+            d.textContent = String(val);
+            d.title = (axisXIsWorldX ? 'Y: ' : 'X: ') + val;
+          } else {
+            d.textContent = String(y + 1);
+          }
+          axisY.appendChild(d);
+        }
+
+        gridCanvas.querySelectorAll('.building').forEach(el => el.remove());
+
+        let keeps2 = 0, keeps3 = 0, warehouses = 0, mines = 0, usedTerritoryTiles = 0, overhangCount = 0;
+        const rosterItems = [];
+
+        for (const item of tab.items) {
+          const oh = getItemOverhang(item, tab);
+          usedTerritoryTiles += oh.insideTiles;
+          if (oh.isOutside && item.type !== 'terrain') overhangCount++;
+
+          if (item.type === 'keep') { item.size === 2 ? keeps2++ : keeps3++; rosterItems.push(item); }
+          if (item.type === 'warehouse') { warehouses++; rosterItems.push(item); }
+          if (item.type === 'mine') { mines++; rosterItems.push(item); }
+
+          const el = document.createElement('div');
+          el.className = 'building type-' + item.type;
+          if (item.type === 'keep') el.classList.add('rank-' + (item.rank || 'Member'));
+          if (item.locked) el.classList.add('locked');
+          if (oh.isOutside) el.classList.add('has-overhang');
+          if (item.id === lastPlacedId) el.classList.add('just-placed');
+          if (!isFullView && item.id === selectedId) el.classList.add('selected');
+          if (!isFullView && item.id === swapFirstId) el.classList.add('swap-source');
+
+          el.style.left = ((item.x + OUTER_PAD) * cell) + 'px';
+          el.style.top = ((item.y + OUTER_PAD) * cell) + 'px';
+          el.style.width = (item.size * cell) + 'px';
+          el.style.height = (item.size * cell) + 'px';
+          el.dataset.id = item.id;
+          const scTitle = hasHiveCenter ? getItemServerCoords(item, tab) : null;
+          el.title = (item.name || item.type) + ' (' + item.size + '×' + item.size + ')' +
+            (scTitle ? ' — ' + scTitle.formatted : ' at (' + formatAxisCoord(item.x, tab.cols) + ', ' + formatAxisCoord(item.y, tab.rows) + ')') +
+            (oh.isOutside ? ' — Half outside hive territory' : '');
+
+          if (oh.isOutside) {
+            if (oh.top > 0) {
+              const s = document.createElement('div'); s.className = 'overhang-strip';
+              s.style.left = '0'; s.style.top = '0'; s.style.width = '100%'; s.style.height = (oh.top * cell) + 'px';
+              el.appendChild(s);
+            }
+            if (oh.bottom > 0) {
+              const s = document.createElement('div'); s.className = 'overhang-strip';
+              s.style.left = '0'; s.style.bottom = '0'; s.style.width = '100%'; s.style.height = (oh.bottom * cell) + 'px';
+              el.appendChild(s);
+            }
+            if (oh.left > 0) {
+              const s = document.createElement('div'); s.className = 'overhang-strip';
+              s.style.left = '0'; s.style.top = (oh.top * cell) + 'px';
+              s.style.width = (oh.left * cell) + 'px'; s.style.height = ((item.size - oh.top - oh.bottom) * cell) + 'px';
+              el.appendChild(s);
+            }
+            if (oh.right > 0) {
+              const s = document.createElement('div'); s.className = 'overhang-strip';
+              s.style.right = '0'; s.style.top = (oh.top * cell) + 'px';
+              s.style.width = (oh.right * cell) + 'px'; s.style.height = ((item.size - oh.top - oh.bottom) * cell) + 'px';
+              el.appendChild(s);
+            }
+          }
+
+          if (item.type !== 'terrain') {
+            const boxPx = item.size * cell;
+            if (boxPx < 54) {
+              el.style.padding = '1px';
+              el.style.gap = '0px';
+            }
+            if (hasHiveCenter) {
+              const anchorW = getWorldAnchorTile(item.x, item.y, item.size, hcRender.anchor, yDirRender, rotRender);
+              const anchorS = fromWorldToScreen(anchorW.wx, anchorW.wy, yDirRender, rotRender);
+              const marker = document.createElement('div');
+              marker.className = 'anchor-tile-mark';
+              marker.style.left = ((anchorS.sx - item.x) * cell + 2) + 'px';
+              marker.style.top = ((anchorS.sy - item.y) * cell + 2) + 'px';
+              marker.style.width = Math.max(4, cell - 4) + 'px';
+              marker.style.height = Math.max(4, cell - 4) + 'px';
+              el.appendChild(marker);
+            }
+            const showCoord = hasHiveCenter;
+            const stackCoord = boxPx < 56;
+            const showFullMeta = boxPx >= (showCoord ? 72 : 52);
+            const showOutOnly = !showFullMeta && oh.isOutside && boxPx >= 36;
+            const nameLen = String(item.name || item.type).length;
+            const lenScale = nameLen > 12 ? 0.78 : (nameLen > 8 ? 0.88 : 1);
+            const namePx = Math.max(6.5, Math.min(14, Math.round(boxPx * (stackCoord ? 0.165 : 0.175) * lenScale)));
+            const metaPx = Math.max(6.5, Math.min(10, Math.round(boxPx * 0.12)));
+            const coordPx = stackCoord
+              ? Math.max(6.5, Math.min(9.5, Math.round(boxPx * 0.21)))
+              : Math.max(7, Math.min(10, Math.round(boxPx * 0.135)));
+
+            const nameEl = document.createElement('div');
+            nameEl.className = 'b-name';
+            nameEl.textContent = item.name || item.type;
+            nameEl.style.fontSize = namePx + 'px';
+            if (showCoord && boxPx < 64) {
+              nameEl.style.webkitLineClamp = '1';
+            }
+            el.appendChild(nameEl);
+
+            if (showFullMeta || showOutOnly) {
+              const metaEl = document.createElement('div');
+              metaEl.className = 'b-meta';
+              metaEl.style.fontSize = metaPx + 'px';
+              if (showFullMeta) {
+                metaEl.textContent = item.size + '×' + item.size + (item.type === 'keep' ? ' · ' + item.rank : '');
+              }
+              if (oh.isOutside) {
+                const outTag = document.createElement('span');
+                outTag.className = 'out-tag';
+                outTag.textContent = (showFullMeta ? ' · ' : '') + (oh.insideTiles > 0 ? '½ OUT' : 'OUT');
+                metaEl.appendChild(outTag);
+              }
+              el.appendChild(metaEl);
+            }
+
+            if (showCoord) {
+              const sc = getItemServerCoords(item, tab);
+              const coordEl = document.createElement('div');
+              coordEl.className = 'b-coord notranslate' + (stackCoord ? ' b-coord-stacked' : '');
+              coordEl.style.fontSize = coordPx + 'px';
+              if (stackCoord) {
+                const xLine = document.createElement('span');
+                xLine.textContent = String(sc.serverX);
+                const yLine = document.createElement('span');
+                yLine.textContent = String(sc.serverY);
+                coordEl.appendChild(xLine);
+                coordEl.appendChild(yLine);
+              } else {
+                coordEl.textContent = sc.serverX + ',' + sc.serverY;
+              }
+              el.appendChild(coordEl);
+            }
+          }
+
+          el.addEventListener('pointerdown', (e) => onBuildingPointerDown(e, item));
+          gridCanvas.appendChild(el);
+        }
+
+        lastPlacedId = null;
+
+        const totalTerritoryTiles = tab.cols * tab.rows;
+        statsGroup.replaceChildren(
+          makeStatNode('Keeps:', (keeps2 + keeps3) + ' (' + keeps2 + '×2×2, ' + keeps3 + '×3×3)'),
+          makeStatNode('Warehouse:', String(warehouses)),
+          makeStatNode('Mine:', String(mines)),
+          makeStatNode('Overhang:', String(overhangCount)),
+          makeStatNode('Territory Free:', (totalTerritoryTiles - usedTerritoryTiles) + ' / ' + totalTerritoryTiles)
+        );
+
+        renderRoster(rosterItems, tab, cell);
+        renderCoordinatesPanel(rosterItems, tab, cell);
+        updateSwapPanel();
+        renderInspector();
+        if (!isFullView) saveState();
+      }
+
+      function renderInspector() {
+        const tab = currentTab();
+        const item = tab.items.find(i => i.id === selectedId);
+        if (!item) {
+          inspectorEmpty.style.display = 'block';
+          inspectorForm.style.display = 'none';
+          selectedCoords.textContent = '';
+          selectedServerCoords.style.display = 'none';
+          return;
+        }
+        const oh = getItemOverhang(item, tab);
+        const sc = getItemServerCoords(item, tab);
+        const hc = getTabHiveCoords(tab);
+        inspectorEmpty.style.display = 'none';
+        inspectorForm.style.display = 'block';
+        selectedCoords.textContent = '(' + formatAxisCoord(item.x, tab.cols) + ', ' + formatAxisCoord(item.y, tab.rows) + ')' +
+          (oh.isOutside ? ' · ½ OUT' : '');
+
+        if (item.type !== 'terrain') {
+          selectedServerCoords.style.display = 'block';
+          selectedServerCoords.textContent = sc.hasCenter
+            ? (hc.server ? hc.server + ' ' : '') + sc.formatted + ' (' + sc.offsetText + ')'
+            : 'Offset: ' + sc.offsetText + ' (set Hive X/Y below)';
+        } else {
+          selectedServerCoords.style.display = 'none';
+        }
+
+        editNameInput.value = item.name || '';
+        editNameInput.disabled = item.type === 'terrain';
+
+        const isKeep = item.type === 'keep';
+        const isAlliance = item.type === 'warehouse' || item.type === 'mine';
+        editSizeWrap.style.display = (isKeep || isAlliance) ? 'flex' : 'none';
+        editRankWrap.style.display = isKeep ? 'flex' : 'none';
+        swapSelectedBtn.style.display = isKeep ? 'inline-block' : 'none';
+
+        if (isKeep || isAlliance) {
+          editSizeSelect.replaceChildren();
+          const sizes = isKeep ? [2, 3] : [2, 3, 4];
+          for (const sz of sizes) {
+            const opt = document.createElement('option');
+            opt.value = String(sz);
+            opt.textContent = sz + '×' + sz;
+            editSizeSelect.appendChild(opt);
+          }
+          editSizeSelect.value = String(item.size);
+        }
+        if (isKeep) editRankSelect.value = item.rank || 'Member';
+        deleteItemBtn.style.display = item.locked ? 'none' : 'inline-block';
+      }
+
+      function getGridCoords(clientX, clientY) {
+        const rect = gridCanvas.getBoundingClientRect();
+        const cell = isFullView ? computeFullViewCellSize() : state.cellSize;
+        return {
+          x: Math.floor((clientX - rect.left) / cell) - OUTER_PAD,
+          y: Math.floor((clientY - rect.top) / cell) - OUTER_PAD
+        };
+      }
+
+      function showGhost(x, y, size, valid) {
+        const cell = state.cellSize;
+        ghost.style.display = 'block';
+        ghost.style.left = ((x + OUTER_PAD) * cell) + 'px';
+        ghost.style.top = ((y + OUTER_PAD) * cell) + 'px';
+        ghost.style.width = (size * cell) + 'px';
+        ghost.style.height = (size * cell) + 'px';
+        ghost.classList.toggle('invalid', !valid);
+      }
+
+      function startPan(e, targetItemId = null) {
+        panState = {
+          pointerId: e.pointerId,
+          startX: e.clientX,
+          startY: e.clientY,
+          scrollLeft: boardScroll.scrollLeft,
+          scrollTop: boardScroll.scrollTop,
+          moved: false,
+          targetItemId
+        };
+        boardScroll.classList.add('panning');
+      }
+
+      function onBuildingPointerDown(e, item) {
+        if (isFullView) return;
+        e.stopPropagation();
+
+        if (e.button === 1 || e.button === 2 || activeTool === 'pan') {
+          startPan(e, item.id);
+          return;
+        }
+
+        if (activeTool === 'swap') {
+          if (item.type !== 'keep') {
+            setStatus('Only keeps can be swapped. Tap a keep.');
             return;
           }
+          if (!swapFirstId) {
+            swapFirstId = item.id;
+            selectedId = item.id;
+            setStatus('Selected "' + item.name + '" — now tap the second keep.');
+            render();
+            return;
+          }
+          if (swapFirstId === item.id) {
+            swapFirstId = null;
+            setStatus('First keep cleared.');
+            render();
+            return;
+          }
+          const swapped = swapKeeps(swapFirstId, item.id);
+          swapFirstId = null;
+          if (swapped) selectedId = item.id;
+          render();
+          return;
         }
-        // The cookie could not be set, so initiate the recovery flow.
-        document.querySelector('.logo').classList.add('hidden');
-        document.querySelector('.spinner').classList.add('hidden');
-        document.querySelector('#error-ui').classList.remove('hidden');
+
+        selectedId = item.id;
+        renderInspector();
+        gridCanvas.querySelectorAll('.building').forEach(b => {
+          b.classList.toggle('selected', b.dataset.id === selectedId);
+        });
+        if (item.locked) return;
+
+        const pos = getGridCoords(e.clientX, e.clientY);
+        dragState = {
+          id: item.id,
+          size: item.size,
+          origX: item.x,
+          origY: item.y,
+          startX: e.clientX,
+          startY: e.clientY,
+          offsetX: Math.max(0, Math.min(item.size - 1, pos.x - item.x)),
+          offsetY: Math.max(0, Math.min(item.size - 1, pos.y - item.y)),
+          targetX: item.x,
+          targetY: item.y,
+          moved: false,
+          valid: true
+        };
+        gridCanvas.setPointerCapture(e.pointerId);
       }
 
-      // Start the cookie verification process.
-      verifyCanSetCookies();
-    </script>
-  </body>
+      boardScroll.addEventListener('contextmenu', (e) => {
+        if (e.target.closest('.grid-canvas')) e.preventDefault();
+      });
+
+      gridCanvas.addEventListener('pointerdown', (e) => {
+        if (isFullView) return;
+        if (e.button === 1 || e.button === 2 || activeTool === 'pan') {
+          startPan(e, null);
+          return;
+        }
+        if (e.target !== gridCanvas) return;
+        tapStart = { pointerId: e.pointerId, x: e.clientX, y: e.clientY };
+      });
+
+      window.addEventListener('pointermove', (e) => {
+        if (isFullView) return;
+        if (panState && e.pointerId === panState.pointerId) {
+          const dx = e.clientX - panState.startX;
+          const dy = e.clientY - panState.startY;
+          if (Math.hypot(dx, dy) > 4) panState.moved = true;
+          boardScroll.scrollLeft = panState.scrollLeft - dx;
+          boardScroll.scrollTop = panState.scrollTop - dy;
+          return;
+        }
+        if (tapStart && e.pointerId === tapStart.pointerId && Math.hypot(e.clientX - tapStart.x, e.clientY - tapStart.y) > 8) {
+          tapStart = null;
+        }
+      });
+
+      gridCanvas.addEventListener('pointermove', (e) => {
+        if (isFullView || panState) return;
+        const { x, y } = getGridCoords(e.clientX, e.clientY);
+        const tab = currentTab();
+        const inBounds = x >= -OUTER_PAD && y >= -OUTER_PAD && x < tab.cols + OUTER_PAD && y < tab.rows + OUTER_PAD;
+        const inOuterRing = inBounds && (x < 0 || y < 0 || x >= tab.cols || y >= tab.rows);
+
+        if (inBounds) {
+          const hcCur = getTabHiveCoords(tab);
+          if (hcCur.x !== null && hcCur.y !== null && Number.isFinite(hcCur.x) && Number.isFinite(hcCur.y)) {
+            const yDirC = hcCur.yDir === 'up' ? 'up' : 'down';
+            const rotC = [0, 90, 180, 270].includes(hcCur.rot) ? hcCur.rot : 0;
+            const origC = getHiveOrigin(tab, hcCur.anchor, yDirC, rotC);
+            const curW = toWorldTile(x, y, yDirC, rotC);
+            coordsReadout.textContent = 'Cursor: X:' + (hcCur.x + (curW.wx - origC.wx)) + ' Y:' + (hcCur.y + (curW.wy - origC.wy)) + (inOuterRing ? ' · Outer Ring' : '');
+          } else {
+            coordsReadout.textContent = 'Cursor: (' + formatAxisCoord(x, tab.cols) + ', ' + formatAxisCoord(y, tab.rows) + ')' + (inOuterRing ? ' · Outer Ring' : '');
+          }
+        } else {
+          coordsReadout.textContent = 'Cursor: (–, –)';
+        }
+
+        if (dragState) {
+          if (Math.hypot(e.clientX - dragState.startX, e.clientY - dragState.startY) > 4) {
+            dragState.moved = true;
+          }
+          const tx = x - dragState.offsetX;
+          const ty = y - dragState.offsetY;
+          const valid = canPlace(tx, ty, dragState.size, dragState.id);
+          dragState.targetX = tx;
+          dragState.targetY = ty;
+          dragState.valid = valid;
+          if (dragState.moved) showGhost(tx, ty, dragState.size, valid);
+          return;
+        }
+
+        if (e.pointerType === 'mouse') {
+          const size = getToolFootprint();
+          if (size > 0 && inBounds) showGhost(x, y, size, canPlace(x, y, size));
+          else ghost.style.display = 'none';
+        }
+      });
+
+      window.addEventListener('pointerup', (e) => {
+        if (isFullView) return;
+        if (panState && e.pointerId === panState.pointerId) {
+          if (!panState.moved && panState.targetItemId) {
+            selectedId = panState.targetItemId;
+            render();
+          }
+          panState = null;
+          boardScroll.classList.remove('panning');
+          return;
+        }
+
+        if (dragState) {
+          const item = currentTab().items.find(i => i.id === dragState.id);
+          if (item && dragState.moved) {
+            if (dragState.valid && (dragState.targetX !== dragState.origX || dragState.targetY !== dragState.origY)) {
+              pushHistory();
+              item.x = dragState.targetX;
+              item.y = dragState.targetY;
+              lastPlacedId = item.id;
+            } else if (!dragState.valid) {
+              setStatus('Cannot drop there — space is occupied or beyond outer ring.');
+            }
+          }
+          dragState = null;
+          ghost.style.display = 'none';
+          render();
+          return;
+        }
+
+        if (tapStart && e.pointerId === tapStart.pointerId) {
+          const moved = Math.hypot(e.clientX - tapStart.x, e.clientY - tapStart.y);
+          tapStart = null;
+          if (moved <= 8) {
+            if (activeTool === 'swap') {
+              if (swapFirstId) { swapFirstId = null; setStatus('Swap selection cleared.'); render(); }
+              return;
+            }
+            const size = getToolFootprint();
+            if (size === 0) { selectedId = null; render(); return; }
+            const { x, y } = getGridCoords(e.clientX, e.clientY);
+            if (!canPlace(x, y, size)) {
+              setStatus('Space is blocked or beyond the outer overhang ring.');
+              return;
+            }
+            pushHistory();
+            const tab = currentTab();
+            const newItem = { id: uid(), x, y, size };
+            if (activeTool === 'keep2' || activeTool === 'keep3') {
+              const count = tab.items.filter(i => i.type === 'keep').length + 1;
+              newItem.type = 'keep';
+              newItem.name = memberNameInput.value.trim() || ('Member ' + count);
+              newItem.rank = memberRankSelect.value;
+              memberNameInput.value = '';
+            } else if (activeTool === 'warehouse') {
+              newItem.type = 'warehouse'; newItem.name = 'Alliance Warehouse';
+            } else if (activeTool === 'mine') {
+              newItem.type = 'mine'; newItem.name = 'Alliance Mine';
+            } else if (activeTool === 'terrain') {
+              newItem.type = 'terrain'; newItem.name = 'Blocked';
+            }
+            tab.items.push(newItem);
+            selectedId = newItem.id;
+            lastPlacedId = newItem.id;
+            render();
+          }
+        }
+      });
+
+      window.addEventListener('pointercancel', () => {
+        panState = null; tapStart = null; dragState = null;
+        ghost.style.display = 'none';
+        boardScroll.classList.remove('panning');
+      });
+
+      gridCanvas.addEventListener('pointerleave', () => {
+        if (!dragState) ghost.style.display = 'none';
+        coordsReadout.textContent = 'Cursor: (–, –)';
+      });
+
+      let coordsViewActive = false;
+      let cdSource = state.activeTab;
+      let cdFormat = 'posting';
+      let cdSort = 'rank';
+      let cdRole = 'all';
+      let cdSearch = '';
+      let cdSetupExpanded = false;
+
+      function setCoordsView(active, sourceOverride) {
+        coordsViewActive = Boolean(active);
+        document.body.classList.toggle('coords-tab-active', coordsViewActive);
+        if (sourceOverride) cdSource = sourceOverride;
+        tabsBar.querySelectorAll('.tab-btn').forEach(btn => {
+          btn.classList.toggle('active', coordsViewActive ? btn.dataset.tab === 'coords' : btn.dataset.tab === state.activeTab);
+        });
+        if (coordsViewActive) {
+          ghost.style.display = 'none';
+          renderCoordsDirectory();
+        } else {
+          render();
+        }
+      }
+
+      tabsBar.addEventListener('click', (e) => {
+        const btn = e.target.closest('.tab-btn');
+        if (!btn) return;
+        if (btn.dataset.tab === 'coords') {
+          setCoordsView(true, state.activeTab);
+          return;
+        }
+        state.activeTab = btn.dataset.tab;
+        selectedId = null;
+        swapFirstId = null;
+        setCoordsView(false);
+      });
+
+      toolList.addEventListener('click', (e) => {
+        const btn = e.target.closest('.tool-btn');
+        if (!btn) return;
+        setActiveTool(btn.dataset.tool);
+        render();
+      });
+
+      rosterSearchInput.addEventListener('input', () => {
+        rosterFilter = rosterSearchInput.value;
+        const tab = currentTab();
+        const rosterItems = tab.items.filter(i => i.type === 'keep' || i.type === 'warehouse' || i.type === 'mine');
+        renderRoster(rosterItems, tab, state.cellSize || computeFitCellSize());
+      });
+
+      swapNamesConfirmBtn.addEventListener('click', () => {
+        if (!pendingNameSwap) return;
+        const tab = currentTab();
+        const a = tab.items.find(i => i.id === pendingNameSwap.idA);
+        const b = tab.items.find(i => i.id === pendingNameSwap.idB);
+        pendingNameSwap = null;
+        if (!a || !b) { updateSwapPanel(); return; }
+        pushHistory();
+        const aName = a.name, aRank = a.rank;
+        a.name = b.name; a.rank = b.rank;
+        b.name = aName; b.rank = aRank;
+        swapFirstId = null;
+        setStatus('Swapped names & ranks between "' + b.name + '" and "' + a.name + '".');
+        render();
+      });
+
+      cancelSwapSelectionBtn.addEventListener('click', () => {
+        swapFirstId = null;
+        pendingNameSwap = null;
+        setStatus('First keep selection cleared.');
+        render();
+      });
+
+      function onHiveCoordsInput() {
+        const tab = currentTab();
+        const hc = getTabHiveCoords(tab);
+        hc.server = hiveServerInput.value.trim().slice(0, 24);
+        const vx = hiveCenterXInput.value.trim();
+        const vy = hiveCenterYInput.value.trim();
+        hc.x = vx === '' ? null : Math.max(0, Math.min(2000, parseInt(vx, 10) || 0));
+        hc.y = vy === '' ? null : Math.max(0, Math.min(2000, parseInt(vy, 10) || 0));
+        hc.yDir = hiveYDirSelect.value === 'up' ? 'up' : 'down';
+        hc.anchor = ANCHOR_LABELS[hiveAnchorSelect.value] ? hiveAnchorSelect.value : 'center';
+        const rv = parseInt(hiveRotSelect.value, 10);
+        hc.rot = [0, 90, 180, 270].includes(rv) ? rv : 0;
+        hc.coordsVersion = 3;
+        saveState();
+        render();
+      }
+      hiveServerInput.addEventListener('input', onHiveCoordsInput);
+      hiveCenterXInput.addEventListener('input', onHiveCoordsInput);
+      hiveCenterYInput.addEventListener('input', onHiveCoordsInput);
+      hiveYDirSelect.addEventListener('change', onHiveCoordsInput);
+      hiveAnchorSelect.addEventListener('change', onHiveCoordsInput);
+      hiveRotSelect.addEventListener('change', onHiveCoordsInput);
+
+      calibrateBtn.addEventListener('click', () => {
+        const tab = currentTab();
+        const hc = getTabHiveCoords(tab);
+        if (hc.x === null || hc.y === null || !Number.isFinite(hc.x) || !Number.isFinite(hc.y)) {
+          setStatus('Enter your Hive Centre X and Y first.');
+          return;
+        }
+        const targetId = calKeepSelect.value;
+        const item = tab.items.find(i => i.id === targetId);
+        if (!item) {
+          setStatus('Pick a placed keep to calibrate against.');
+          return;
+        }
+        const tx = parseInt(calXInput.value.trim(), 10);
+        const ty = parseInt(calYInput.value.trim(), 10);
+        if (!Number.isFinite(tx) || !Number.isFinite(ty)) {
+          setStatus('Enter the real in-game X and Y for that keep.');
+          return;
+        }
+
+        const anchors = ['center', 'top-right', 'top-left', 'bottom-right', 'bottom-left'];
+        const yDirs = ['down', 'up'];
+        const rots = [0, 90, 180, 270];
+        for (const anchor of anchors) {
+          for (const rot of rots) {
+            for (const yDir of yDirs) {
+              const res = computeCoordsWith(item, tab, anchor, yDir, rot, hc.x, hc.y);
+              if (res.serverX === tx && res.serverY === ty) {
+                hc.anchor = anchor;
+                hc.rot = rot;
+                hc.yDir = yDir;
+                hc.coordsVersion = 3;
+                saveState();
+                render();
+                setStatus('Matched! ' + ANCHOR_LABELS[anchor] + ', Y+ ' + (yDir === 'down' ? 'Down' : 'Up') + (rot ? ', rotated ' + rot + '°.' : '.'));
+                return;
+              }
+            }
+          }
+        }
+        const req = computeRequiredCenter(item, tab, hc.anchor, hc.yDir, hc.rot, tx, ty);
+        const cur = getItemServerCoords(item, tab);
+        const diffMsg = cur.hasCenter ? ' Currently ' + cur.serverX + ',' + cur.serverY + ' (ΔX ' + (tx - cur.serverX) + ', ΔY ' + (ty - cur.serverY) + ').' : '';
+        setStatus('No orientation matched.' + diffMsg + ' Try "Set Centre from Keep" (sets Centre to X:' + req.cx + ' Y:' + req.cy + ').');
+      });
+
+      const resetOrientationBtn = document.getElementById('resetOrientationBtn');
+      if (resetOrientationBtn) {
+        resetOrientationBtn.addEventListener('click', () => {
+          const tab = currentTab();
+          const hc = getTabHiveCoords(tab);
+          hc.yDir = 'down'; hc.anchor = 'center'; hc.rot = 0; hc.coordsVersion = 3;
+          saveState(); render();
+          setStatus('Reset orientation to Evony Default (X→, Y↓, 0°).');
+        });
+      }
+
+      const openCoordsTabBtn = document.getElementById('openCoordsTabBtn');
+      if (openCoordsTabBtn) {
+        openCoordsTabBtn.addEventListener('click', () => setCoordsView(true, state.activeTab));
+      }
+
+      const setCentreFromKeepBtn = document.getElementById('setCentreFromKeepBtn');
+      if (setCentreFromKeepBtn) {
+        setCentreFromKeepBtn.addEventListener('click', () => {
+          const tab = currentTab();
+          const hc = getTabHiveCoords(tab);
+          const item = tab.items.find(i => i.id === (calKeepSelect.value || selectedId));
+          if (!item) { setStatus('Pick a placed keep first.'); return; }
+          const tx = parseInt(calXInput.value.trim(), 10);
+          const ty = parseInt(calYInput.value.trim(), 10);
+          if (!Number.isFinite(tx) || !Number.isFinite(ty)) { setStatus('Enter the real in-game X and Y for that keep.'); return; }
+          const req = computeRequiredCenter(item, tab, hc.anchor, hc.yDir, hc.rot, tx, ty);
+          if (req.cx < 0 || req.cx > 2000 || req.cy < 0 || req.cy > 2000) {
+            setStatus('Calculated centre is out of range (0–2000). Check the keep X/Y.'); return;
+          }
+          hc.x = req.cx; hc.y = req.cy; hc.coordsVersion = 3;
+          saveState(); render();
+          setStatus('Hive Centre updated to X:' + req.cx + ' Y:' + req.cy + ' so ' + (item.name || item.type) + ' matches X:' + tx + ' Y:' + ty + '.');
+        });
+      }
+
+      function attachPairPaste(elX, elY, onApply) {
+        const handler = (e) => {
+          const text = e.clipboardData ? e.clipboardData.getData('text') : '';
+          const pair = parseCoordPair(text);
+          if (!pair) return;
+          e.preventDefault();
+          elX.value = String(pair.x);
+          elY.value = String(pair.y);
+          onApply(pair.x, pair.y);
+        };
+        if (elX) elX.addEventListener('paste', handler);
+        if (elY) elY.addEventListener('paste', handler);
+      }
+
+      attachPairPaste(hiveCenterXInput, hiveCenterYInput, (x, y) => {
+        onHiveCoordsInput();
+        setStatus('Pasted Hive Centre X:' + x + ' Y:' + y);
+      });
+      attachPairPaste(calXInput, calYInput, (x, y) => {
+        setStatus('Pasted keep coords X:' + x + ' Y:' + y);
+      });
+
+      clearHiveCoordsBtn.addEventListener('click', () => {
+        const tab = currentTab();
+        tab.hiveCoords = { server: '', x: null, y: null, yDir: 'down', anchor: 'center', rot: 0, coordsVersion: 3 };
+        hiveServerInput.value = '';
+        hiveCenterXInput.value = '';
+        hiveCenterYInput.value = '';
+        hiveYDirSelect.value = 'down';
+        hiveAnchorSelect.value = 'center';
+        hiveRotSelect.value = '0';
+        saveState();
+        render();
+        setStatus('Cleared Hive X/Y coordinates for this tab.');
+      });
+
+      coordsDropdown.addEventListener('change', () => {
+        const id = coordsDropdown.value;
+        if (!id) return;
+        const tab = currentTab();
+        const item = tab.items.find(i => i.id === id);
+        if (!item) return;
+        selectedId = item.id;
+        render();
+        const cell = state.cellSize || computeFitCellSize();
+        boardScroll.scrollTo({
+          left: Math.max(0, (item.x + OUTER_PAD) * cell - boardScroll.clientWidth / 2 + (item.size * cell) / 2),
+          top: Math.max(0, (item.y + OUTER_PAD) * cell - boardScroll.clientHeight / 2 + (item.size * cell) / 2),
+          behavior: 'smooth'
+        });
+        const sc = getItemServerCoords(item, tab);
+        setStatus((item.name || item.type) + ' — ' + sc.formatted);
+      });
+
+      copySelectedCoordBtn.addEventListener('click', () => {
+        const tab = currentTab();
+        const item = tab.items.find(i => i.id === selectedId);
+        if (!item) return;
+        copyTextSafe(formatSinglePostLine(item, tab), 'Copied ' + (item.name || item.type) + ' location!');
+      });
+
+      copyAllCoordsBtn.addEventListener('click', () => {
+        const tab = currentTab();
+        const hc = getTabHiveCoords(tab);
+        const preset = TAB_PRESETS[state.activeTab];
+        const items = tab.items.filter(i => i.type === 'keep' || i.type === 'warehouse' || i.type === 'mine');
+        const rankOrder = { R5: 0, R4: 1, Member: 2, Farm: 3 };
+        items.sort((a, b) => {
+          const r = (it) => it.type === 'keep' ? (rankOrder[it.rank] ?? 2) : (it.type === 'warehouse' ? 4 : 5);
+          return r(a) - r(b) || String(a.name || '').localeCompare(String(b.name || ''));
+        });
+        const headerPrefix = hc.server ? hc.server + ' ' : '';
+        const headerCoords = (hc.x !== null && hc.y !== null)
+          ? headerPrefix + 'Centre X:' + hc.x + ' Y:' + hc.y
+          : 'Centre X/Y not set (offsets shown)';
+        const lines = [
+          '[VHM] ' + preset.label + ' — ' + headerCoords,
+          '------------------------------------'
+        ];
+        if (!items.length) {
+          lines.push('No keeps placed yet.');
+        } else {
+          for (const it of items) lines.push(formatSinglePostLine(it, tab));
+        }
+        copyTextSafe(lines.join('\n'), 'Copied all ' + items.length + ' locations for posting!');
+      });
+
+      swapSelectedBtn.addEventListener('click', () => {
+        const tab = currentTab();
+        const item = tab.items.find(i => i.id === selectedId);
+        if (!item || item.type !== 'keep') return;
+        if (tab.items.filter(i => i.type === 'keep').length < 2) {
+          setStatus('Place at least 2 keeps on the map to swap.');
+          return;
+        }
+        setActiveTool('swap');
+        swapFirstId = item.id;
+        setStatus('Selected "' + item.name + '" — now tap another keep to swap with.');
+        render();
+      });
+
+      undoBtn.addEventListener('click', performUndo);
+      redoBtn.addEventListener('click', performRedo);
+
+      zoomSlider.addEventListener('input', () => setCellSize(parseInt(zoomSlider.value, 10), true));
+      document.getElementById('zoomOutBtn').addEventListener('click', () => setCellSize(state.cellSize - 4, true));
+      document.getElementById('zoomInBtn').addEventListener('click', () => setCellSize(state.cellSize + 4, true));
+      document.getElementById('fitBtn').addEventListener('click', () => {
+        setCellSize(computeFitCellSize(), false);
+        boardScroll.scrollTo({ left: 0, top: 0 });
+      });
+
+      document.getElementById('fullViewBtn').addEventListener('click', enterFullView);
+      document.getElementById('exitFullViewBtn').addEventListener('click', exitFullView);
+
+      window.addEventListener('keydown', (e) => {
+        const inField = e.target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName);
+        if (e.key === 'Escape' && isFullView) { exitFullView(); return; }
+        if (inField) return;
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
+          e.preventDefault();
+          if (e.shiftKey) performRedo(); else performUndo();
+        } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') {
+          e.preventDefault();
+          performRedo();
+        }
+      });
+
+      window.addEventListener('resize', () => { if (isFullView) render(); });
+      document.addEventListener('fullscreenchange', () => {
+        if (usedNativeFullscreen && !document.fullscreenElement && isFullView) {
+          usedNativeFullscreen = false;
+          exitFullView();
+        }
+      });
+
+      function wrapCanvasText(ctx, text, maxWidth) {
+        const words = String(text || '').split(/\s+/);
+        const lines = [];
+        let line = '';
+        for (const w of words) {
+          const test = line ? line + ' ' + w : w;
+          if (ctx.measureText(test).width <= maxWidth) line = test;
+          else { if (line) lines.push(line); line = w; }
+        }
+        if (line) lines.push(line);
+        if (lines.length > 2) { lines[1] += '…'; lines.length = 2; }
+        return lines;
+      }
+
+      function drawHatchedRect(ctx, rx, ry, rw, rh, strokeColor, spacing = 10, lineWidth = 2) {
+        if (rw <= 0 || rh <= 0) return;
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(rx, ry, rw, rh);
+        ctx.clip();
+        ctx.strokeStyle = strokeColor;
+        ctx.lineWidth = lineWidth;
+        for (let d = -rh; d < rw + rh; d += spacing) {
+          ctx.beginPath();
+          ctx.moveTo(rx + d, ry);
+          ctx.lineTo(rx + d - rh, ry + rh);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      function downloadFullMapPng() {
+        const tab = currentTab();
+        const preset = TAB_PRESETS[state.activeTab];
+        const cell = 56;
+        const pad = 24;
+        const headerH = 54;
+        const axisW = 44;
+        const axisH = 26;
+        const legendH = 48;
+
+        const totalCols = tab.cols + OUTER_PAD * 2;
+        const totalRows = tab.rows + OUTER_PAD * 2;
+        const gridW = totalCols * cell;
+        const gridH = totalRows * cell;
+        const totalW = pad * 2 + axisW + gridW;
+        const totalH = pad * 2 + headerH + axisH + gridH + legendH;
+
+        const canvas = document.createElement('canvas');
+        canvas.width = totalW;
+        canvas.height = totalH;
+        const ctx = canvas.getContext('2d');
+
+        ctx.fillStyle = '#070709';
+        ctx.fillRect(0, 0, totalW, totalH);
+
+        ctx.fillStyle = '#14131a';
+        ctx.strokeStyle = 'rgba(212, 175, 55, 0.45)';
+        ctx.lineWidth = 1.5;
+        ctx.fillRect(pad, pad, totalW - pad * 2, headerH - 10);
+        ctx.strokeRect(pad, pad, totalW - pad * 2, headerH - 10);
+
+        ctx.fillStyle = '#f3d27a';
+        ctx.font = 'bold 19px Cinzel, Georgia, serif';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('[VHM] VIRTUS HUMILIS — ' + preset.label.toUpperCase() + ' (' + tab.cols + '×' + tab.rows + ' +1 OUTER RING)', pad + 16, pad + (headerH - 10) / 2);
+
+        const ox = pad + axisW;
+        const oy = pad + headerH + axisH;
+
+        ctx.fillStyle = '#0e0f14';
+        ctx.fillRect(pad, pad + headerH, axisW + gridW, axisH);
+        ctx.fillRect(pad, oy, axisW, gridH);
+
+        ctx.fillStyle = '#130c0f';
+        ctx.fillRect(ox, oy, gridW, gridH);
+        drawHatchedRect(ctx, ox, oy, gridW, gridH, 'rgba(239, 68, 68, 0.14)', 12, 2);
+
+        const tx = ox + OUTER_PAD * cell;
+        const ty = oy + OUTER_PAD * cell;
+        const tw = tab.cols * cell;
+        const th = tab.rows * cell;
+        ctx.fillStyle = '#0b0c12';
+        ctx.fillRect(tx, ty, tw, th);
+
+        ctx.strokeStyle = 'rgba(248, 113, 113, 0.25)';
+        ctx.lineWidth = 1;
+        for (let c = 0; c <= totalCols; c++) { ctx.beginPath(); ctx.moveTo(ox + c * cell + 0.5, oy); ctx.lineTo(ox + c * cell + 0.5, oy + gridH); ctx.stroke(); }
+        for (let r = 0; r <= totalRows; r++) { ctx.beginPath(); ctx.moveTo(ox, oy + r * cell + 0.5); ctx.lineTo(ox + gridW, oy + r * cell + 0.5); ctx.stroke(); }
+
+        ctx.strokeStyle = 'rgba(212, 175, 55, 0.22)';
+        for (let c = 0; c <= tab.cols; c++) { ctx.beginPath(); ctx.moveTo(tx + c * cell + 0.5, ty); ctx.lineTo(tx + c * cell + 0.5, ty + th); ctx.stroke(); }
+        for (let r = 0; r <= tab.rows; r++) { ctx.beginPath(); ctx.moveTo(tx, ty + r * cell + 0.5); ctx.lineTo(tx + tw, ty + r * cell + 0.5); ctx.stroke(); }
+
+        const hcPng = getTabHiveCoords(tab);
+        const yDirPng = hcPng.yDir === 'up' ? 'up' : 'down';
+        const rotPng = [0, 90, 180, 270].includes(hcPng.rot) ? hcPng.rot : 0;
+        const hasPngCenter = hcPng.x !== null && hcPng.y !== null && Number.isFinite(hcPng.x) && Number.isFinite(hcPng.y);
+        const pngOriginW = getHiveOrigin(tab, hcPng.anchor, yDirPng, rotPng);
+        const pngOriginS = fromWorldToScreen(pngOriginW.wx, pngOriginW.wy, yDirPng, rotPng);
+        const pngAxisXIsWorldX = rotPng === 0 || rotPng === 180;
+
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        for (let i = 0; i < totalCols; i++) {
+          const lx = i - OUTER_PAD;
+          const isOuter = lx < 0 || lx >= tab.cols;
+          if (isOuter) {
+            ctx.fillStyle = 'rgba(127, 29, 29, 0.45)';
+            ctx.fillRect(ox + i * cell, pad + headerH, cell, axisH);
+            ctx.fillStyle = '#fca5a5'; ctx.font = 'bold 10px monospace';
+            ctx.fillText('OUT', ox + (i + 0.5) * cell, pad + headerH + axisH / 2);
+          } else {
+            let label = String(lx + 1);
+            if (hasPngCenter) {
+              const w = toWorldTile(lx, pngOriginS.sy, yDirPng, rotPng);
+              label = String(pngAxisXIsWorldX ? (hcPng.x + (w.wx - pngOriginW.wx)) : (hcPng.y + (w.wy - pngOriginW.wy)));
+            }
+            ctx.fillStyle = 'rgba(212, 175, 55, 0.88)'; ctx.font = 'bold 12px monospace';
+            ctx.fillText(label, ox + (i + 0.5) * cell, pad + headerH + axisH / 2);
+          }
+        }
+        for (let j = 0; j < totalRows; j++) {
+          const ly = j - OUTER_PAD;
+          const isOuter = ly < 0 || ly >= tab.rows;
+          if (isOuter) {
+            ctx.fillStyle = 'rgba(127, 29, 29, 0.45)';
+            ctx.fillRect(pad, oy + j * cell, axisW, cell);
+            ctx.fillStyle = '#fca5a5'; ctx.font = 'bold 10px monospace';
+            ctx.fillText('OUT', pad + axisW / 2, oy + (j + 0.5) * cell);
+          } else {
+            let label = String(ly + 1);
+            if (hasPngCenter) {
+              const w = toWorldTile(pngOriginS.sx, ly, yDirPng, rotPng);
+              label = String(pngAxisXIsWorldX ? (hcPng.y + (w.wy - pngOriginW.wy)) : (hcPng.x + (w.wx - pngOriginW.wx)));
+            }
+            ctx.fillStyle = 'rgba(212, 175, 55, 0.88)'; ctx.font = 'bold 12px monospace';
+            ctx.fillText(label, pad + axisW / 2, oy + (j + 0.5) * cell);
+          }
+        }
+
+        ctx.strokeStyle = 'rgba(248, 113, 113, 0.45)';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(ox, oy, gridW, gridH);
+
+        const RANK_STYLE = {
+          R5:     { bg: 'rgba(185, 28, 28, 0.92)',  border: '#fca5a5', text: '#ffffff' },
+          R4:     { bg: 'rgba(194, 102, 12, 0.92)', border: '#fcd34d', text: '#ffffff' },
+          Member: { bg: 'rgba(29, 78, 216, 0.9)',   border: '#93c5fd', text: '#ffffff' },
+          Farm:   { bg: 'rgba(21, 128, 61, 0.9)',   border: '#86efac', text: '#ffffff' }
+        };
+
+        for (const item of tab.items) {
+          const bx = ox + (item.x + OUTER_PAD) * cell + 2;
+          const by = oy + (item.y + OUTER_PAD) * cell + 2;
+          const bw = item.size * cell - 4;
+          const bh = item.size * cell - 4;
+          const oh = getItemOverhang(item, tab);
+
+          let fill = '#27272a', border = '#71717a', textColor = '#ffffff';
+          if (item.type === 'castle') {
+            const grad = ctx.createLinearGradient(bx, by, bx + bw, by + bh);
+            grad.addColorStop(0, '#d4af37'); grad.addColorStop(1, '#8a5c12');
+            fill = grad; border = '#fef08a'; textColor = '#161005';
+          } else if (item.type === 'keep') {
+            const rs = RANK_STYLE[item.rank || 'Member'] || RANK_STYLE.Member;
+            fill = rs.bg; border = rs.border; textColor = rs.text;
+          } else if (item.type === 'warehouse') {
+            fill = 'rgba(126, 34, 206, 0.92)'; border = '#e9d5ff';
+          } else if (item.type === 'mine') {
+            fill = 'rgba(15, 118, 110, 0.92)'; border = '#5eead4';
+          }
+
+          ctx.fillStyle = fill;
+          ctx.fillRect(bx, by, bw, bh);
+
+          if (oh.isOutside) {
+            const drawClip = (rx, ry, rw, rh) => {
+              if (rw <= 0 || rh <= 0) return;
+              ctx.fillStyle = 'rgba(153, 27, 27, 0.42)';
+              ctx.fillRect(rx, ry, rw, rh);
+              drawHatchedRect(ctx, rx, ry, rw, rh, 'rgba(254, 202, 202, 0.35)', 10, 2);
+            };
+            const topOff = oh.top > 0 ? Math.min(bh, oh.top * cell - 2) : 0;
+            const botOff = oh.bottom > 0 ? Math.min(bh - topOff, oh.bottom * cell - 2) : 0;
+            if (topOff > 0) drawClip(bx, by, bw, topOff);
+            if (botOff > 0) drawClip(bx, by + bh - botOff, bw, botOff);
+            if (oh.left > 0) drawClip(bx, by + topOff, Math.min(bw, oh.left * cell - 2), bh - topOff - botOff);
+            if (oh.right > 0) {
+              const w = Math.min(bw, oh.right * cell - 2);
+              drawClip(bx + bw - w, by + topOff, w, bh - topOff - botOff);
+            }
+          }
+
+          ctx.strokeStyle = border; ctx.lineWidth = 2; ctx.strokeRect(bx, by, bw, bh);
+          if (item.type === 'terrain') { drawHatchedRect(ctx, bx, by, bw, bh, '#52525b', 12, 3); continue; }
+
+          ctx.save();
+          ctx.beginPath();
+          ctx.rect(bx + 2, by + 2, bw - 4, bh - 4);
+          ctx.clip();
+
+          ctx.fillStyle = textColor;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          const metaText = item.size + '×' + item.size +
+            (item.type === 'keep' ? ' · ' + item.rank : '') +
+            (oh.isOutside ? (oh.insideTiles > 0 ? ' · ½ OUT' : ' · OUT') : '');
+          const coordText = hasPngCenter ? (() => { const sc = getItemServerCoords(item, tab); return sc.serverX + ',' + sc.serverY; })() : '';
+          const rawName = item.name || item.type;
+          let nameFontSize = Math.min(20, Math.max(11, Math.floor(item.size * 6.2)));
+          let lines = [rawName];
+          while (nameFontSize >= 10) {
+            ctx.font = 'bold ' + nameFontSize + 'px "DM Sans", system-ui, sans-serif';
+            lines = wrapCanvasText(ctx, rawName, bw - 12);
+            const neededH = lines.length * (nameFontSize + 3) + 16 + (coordText ? 16 : 0);
+            if (lines.length <= 2 && neededH <= bh - 8) break;
+            nameFontSize--;
+          }
+          if (lines.length > 2) lines = [lines[0], lines[1].slice(0, Math.max(1, lines[1].length - 1)) + '…'];
+
+          const lineH = nameFontSize + 3;
+          const metaH = 15;
+          const coordH = coordText ? 17 : 0;
+          const totalTextH = lines.length * lineH + metaH + coordH;
+          let textY = by + (bh - totalTextH) / 2 + lineH / 2;
+
+          ctx.font = 'bold ' + nameFontSize + 'px "DM Sans", system-ui, sans-serif';
+          for (const ln of lines) { ctx.fillText(ln, bx + bw / 2, textY); textY += lineH; }
+
+          ctx.globalAlpha = 0.92;
+          ctx.font = '600 ' + Math.max(9.5, Math.min(12.5, nameFontSize - 2)) + 'px "DM Sans", system-ui, sans-serif';
+          ctx.fillText(metaText, bx + bw / 2, textY + 1, bw - 10);
+          ctx.globalAlpha = 1;
+
+          if (coordText) {
+            const cyPos = textY + metaH + 2;
+            ctx.font = '700 11px monospace';
+            const cw = Math.min(bw - 10, ctx.measureText(coordText).width + 10);
+            ctx.fillStyle = item.type === 'castle' ? 'rgba(22, 16, 5, 0.72)' : 'rgba(7, 7, 10, 0.62)';
+            ctx.fillRect(bx + (bw - cw) / 2, cyPos - 7.5, cw, 15);
+            ctx.fillStyle = item.type === 'castle' ? '#fff5d6' : '#fef08a';
+            ctx.fillText(coordText, bx + bw / 2, cyPos, bw - 14);
+          }
+
+          ctx.restore();
+        }
+
+        ctx.save();
+        ctx.strokeStyle = '#f59e0b';
+        ctx.lineWidth = 3;
+        ctx.setLineDash([10, 6]);
+        ctx.strokeRect(tx, ty, tw, th);
+        ctx.restore();
+
+        // Bottom Color Legend Strip for easy reading on shared screenshots
+        const ly = oy + gridH + 14;
+        const legendEntries = [
+          { color: '#b91c1c', label: 'R5 Leader' },
+          { color: '#c2660c', label: 'R4 Officer' },
+          { color: '#1d4ed8', label: 'Member' },
+          { color: '#15803d', label: 'Farm / Alt' },
+          { color: '#7e22ce', label: 'Warehouse' },
+          { color: '#0f766e', label: 'Mine' },
+          { color: '#f59e0b', label: 'Hive Border' }
+        ];
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.font = '600 13px "DM Sans", system-ui, sans-serif';
+        let lx = ox;
+        for (const entry of legendEntries) {
+          ctx.fillStyle = entry.color;
+          ctx.fillRect(lx, ly + 4, 14, 14);
+          ctx.fillStyle = '#e5decb';
+          ctx.fillText(entry.label, lx + 20, ly + 11);
+          lx += ctx.measureText(entry.label).width + 44;
+        }
+
+        const link = document.createElement('a');
+        link.download = 'vhm-hive-' + state.activeTab + '.png';
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+        setStatus('PNG map downloaded with rank legend!');
+      }
+
+      document.getElementById('downloadPngBtn').addEventListener('click', downloadFullMapPng);
+      document.getElementById('fullViewPngBtn').addEventListener('click', downloadFullMapPng);
+
+      document.getElementById('applyDimBtn').addEventListener('click', () => {
+        if (state.activeTab !== 'bf') return;
+        pushHistory();
+        const cols = Math.max(8, Math.min(50, parseInt(gridColsInput.value, 10) || 20));
+        const rows = Math.max(8, Math.min(50, parseInt(gridRowsInput.value, 10) || 20));
+        const tab = currentTab();
+        tab.cols = cols; tab.rows = rows;
+        tab.items = tab.items.filter(i => i.x >= -OUTER_PAD && i.y >= -OUTER_PAD && i.x + i.size <= cols + OUTER_PAD && i.y + i.size <= rows + OUTER_PAD);
+        swapFirstId = null;
+        setStatus('BF territory set to ' + cols + '×' + rows + ' (+1 outer ring).');
+        render();
+      });
+
+      function addBfCastle(size) {
+        if (state.activeTab !== 'bf') return;
+        const tab = currentTab();
+        const cx = Math.floor((tab.cols - size) / 2);
+        const cy = Math.floor((tab.rows - size) / 2);
+        if (!canPlace(cx, cy, size)) { setStatus('Clear the centre space first.'); return; }
+        pushHistory();
+        const item = { id: uid(), type: 'castle', x: cx, y: cy, size, name: 'BF Castle', locked: false };
+        tab.items.push(item);
+        selectedId = item.id;
+        lastPlacedId = item.id;
+        render();
+      }
+      document.getElementById('addBfCastle2Btn').addEventListener('click', () => addBfCastle(2));
+      document.getElementById('addBfCastle4Btn').addEventListener('click', () => addBfCastle(4));
+
+      saveEditBtn.addEventListener('click', () => {
+        const item = currentTab().items.find(i => i.id === selectedId);
+        if (!item) return;
+        if (item.type === 'keep' || item.type === 'warehouse' || item.type === 'mine') {
+          const newSize = parseInt(editSizeSelect.value, 10);
+          if (newSize !== item.size && !canPlace(item.x, item.y, newSize, item.id)) {
+            setStatus('Cannot resize to ' + newSize + '×' + newSize + ' — space blocked.');
+            return;
+          }
+          pushHistory();
+          item.size = newSize;
+        } else {
+          pushHistory();
+        }
+        if (item.type !== 'terrain') item.name = editNameInput.value.trim() || item.name;
+        if (item.type === 'keep') item.rank = editRankSelect.value;
+        setStatus('Updated.');
+        render();
+      });
+
+      deleteItemBtn.addEventListener('click', () => {
+        const tab = currentTab();
+        const item = tab.items.find(i => i.id === selectedId);
+        if (!item || item.locked) return;
+        pushHistory();
+        tab.items = tab.items.filter(i => i.id !== selectedId);
+        if (swapFirstId === selectedId) swapFirstId = null;
+        selectedId = null;
+        render();
+      });
+
+      document.getElementById('copyFromBtn').addEventListener('click', () => {
+        const srcId = document.getElementById('copyFromSelect').value;
+        if (!srcId || srcId === state.activeTab) return;
+        pushHistory();
+        const src = state.tabs[srcId];
+        const dest = currentTab();
+        const castle = dest.items.find(i => i.type === 'castle' && i.locked);
+        dest.items = castle ? [castle] : [];
+        let skipped = 0;
+        for (const item of src.items) {
+          if (item.type === 'castle' && item.locked) continue;
+          if (canPlace(item.x, item.y, item.size)) dest.items.push({ ...item, id: uid(), locked: false });
+          else skipped++;
+        }
+        swapFirstId = null;
+        setStatus(skipped ? 'Copied (' + skipped + ' skipped due to overlap/size).' : 'Layout copied!');
+        render();
+      });
+
+      // Two-click inline Reset Tab confirm (fixes blocked window.confirm() inside iframes)
+      clearTabBtn.addEventListener('click', () => {
+        if (!clearTabBtn.classList.contains('confirming')) {
+          clearTabBtn.classList.add('confirming');
+          clearTabBtn.textContent = 'Confirm Reset?';
+          setStatus('Click "Confirm Reset?" again to empty this tab (Undoable with Ctrl+Z).');
+          clearTimeout(resetConfirmTimer);
+          resetConfirmTimer = setTimeout(() => {
+            clearTabBtn.classList.remove('confirming');
+            clearTabBtn.textContent = 'Reset Tab';
+          }, 4200);
+          return;
+        }
+        clearTimeout(resetConfirmTimer);
+        clearTabBtn.classList.remove('confirming');
+        clearTabBtn.textContent = 'Reset Tab';
+        pushHistory();
+        const prevHiveCoords = getTabHiveCoords(currentTab());
+        const fresh = createDefaultTab(state.activeTab);
+        fresh.hiveCoords = { ...prevHiveCoords };
+        state.tabs[state.activeTab] = fresh;
+        selectedId = null;
+        swapFirstId = null;
+        pendingNameSwap = null;
+        setStatus('Tab reset! Use Undo (Ctrl+Z) anytime to restore.');
+        render();
+      });
+
+      document.getElementById('shareBtn').addEventListener('click', async () => {
+        const encoded = encodePlan(state);
+        const url = location.href.split('#')[0] + '#plan=' + encoded;
+        try { history.replaceState(null, '', '#plan=' + encoded); } catch (e) {}
+        try {
+          await navigator.clipboard.writeText(url);
+          setStatus('Share link copied!');
+        } catch (e) {
+          shareUrlInput.value = url;
+          shareBar.classList.add('visible');
+          shareUrlInput.select();
+          setStatus('Link ready below — press Ctrl+C to copy.');
+        }
+      });
+
+      document.getElementById('closeShareBarBtn').addEventListener('click', () => {
+        shareBar.classList.remove('visible');
+      });
+
+      document.getElementById('exportBtn').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'vhm-hive-plans.json';
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        setStatus('JSON exported!');
+      });
+
+      const importFileInput = document.getElementById('importFileInput');
+      document.getElementById('importBtn').addEventListener('click', () => {
+        importFileInput.value = '';
+        importFileInput.click();
+      });
+
+      importFileInput.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = normalizeState(JSON.parse(reader.result));
+            if (!parsed) throw new Error('Invalid layout');
+            // Preserve any Hive Centre X/Y already entered in this browser if the imported JSON lacks them
+            for (const tid of TAB_IDS) {
+              const curHc = state.tabs[tid] && state.tabs[tid].hiveCoords;
+              const newHc = parsed.tabs[tid] && parsed.tabs[tid].hiveCoords;
+              if (curHc && newHc && (newHc.x === null || newHc.y === null) && curHc.x !== null && curHc.y !== null) {
+                parsed.tabs[tid].hiveCoords = { ...curHc, coordsVersion: 3 };
+              }
+            }
+            pushHistory();
+            state = parsed;
+            selectedId = null; swapFirstId = null;
+            setStatus('Layout imported! Coordinates updated for all keeps.');
+            if (coordsViewActive) renderCoordsDirectory();
+            render();
+          } catch (err) {
+            setStatus('Invalid JSON layout file.');
+          }
+        };
+        reader.onerror = () => setStatus('Could not read the selected file.');
+        reader.readAsText(file);
+      });
+
+
+      const cdSourceBar = document.getElementById('cdSourceBar');
+      const cdSetupLabel = document.getElementById('cdSetupLabel');
+      const cdSetupSummary = document.getElementById('cdSetupSummary');
+      const cdToggleSetupBtn = document.getElementById('cdToggleSetupBtn');
+      const cdSetupFields = document.getElementById('cdSetupFields');
+      const cdSetupBox = document.getElementById('cdSetupBox');
+      const cdServerInput = document.getElementById('cdServerInput');
+      const cdCenterXInput = document.getElementById('cdCenterXInput');
+      const cdCenterYInput = document.getElementById('cdCenterYInput');
+      const cdCornersHint = document.getElementById('cdCornersHint');
+      const cdAdvBadge = document.getElementById('cdAdvBadge');
+      const cdRotSelect = document.getElementById('cdRotSelect');
+      const cdYDirSelect = document.getElementById('cdYDirSelect');
+      const cdAnchorSelect = document.getElementById('cdAnchorSelect');
+      const cdResetOrientBtn = document.getElementById('cdResetOrientBtn');
+      const cdCompassHint = document.getElementById('cdCompassHint');
+      const cdFormatBar = document.getElementById('cdFormatBar');
+      const cdRoleBar = document.getElementById('cdRoleBar');
+      const cdSearchInput = document.getElementById('cdSearchInput');
+      const cdSortSelect = document.getElementById('cdSortSelect');
+      const cdChkHeader = document.getElementById('cdChkHeader');
+      const cdChkRoleSize = document.getElementById('cdChkRoleSize');
+      const cdChkOffset = document.getElementById('cdChkOffset');
+      const cdChkServer = document.getElementById('cdChkServer');
+      const cdChkOut = document.getElementById('cdChkOut');
+      const cdChkCastle = document.getElementById('cdChkCastle');
+      const cdEntryCount = document.getElementById('cdEntryCount');
+      const cdOutputArea = document.getElementById('cdOutputArea');
+      const cdCopyAllBtn = document.getElementById('cdCopyAllBtn');
+      const cdSelectAllBtn = document.getElementById('cdSelectAllBtn');
+      const cdDownloadBtn = document.getElementById('cdDownloadBtn');
+      const cdStatusMsg = document.getElementById('cdStatusMsg');
+      const cdTableHead = document.getElementById('cdTableHead');
+      const cdTableBody = document.getElementById('cdTableBody');
+
+      function setCdStatus(msg) {
+        cdStatusMsg.textContent = msg;
+        clearTimeout(setCdStatus._t);
+        setCdStatus._t = setTimeout(() => { cdStatusMsg.textContent = ''; }, 3000);
+      }
+
+      function escapeCsvCell(v) {
+        const s = String(v == null ? '' : v);
+        return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+      }
+
+      function cdRoleOf(item) {
+        if (item.type === 'keep') return item.rank || 'Member';
+        if (item.type === 'warehouse') return 'Warehouse';
+        if (item.type === 'mine') return 'Mine';
+        if (item.type === 'castle') return 'Castle';
+        return 'Blocked';
+      }
+
+      function cdSortRank(item) {
+        const ro = { R5: 0, R4: 1, Member: 2, Farm: 3 };
+        if (item.type === 'castle') return -1;
+        if (item.type === 'keep') return ro[item.rank || 'Member'] ?? 2;
+        if (item.type === 'warehouse') return 4;
+        if (item.type === 'mine') return 5;
+        return 6;
+      }
+
+      function formatCdLine(entry, targetFormat) {
+        const name = entry.item.name || entry.item.type;
+        const prefix = cdChkServer.checked && entry.serverTag ? entry.serverTag + ' ' : '';
+        const outPart = cdChkOut.checked && entry.outTag ? ' [' + entry.outTag + ']' : '';
+        const coordStr = entry.hasCenter ? (prefix + 'X:' + entry.serverX + ' Y:' + entry.serverY) : entry.offsetText;
+        const xyPair = entry.hasCenter ? (entry.serverX + ',' + entry.serverY) : entry.offsetText;
+
+        if (targetFormat === 'csv') {
+          const cols = [name, entry.role, entry.item.size + 'x' + entry.item.size, entry.hasCenter ? String(entry.serverX) : '', entry.hasCenter ? String(entry.serverY) : '', entry.offsetText];
+          if (cdSource === 'all') cols.unshift(entry.tabLabel);
+          if (cdChkServer.checked) cols.push(entry.serverTag);
+          if (cdChkOut.checked) cols.push(entry.outTag);
+          return cols.map(escapeCsvCell).join(',');
+        }
+        if (targetFormat === 'tsv') {
+          const cols = [name, entry.hasCenter ? String(entry.serverX) : '', entry.hasCenter ? String(entry.serverY) : ''];
+          if (cdChkRoleSize.checked) cols.splice(1, 0, entry.role, entry.item.size + 'x' + entry.item.size);
+          if (cdChkOffset.checked) cols.push(entry.offsetText);
+          if (cdSource === 'all') cols.unshift(entry.tabLabel);
+          return cols.join('\t');
+        }
+        if (targetFormat === 'compact') return name + ' ' + xyPair + outPart;
+        if (targetFormat === 'plain') return name + ' ' + coordStr + outPart;
+        if (targetFormat === 'chat') {
+          const meta = cdChkRoleSize.checked ? ' (' + entry.role + ')' : '';
+          const off = cdChkOffset.checked && entry.hasCenter ? ' (' + entry.offsetText + ')' : '';
+          return name + meta + ' — ' + coordStr + off + outPart;
+        }
+        const details = [];
+        if (cdChkRoleSize.checked) details.push(entry.role, entry.item.size + '×' + entry.item.size);
+        if (cdChkOut.checked && entry.outTag) details.push(entry.outTag);
+        const detailText = details.length ? ' (' + details.join(', ') + ')' : '';
+        const layoutPrefix = cdSource === 'all' ? '[' + entry.tabLabel + '] ' : '';
+        const offText = cdChkOffset.checked && entry.hasCenter ? ' (' + entry.offsetText + ')' : (!entry.hasCenter ? ' of centre' : '');
+        return layoutPrefix + name + detailText + ' — ' + coordStr + offText;
+      }
+
+      function renderCoordsDirectory() {
+        const shortLabels = { lvl13: 'Standard (Lv 1–3)', lvl4: 'Chalons (Lv 4)', lvl5: 'Upgraded (Lv 5)', bf: 'BF Plan' };
+        const countFor = (tid) => state.tabs[tid].items.filter(i => i.type === 'keep' || i.type === 'warehouse' || i.type === 'mine').length;
+        const totalAll = TAB_IDS.reduce((a, tid) => a + countFor(tid), 0);
+
+        cdSourceBar.replaceChildren();
+        for (const tid of TAB_IDS) {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'cd-pill' + (cdSource === tid ? ' active' : '');
+          b.textContent = shortLabels[tid] + ' (' + countFor(tid) + ')';
+          b.addEventListener('click', () => { cdSource = tid; renderCoordsDirectory(); });
+          cdSourceBar.appendChild(b);
+        }
+        const allBtn = document.createElement('button');
+        allBtn.type = 'button';
+        allBtn.className = 'cd-pill' + (cdSource === 'all' ? ' all-active' : '');
+        allBtn.textContent = 'All Layouts (' + totalAll + ')';
+        allBtn.addEventListener('click', () => { cdSource = 'all'; renderCoordsDirectory(); });
+        cdSourceBar.appendChild(allBtn);
+
+        if (cdSource === 'all') {
+          cdSetupBox.style.display = 'none';
+        } else {
+          cdSetupBox.style.display = 'flex';
+          const sTab = state.tabs[cdSource];
+          const sHc = getTabHiveCoords(sTab);
+          const hasC = sHc.x !== null && sHc.y !== null && Number.isFinite(sHc.x) && Number.isFinite(sHc.y);
+          cdSetupLabel.textContent = TAB_PRESETS[cdSource].label + ' Centre:';
+          cdSetupSummary.textContent = hasC ? ((sHc.server ? sHc.server + ' ' : '') + 'X:' + sHc.x + ' Y:' + sHc.y) : 'Not set — enter X & Y below';
+          cdSetupSummary.style.color = hasC ? 'var(--gold-bright)' : '#fcd34d';
+          const showFields = cdSetupExpanded || !hasC;
+          cdSetupFields.style.display = showFields ? 'flex' : 'none';
+          cdToggleSetupBtn.textContent = showFields ? 'Hide Coords Setup' : (hasC ? 'Edit Centre X/Y' : 'Set Centre X/Y');
+          if (document.activeElement !== cdServerInput) cdServerInput.value = sHc.server || '';
+          if (document.activeElement !== cdCenterXInput) cdCenterXInput.value = sHc.x === null ? '' : String(sHc.x);
+          if (document.activeElement !== cdCenterYInput) cdCenterYInput.value = sHc.y === null ? '' : String(sHc.y);
+          cdRotSelect.value = String(sHc.rot || 0);
+          cdYDirSelect.value = sHc.yDir === 'up' ? 'up' : 'down';
+          cdAnchorSelect.value = sHc.anchor || 'center';
+          cdAdvBadge.textContent = (sHc.yDir !== 'down' || sHc.anchor !== 'center' || sHc.rot !== 0) ? 'Custom' : '';
+          cdCompassHint.textContent = formatAxisCompass(sHc.yDir, sHc.rot);
+          if (hasC) {
+            const orig = getHiveOrigin(sTab, sHc.anchor, sHc.yDir, sHc.rot);
+            const fmt = (sx, sy) => {
+              const w = toWorldTile(sx, sy, sHc.yDir, sHc.rot);
+              return (sHc.x + (w.wx - orig.wx)) + ',' + (sHc.y + (w.wy - orig.wy));
+            };
+            cdCornersHint.textContent = 'Map corners — Top-Left: ' + fmt(0, 0) + ' · Top-Right: ' + fmt(sTab.cols - 1, 0) + ' · Bottom-Right: ' + fmt(sTab.cols - 1, sTab.rows - 1) + ' · Bottom-Left: ' + fmt(0, sTab.rows - 1);
+          } else {
+            cdCornersHint.textContent = '';
+          }
+        }
+
+        const targetIds = cdSource === 'all' ? TAB_IDS : [cdSource];
+        const rawEntries = [];
+        for (const tid of targetIds) {
+          const t = state.tabs[tid];
+          const hc = getTabHiveCoords(t);
+          for (const item of t.items) {
+            if (item.type === 'terrain') continue;
+            if (item.type === 'castle' && !cdChkCastle.checked) continue;
+            const sc = getItemServerCoords(item, t);
+            const oh = getItemOverhang(item, t);
+            rawEntries.push({
+              tabId: tid,
+              tabLabel: shortLabels[tid],
+              item,
+              role: cdRoleOf(item),
+              serverTag: hc.server || '',
+              hasCenter: sc.hasCenter,
+              serverX: sc.serverX,
+              serverY: sc.serverY,
+              formattedCoord: sc.formatted,
+              offsetText: sc.offsetText,
+              outTag: oh.isOutside ? (oh.insideTiles > 0 ? '½ OUT' : 'OUT') : ''
+            });
+          }
+        }
+
+        const q = cdSearch.trim().toLowerCase();
+        const entries = rawEntries.filter(e => {
+          if (cdRole === 'buildings') {
+            if (e.item.type !== 'warehouse' && e.item.type !== 'mine') return false;
+          } else if (cdRole !== 'all') {
+            if (e.item.type !== 'keep' || (e.item.rank || 'Member') !== cdRole) return false;
+          }
+          if (!q) return true;
+          return String(e.item.name || '').toLowerCase().includes(q) ||
+            e.role.toLowerCase().includes(q) ||
+            e.formattedCoord.toLowerCase().includes(q) ||
+            e.offsetText.toLowerCase().includes(q) ||
+            e.tabLabel.toLowerCase().includes(q);
+        });
+
+        entries.sort((a, b) => {
+          if (cdSort === 'name') return String(a.item.name || '').localeCompare(String(b.item.name || ''));
+          if (cdSort === 'x') return ((a.serverX ?? a.item.x) - (b.serverX ?? b.item.x)) || ((a.serverY ?? a.item.y) - (b.serverY ?? b.item.y));
+          if (cdSort === 'y') return ((a.serverY ?? a.item.y) - (b.serverY ?? b.item.y)) || ((a.serverX ?? a.item.x) - (b.serverX ?? b.item.x));
+          const d = cdSortRank(a.item) - cdSortRank(b.item);
+          if (d !== 0) return d;
+          if (cdSource === 'all' && a.tabId !== b.tabId) return TAB_IDS.indexOf(a.tabId) - TAB_IDS.indexOf(b.tabId);
+          return String(a.item.name || '').localeCompare(String(b.item.name || ''));
+        });
+
+        const lines = [];
+        if (cdChkHeader.checked) {
+          if (cdFormat === 'csv') {
+            const hdr = ['Name', 'Role', 'Size', 'X', 'Y', 'Offset'];
+            if (cdSource === 'all') hdr.unshift('Layout');
+            if (cdChkServer.checked) hdr.push('Server');
+            if (cdChkOut.checked) hdr.push('Overhang');
+            lines.push(hdr.join(','));
+          } else if (cdFormat === 'tsv') {
+            const hdr = ['Name', 'X', 'Y'];
+            if (cdChkRoleSize.checked) hdr.splice(1, 0, 'Role', 'Size');
+            if (cdChkOffset.checked) hdr.push('Offset');
+            if (cdSource === 'all') hdr.unshift('Layout');
+            lines.push(hdr.join('\t'));
+          } else {
+            if (cdSource === 'all') {
+              lines.push('[VHM] All Hive Coordinates (' + entries.length + ' listed)');
+            } else {
+              const sHc = getTabHiveCoords(state.tabs[cdSource]);
+              const srv = cdChkServer.checked && sHc.server ? sHc.server + ' ' : '';
+              const cTxt = (sHc.x !== null && sHc.y !== null) ? (srv + 'Centre X:' + sHc.x + ' Y:' + sHc.y) : 'Centre X/Y not set (offsets shown)';
+              lines.push('[VHM] ' + TAB_PRESETS[cdSource].label + ' — ' + cTxt);
+            }
+            lines.push('------------------------------------');
+          }
+        }
+        if (!entries.length) {
+          if (cdFormat !== 'csv' && cdFormat !== 'tsv') lines.push('No keeps or buildings match the current filters.');
+        } else {
+          for (const entry of entries) lines.push(formatCdLine(entry, cdFormat));
+        }
+        cdOutputArea.value = lines.join('\n');
+        cdEntryCount.textContent = entries.length + (entries.length === 1 ? ' entry' : ' entries');
+        cdDownloadBtn.textContent = cdFormat === 'csv' ? '.CSV' : (cdFormat === 'tsv' ? '.TSV' : '.TXT');
+
+        // Render table header & body safely
+        cdTableHead.replaceChildren();
+        const hr = document.createElement('tr');
+        const cols = ['Name'];
+        if (cdSource === 'all') cols.push('Layout');
+        cols.push('Rank / Size', 'Coordinates', 'Offset', 'Copy');
+        cols.forEach((lbl, idx) => {
+          const th = document.createElement('th');
+          th.textContent = lbl;
+          if (idx === cols.length - 1) th.style.textAlign = 'right';
+          hr.appendChild(th);
+        });
+        cdTableHead.appendChild(hr);
+
+        cdTableBody.replaceChildren();
+        if (!entries.length) {
+          const tr = document.createElement('tr');
+          const td = document.createElement('td');
+          td.colSpan = cols.length;
+          td.className = 'coords-empty';
+          td.textContent = rawEntries.length === 0 ? 'No keeps or alliance buildings placed yet.' : 'No entries match your search or rank filter.';
+          tr.appendChild(td);
+          cdTableBody.appendChild(tr);
+          return;
+        }
+        for (const entry of entries) {
+          const tr = document.createElement('tr');
+          const tdName = document.createElement('td');
+          const nb = document.createElement('button');
+          nb.type = 'button';
+          nb.style.cssText = 'background:none;border:none;padding:0;color:var(--text);font-weight:600;text-align:left;';
+          nb.textContent = entry.item.name || entry.item.type;
+          nb.addEventListener('click', () => {
+            state.activeTab = entry.tabId;
+            selectedId = entry.item.id;
+            swapFirstId = null;
+            setCoordsView(false);
+            const cell = state.cellSize || computeFitCellSize();
+            boardScroll.scrollTo({
+              left: Math.max(0, (entry.item.x + OUTER_PAD) * cell - boardScroll.clientWidth / 2 + (entry.item.size * cell) / 2),
+              top: Math.max(0, (entry.item.y + OUTER_PAD) * cell - boardScroll.clientHeight / 2 + (entry.item.size * cell) / 2),
+              behavior: 'smooth'
+            });
+          });
+          tdName.appendChild(nb);
+          tr.appendChild(tdName);
+
+          if (cdSource === 'all') {
+            const tdL = document.createElement('td');
+            tdL.style.color = 'var(--muted)';
+            tdL.textContent = entry.tabLabel;
+            tr.appendChild(tdL);
+          }
+
+          const tdRole = document.createElement('td');
+          const badge = document.createElement('span');
+          badge.className = 'cd-badge cd-badge-' + entry.role;
+          badge.textContent = entry.role + ' · ' + entry.item.size + '×' + entry.item.size;
+          tdRole.appendChild(badge);
+          if (entry.outTag) {
+            const ot = document.createElement('span');
+            ot.style.cssText = 'margin-left:6px;font-size:0.68rem;color:#fca5a5;font-weight:700;';
+            ot.textContent = entry.outTag;
+            tdRole.appendChild(ot);
+          }
+          tr.appendChild(tdRole);
+
+          const tdC = document.createElement('td');
+          tdC.className = 'coords-mono';
+          tdC.textContent = entry.hasCenter ? ((entry.serverTag ? entry.serverTag + ' ' : '') + 'X:' + entry.serverX + ' Y:' + entry.serverY) : 'Enter X/Y';
+          tr.appendChild(tdC);
+
+          const tdO = document.createElement('td');
+          tdO.style.color = 'var(--muted)';
+          tdO.textContent = entry.offsetText;
+          tr.appendChild(tdO);
+
+          const tdA = document.createElement('td');
+          tdA.style.textAlign = 'right';
+          const cp = document.createElement('button');
+          cp.type = 'button';
+          cp.style.cssText = 'padding:4px 8px;font-size:0.72rem;';
+          cp.textContent = 'Copy';
+          cp.addEventListener('click', () => {
+            const fmt = (cdFormat === 'csv' || cdFormat === 'tsv') ? 'chat' : cdFormat;
+            copyTextSafe(formatCdLine(entry, fmt), 'Copied ' + (entry.item.name || entry.item.type) + '!');
+            setCdStatus('Copied ' + (entry.item.name || entry.item.type) + '!');
+          });
+          tdA.appendChild(cp);
+          tr.appendChild(tdA);
+
+          cdTableBody.appendChild(tr);
+        }
+      }
+
+      function onCdHcInput() {
+        if (cdSource === 'all') return;
+        const hc = getTabHiveCoords(state.tabs[cdSource]);
+        hc.server = cdServerInput.value.trim().slice(0, 24);
+        const vx = cdCenterXInput.value.trim();
+        const vy = cdCenterYInput.value.trim();
+        hc.x = vx === '' ? null : Math.max(0, Math.min(2000, parseInt(vx, 10) || 0));
+        hc.y = vy === '' ? null : Math.max(0, Math.min(2000, parseInt(vy, 10) || 0));
+        hc.yDir = cdYDirSelect.value === 'up' ? 'up' : 'down';
+        hc.anchor = ANCHOR_LABELS[cdAnchorSelect.value] ? cdAnchorSelect.value : 'center';
+        const rv = parseInt(cdRotSelect.value, 10);
+        hc.rot = [0, 90, 180, 270].includes(rv) ? rv : 0;
+        hc.coordsVersion = 3;
+        saveState();
+        renderCoordsDirectory();
+      }
+
+      cdToggleSetupBtn.addEventListener('click', () => { cdSetupExpanded = !cdSetupExpanded; renderCoordsDirectory(); });
+      cdServerInput.addEventListener('input', onCdHcInput);
+      cdCenterXInput.addEventListener('input', onCdHcInput);
+      cdCenterYInput.addEventListener('input', onCdHcInput);
+      cdRotSelect.addEventListener('change', onCdHcInput);
+      cdYDirSelect.addEventListener('change', onCdHcInput);
+      cdAnchorSelect.addEventListener('change', onCdHcInput);
+      cdResetOrientBtn.addEventListener('click', () => {
+        if (cdSource === 'all') return;
+        const hc = getTabHiveCoords(state.tabs[cdSource]);
+        hc.yDir = 'down'; hc.anchor = 'center'; hc.rot = 0; hc.coordsVersion = 3;
+        saveState(); renderCoordsDirectory(); setCdStatus('Reset orientation to Evony Default.');
+      });
+      attachPairPaste(cdCenterXInput, cdCenterYInput, (x, y) => {
+        onCdHcInput();
+        setCdStatus('Pasted Hive Centre X:' + x + ' Y:' + y);
+      });
+
+      cdFormatBar.addEventListener('click', (e) => {
+        const b = e.target.closest('button[data-format]');
+        if (!b) return;
+        cdFormat = b.dataset.format;
+        cdFormatBar.querySelectorAll('button[data-format]').forEach(x => x.classList.toggle('active', x.dataset.format === cdFormat));
+        renderCoordsDirectory();
+      });
+      cdRoleBar.addEventListener('click', (e) => {
+        const b = e.target.closest('button[data-role]');
+        if (!b) return;
+        cdRole = b.dataset.role;
+        cdRoleBar.querySelectorAll('button[data-role]').forEach(x => x.classList.toggle('active', x.dataset.role === cdRole));
+        renderCoordsDirectory();
+      });
+      cdSearchInput.addEventListener('input', () => { cdSearch = cdSearchInput.value; renderCoordsDirectory(); });
+      cdSortSelect.addEventListener('change', () => { cdSort = cdSortSelect.value; renderCoordsDirectory(); });
+      [cdChkHeader, cdChkRoleSize, cdChkOffset, cdChkServer, cdChkOut, cdChkCastle].forEach(ch => ch.addEventListener('change', renderCoordsDirectory));
+      cdOutputArea.addEventListener('click', () => { cdOutputArea.select(); setCdStatus('Text selected — press Ctrl+C to copy.'); });
+      cdSelectAllBtn.addEventListener('click', () => { cdOutputArea.focus(); cdOutputArea.select(); setCdStatus('Text selected — press Ctrl+C to copy.'); });
+      cdCopyAllBtn.addEventListener('click', () => {
+        copyTextSafe(cdOutputArea.value, 'Copied names & coordinates!');
+        setCdStatus('Copied names & coordinates!');
+      });
+      cdDownloadBtn.addEventListener('click', () => {
+        const ext = cdFormat === 'csv' ? 'csv' : (cdFormat === 'tsv' ? 'tsv' : 'txt');
+        const mime = cdFormat === 'csv' ? 'text/csv;charset=utf-8' : (cdFormat === 'tsv' ? 'text/tab-separated-values;charset=utf-8' : 'text/plain;charset=utf-8');
+        const blob = new Blob([cdOutputArea.value], { type: mime });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'vhm-coords-' + cdSource + '.' + ext;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        setCdStatus('Downloaded vhm-coords-' + cdSource + '.' + ext);
+      });
+
+      syncHistoryButtons();
+      render();
+    })();
+  </script>
+  <script>
+    window.gtranslateSettings = {
+      default_language: "en",
+      native_language_names: true,
+      detect_browser_language: false,
+      wrapper_selector: ".gtranslate_wrapper",
+      select_language_label: "Language"
+    };
+  </script>
+  <script src="https://cdn.gtranslate.net/widgets/latest/dropdown.js" defer></script>
+</body>
 </html>
