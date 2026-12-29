@@ -1978,7 +1978,7 @@
         return {
           cols: p.cols,
           rows: p.rows,
-          hiveCoords: { server: '', corners: { tl: { x: null, y: null }, tr: { x: null, y: null }, bl: { x: null, y: null }, br: { x: null, y: null } }, markers: { '2': { dx: 0, dy: 0 }, '3': { dx: 1, dy: 1 }, '4': { dx: 1, dy: 1 } } },
+          hiveCoords: { server: '', corners: { tl: { x: null, y: null }, tr: { x: null, y: null }, bl: { x: null, y: null }, br: { x: null, y: null } }, markers: { '2': { dx: 1, dy: 0 }, '3': { dx: 1, dy: 1 }, '4': { dx: 2, dy: 1 } }, markersVersion: 2 },
           items
         };
       }
@@ -2031,14 +2031,19 @@
           const rawHc = src.hiveCoords && typeof src.hiveCoords === 'object' ? src.hiveCoords : {};
           const rawC = rawHc.corners && typeof rawHc.corners === 'object' ? rawHc.corners : null;
           const rawM = rawHc.markers && typeof rawHc.markers === 'object' ? rawHc.markers : {};
+          const m2 = normOff(rawM['2'], 2, { dx: 1, dy: 0 });
+          const m3 = normOff(rawM['3'], 3, { dx: 1, dy: 1 });
+          const m4 = normOff(rawM['4'], 4, { dx: 2, dy: 1 });
+          const isLegacyMarkers = rawHc.markersVersion !== 2;
           const hiveCoords = {
             server: typeof rawHc.server === 'string' ? rawHc.server.slice(0, 24) : '',
             corners: rawC ? { tl: normPt(rawC.tl), tr: normPt(rawC.tr), bl: normPt(rawC.bl), br: normPt(rawC.br) } : { tl: { x: null, y: null }, tr: { x: null, y: null }, bl: { x: null, y: null }, br: { x: null, y: null } },
             markers: {
-              '2': normOff(rawM['2'], 2, { dx: 0, dy: 0 }),
-              '3': normOff(rawM['3'], 3, { dx: 1, dy: 1 }),
-              '4': normOff(rawM['4'], 4, { dx: 1, dy: 1 })
+              '2': (isLegacyMarkers && m2.dx === 0 && m2.dy === 0) ? { dx: 1, dy: 0 } : m2,
+              '3': m3,
+              '4': (isLegacyMarkers && m4.dx === 1 && m4.dy === 1) ? { dx: 2, dy: 1 } : m4
             },
+            markersVersion: 2,
             castleRef: normPt(rawHc.castleRef)
           };
 
@@ -2558,9 +2563,9 @@
       }
 
       const DEFAULT_SIZE_MARKERS = {
-        '2': { dx: 0, dy: 0 }, // 2×2 keep: top-left tile
+        '2': { dx: 1, dy: 0 }, // 2×2 keep: 2nd square on the top row (top-right tile)
         '3': { dx: 1, dy: 1 }, // 3×3 keep: exact center tile
-        '4': { dx: 1, dy: 1 }  // 4×4 castle / alliance building: 3rd square up from bottom, 2nd from left (verified: 760,729)
+        '4': { dx: 2, dy: 1 }  // 4×4 castle / alliance building: 3rd square on the 2nd row
       };
 
       const CORNER_META = [
@@ -2580,11 +2585,13 @@
           tab.hiveCoords = {
             server: prevSrv,
             corners: createEmptyCorners(),
-            markers: { '2': { dx: 0, dy: 0 }, '3': { dx: 1, dy: 1 }, '4': { dx: 1, dy: 1 } }
+            markers: { '2': { dx: 1, dy: 0 }, '3': { dx: 1, dy: 1 }, '4': { dx: 2, dy: 1 } },
+            markersVersion: 2
           };
         }
         if (!tab.hiveCoords.markers) {
-          tab.hiveCoords.markers = { '2': { dx: 0, dy: 0 }, '3': { dx: 1, dy: 1 }, '4': { dx: 1, dy: 1 } };
+          tab.hiveCoords.markers = { '2': { dx: 1, dy: 0 }, '3': { dx: 1, dy: 1 }, '4': { dx: 2, dy: 1 } };
+          tab.hiveCoords.markersVersion = 2;
         }
         if (!tab.hiveCoords.castleRef || typeof tab.hiveCoords.castleRef !== 'object') {
           tab.hiveCoords.castleRef = { x: null, y: null };
@@ -2654,14 +2661,13 @@
       }
 
       function describeTilePosition(dx, dy, size) {
-        const upFromBottom = size - dy;
         const ord = (n) => n === 1 ? '1st' : n === 2 ? '2nd' : n === 3 ? '3rd' : n + 'th';
         if (size === 3 && dx === 1 && dy === 1) return 'Exact center tile';
         if (size === 2 && dx === 0 && dy === 0) return 'Top-left tile';
-        if (size === 2 && dx === 1 && dy === 0) return 'Top-right tile';
+        if (size === 2 && dx === 1 && dy === 0) return 'Top-right tile (2nd on top row)';
         if (size === 2 && dx === 0 && dy === 1) return 'Bottom-left tile';
         if (size === 2 && dx === 1 && dy === 1) return 'Bottom-right tile';
-        return ord(upFromBottom) + ' up from bottom, ' + ord(dx + 1) + ' from left';
+        return ord(dy + 1) + ' row from top, ' + ord(dx + 1) + ' from left';
       }
 
       function computeCornersFromCastle(tab, castleX, castleY) {
@@ -3939,7 +3945,8 @@
 
       resetMarkersBtn.addEventListener('click', () => {
         const hc = getTabHiveCoords(currentTab());
-        hc.markers = { '2': { dx: 0, dy: 0 }, '3': { dx: 1, dy: 1 }, '4': { dx: 1, dy: 1 } };
+        hc.markers = { '2': { dx: 1, dy: 0 }, '3': { dx: 1, dy: 1 }, '4': { dx: 2, dy: 1 } };
+        hc.markersVersion = 2;
         saveState(); render();
         setStatus('Reset 2×2, 3×3, and 4×4 coordinate markers to default.');
       });
