@@ -3269,7 +3269,7 @@
           el.style.width = (item.size * cell) + 'px';
           el.style.height = (item.size * cell) + 'px';
           el.dataset.id = item.id;
-          const scTitle = hasHiveCenter ? getItemServerCoords(item, tab) : null;
+          const scTitle = hasHiveCoords ? getItemServerCoords(item, tab) : null;
           el.title = (item.name || item.type) + ' (' + item.size + '×' + item.size + ')' +
             (scTitle ? ' — ' + scTitle.formatted : ' at (' + formatAxisCoord(item.x, tab.cols) + ', ' + formatAxisCoord(item.y, tab.rows) + ')') +
             (oh.isOutside ? ' — Half outside hive territory' : '');
